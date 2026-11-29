@@ -7,7 +7,7 @@
 
    Pages:  diary.html            -> body.app-diary
            english-tracker.html  -> body.app-et
-           garments-accounts.html-> body.app-ga
+           garments-accounts/garments-accounts.html -> body.app-ga
 
    Rules (see STYLE-GUIDE.md section 10):
    - No colours are defined in the page. Add a new block here
