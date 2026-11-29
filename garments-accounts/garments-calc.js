@@ -6,6 +6,8 @@
    • Hold or drag the icon → a ✕ target appears at the bottom-centre;
      drop the icon on it to hide the icon for 10 minutes.
    • Calculator window: drag by its header, ✕ (top-right) closes it.
+   • On PC the icon is always on screen; on a phone (< 900px) it is hidden until
+     Settings → "Add calculator" is tapped (✕ on a phone hides it again).
    • Settings → Tools → "Add Calculator" brings the icon back straight away
      (mtCalcAdd() below).
    • Last 25 results are kept as history.
@@ -19,6 +21,7 @@
      gat_calc_hidden_until_v1  when the 10-minute hide ends
      gat_calc_history_v1       history
      gat_calc_scale_v1         window size (%)
+     gat_calc_mobile_on_v1     phones: icon added from Settings
    ========================================================================== */
 (function () {
   'use strict';
@@ -30,6 +33,7 @@
   var K_HIDE = 'gat_calc_hidden_until_v1';
   var K_HIST = 'gat_calc_history_v1';
   var K_SCALE = 'gat_calc_scale_v1';
+  var K_MOB  = 'gat_calc_mobile_on_v1';   // phones only: '1' = the icon was added from Settings and stays
 
   var HIDE_MS     = 10 * 60 * 1000; // how long "remove" hides the icon
   var FAB         = 54;             // icon size (px) — keep in sync with CSS
@@ -221,6 +225,17 @@
   }
   function isSnoozed() { return hiddenUntil() > Date.now(); }
 
+  // Phones / small screens (< 900px, same breakpoint as the CSS): the icon is NOT on screen by default —
+  // it only appears after Settings → Add calculator. PCs keep the always-on icon.
+  var mq = window.matchMedia ? window.matchMedia('(max-width: 899px)') : null;
+  function isMobile() { return !!(mq && mq.matches); }
+  function mobileOn() { return lsGet(K_MOB) === '1'; }
+  function iconAllowed() { return !isSnoozed() && (!isMobile() || mobileOn()); }
+  if (mq) {
+    var onMq = function () { applyVisibility(true); };
+    if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+  }
+
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function renderStatus() {
     var el = $('mtCalcStatus');
@@ -231,7 +246,10 @@
       clearInterval(statusTimer); statusTimer = null;
     }
     if (!el) return;
-    if (left > 0) {
+    if (isMobile() && !mobileOn() && left <= 0 && !winOpen) {
+      el.textContent = 'Calculator is off on this phone — tap Add calculator to show it';
+      el.className = 'mtc-status mtc-status-off';
+    } else if (left > 0) {
       var s = Math.ceil(left / 1000);
       el.textContent = 'Icon hidden — back in ' + Math.floor(s / 60) + ':' + pad2(s % 60);
       el.className = 'mtc-status mtc-status-off';
@@ -249,7 +267,7 @@
   }
 
   function applyVisibility(pop) {
-    var show = !winOpen && !isSnoozed();
+    var show = !winOpen && iconAllowed();
     var wasShown = !fab.classList.contains('mtc-hidden');
     fab.classList.toggle('mtc-hidden', !show);
     if (show && !wasShown) {
@@ -264,6 +282,12 @@
   }
 
   function hideFor10() {
+    if (isMobile()) {   // on a phone the ✕ turns the icon off until it is added again from Settings
+      lsSet(K_MOB, '0');
+      applyVisibility();
+      toast('Calculator hidden — add it back from Settings');
+      return;
+    }
     lsSet(K_HIDE, String(Date.now() + HIDE_MS));
     applyVisibility();
     toast('Calculator hidden for 10 min');
@@ -272,7 +296,7 @@
   // Timers pause while a phone sleeps / a tab is in the background — re-check on return.
   document.addEventListener('visibilitychange', function () { if (!document.hidden) applyVisibility(true); });
   window.addEventListener('focus', function () { applyVisibility(true); });
-  window.addEventListener('storage', function (e) { if (e.key === K_HIDE) applyVisibility(true); });
+  window.addEventListener('storage', function (e) { if (e.key === K_HIDE || e.key === K_MOB) applyVisibility(true); });
 
   /* ───────────────────── icon: tap / drag / hold-to-remove ───────────────────── */
   var drag = null, holdTimer = null, lastDragEnd = 0;
@@ -438,6 +462,7 @@
     winOpen = false;
     win.classList.add('mtc-hidden');
     applyVisibility(true);
+    try { if (!fab.classList.contains('mtc-hidden')) fab.focus({ preventScroll: true }); } catch (err) {}   // keyboard users land back on the icon, not on <body>
   }
   closeBtn.addEventListener('click', closeWin);
 
@@ -479,8 +504,9 @@
 
   /* ───────────────────────── Settings → "Add Calculator" ───────────────────────── */
   window.mtCalcAdd = function () {
-    var wasOnScreen = !isSnoozed();
+    var wasOnScreen = iconAllowed();
     lsSet(K_HIDE, '0');
+    if (isMobile()) lsSet(K_MOB, '1');
     if (typeof window.closeSettings === 'function') window.closeSettings();
     if (winOpen) { renderStatus(); toast('Calculator is already open'); return; }
     if (wasOnScreen) {
@@ -626,7 +652,13 @@
   }
   function percent() {
     if (err) return;
-    cur = toStr(parseFloat(cur) / 100);
+    var v = parseFloat(cur);
+    if (op && prev !== null && !fresh && (op === '+' || op === '-')) {
+      cur = toStr(prev * v / 100);      // 200 + 10% means 200 + (10% of 200), like a pocket calculator
+    } else {
+      cur = toStr(v / 100);             // 80 × 50% = 80 × 0.5; a lone 5% is 0.05
+    }
+    overwrite = true;                   // the next digit starts a new number instead of appending to the result
     update();
   }
   function negate() {

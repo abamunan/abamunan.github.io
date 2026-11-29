@@ -7,10 +7,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Private accounts for the garments business: sales, expenses, stock and partner capital.">
 <meta name="theme-color" content="#0A6F48">
-<link rel="icon" type="image/png" href="icon.png">
-<link rel="canonical" href="https://munan.me/garments-accounts.html">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="canonical" href="https://munan.me/garments-accounts/garments-accounts.html">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://munan.me/garments-accounts.html">
+<meta property="og:url" content="https://munan.me/garments-accounts/garments-accounts.html">
 <meta property="og:site_name" content="Munan.hub">
 <meta property="og:title" content="Garments Accounts | Munan.hub">
 <meta property="og:description" content="Private accounts for the garments business.">
@@ -23,17 +23,17 @@
 <!-- Icons used by the floating calculator (fa-calculator, fa-xmark, fa-clock-rotate-left, magnifying glasses) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-<script src="theme.js"></script>
-<script src="owner.js"></script>
-<link rel="stylesheet" href="site.css?v=3">
-<link rel="stylesheet" href="app.css?v=3">
-<link rel="stylesheet" href="garments-calc.css?v=3">
-<link rel="stylesheet" href="garments-accounts-page.css?v=3">
+<script src="../theme.js"></script>
+<script src="../owner.js"></script>
+<link rel="stylesheet" href="../site.css?v=3">
+<link rel="stylesheet" href="../app.css?v=3">
+<link rel="stylesheet" href="garments-calc.css?v=5">
+<link rel="stylesheet" href="garments-accounts-page.css?v=5">
 </head>
 <body class="v2 app app-ga">
 <!-- Nothing below is shown until the login check passes -->
 <div class="gate" id="gate">
- <div class="gatebox" id="gateBox">
+ <div class="gatebox" id="gateBox" role="status">
   <div class="spinr"></div>
   <h2>Checking your login…</h2>
   <p>Please wait a moment.</p>
@@ -42,10 +42,10 @@
 <div class="wrap hidden" id="appWrap" role="main">
  <div class="authbar">
   <div class="who" id="whoBox"></div>
-  <div class="authbtns"><button type="button" class="abtn out" id="logoutBtn"><span aria-hidden="true">⎋</span> Logout</button></div>
+  <div class="authbtns"><button type="button" class="abtn" id="themeBtn" aria-label="Switch between light and dark theme" title="Light / dark theme"><i class="fas fa-moon" aria-hidden="true"></i></button><button type="button" class="abtn out" id="logoutBtn"><span aria-hidden="true">⎋</span> Logout</button></div>
  </div>
- <div class="top"><div><h1>Garments Accounts</h1><p id="subtitle">Connecting to the shared database…</p></div><div class="status" id="status">Connecting…</div></div>
- <div class="tabbar" id="tabbar"></div>
+ <div class="top"><div><h1>Garments Accounts</h1><p id="subtitle">Connecting to the shared database…</p></div><div class="status" id="status" role="status">Connecting…</div></div>
+ <div class="tabbar" id="tabbar" role="navigation" aria-label="Sections"></div>
  <div id="tab-summary" class="tabpanel"></div>
  <div id="tab-sales" class="tabpanel"></div>
  <div id="tab-expenses" class="tabpanel"></div>
@@ -103,6 +103,8 @@ let S={
 };
 let state={sales:[],expenses:[],stock:[],capital:[]};
 const editing={}, built={};
+const loaded={}, seenIds={}, lastOrder={}, lastHtml={}, valStore={};   // loaded[key]: first database answer arrived · seenIds/lastOrder/lastHtml: which rows were already drawn (row animations) · valStore: last summary numbers (change flash)
+function calmMotion(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
 const sortBy={sales:'new',expenses:'new',stock:'new',capital:'new',cash:'new'};   // history sort choice per table (always starts on "Newest first")
 const autoTouched={};   // date / time inputs a partner changed by hand: these are never auto-updated
 
@@ -110,8 +112,19 @@ const autoTouched={};   // date / time inputs a partner changed by hand: these a
 const $=id=>document.getElementById(id);
 const clone=o=>JSON.parse(JSON.stringify(o));   // db snapshots are read-only, so always work on copies
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function num(v){return +v||0;}
-function money(n){const v=num(n);return (v<0?'−':'')+'৳'+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:2});}
+function num(v){   // tolerant number parser: "1,200", Bengali digits "১২০", stray spaces; never NaN / Infinity
+ if(typeof v==='number')return isFinite(v)?v:0;
+ if(v===null||v===undefined)return 0;
+ const t=String(v).trim().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/,/g,'');
+ if(t==='')return 0;
+ const n=Number(t);
+ return isFinite(n)?n:0;
+}
+function money(n){   // rounds to whole paisa first, so float residue (-5e-17) shows ৳0, never −৳0
+ const a=Math.round(Math.abs(num(n))*100+1e-7)/100;
+ return (num(n)<0&&a>0?'−':'')+'৳'+a.toLocaleString('en-US',{maximumFractionDigits:2});
+}
+function noDust(x){return Math.abs(x)<1e-6?0:x;}   // float residue such as 5.55e-17 is exactly zero
 function pad(n){return String(n).padStart(2,'0');}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}   // local date, not UTC
 function nowTimeStr(){const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes());}   // local time, 24h "HH:MM" (stored that way)
@@ -155,7 +168,7 @@ function csvEscape(v){
 let toastTimer=null;
 function showToast(msg,isError){
  let t=$('gatToast');
- if(!t){t=document.createElement('div');t.id='gatToast';t.className='toast';document.body.appendChild(t);}
+ if(!t){t=document.createElement('div');t.id='gatToast';t.className='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t);}
  t.textContent=msg;t.className='toast show'+(isError?' err':'');
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.className='toast';},isError?4500:2600);
 }
@@ -283,11 +296,11 @@ const TAB_CONFIGS={
    {label:'Order',fmt:r=>esc(r.orderNo)},
    {label:'Customer',fmt:r=>{const nm=r.customerName||r.customer;return [nm?esc(nm):'',r.customerPhone?`<span class="sub">${esc(r.customerPhone)}</span>`:'',r.customerAddress?`<span class="sub">${esc(r.customerAddress)}</span>`:'',r.note?`<span class="sub">Note: ${esc(r.note)}</span>`:''].join('')||'—';}},
    {label:'Product',fmt:r=>esc(r.product)},
-   {label:'Qty',fmt:r=>esc(r.qty)},
-   {label:'Amount',fmt:r=>money(num(r.qty)*num(r.unitPrice))},
-   {label:'COD Total',fmt:r=>money(codOf(r))},
+   {label:'Qty',num:true,fmt:r=>esc(r.qty)},
+   {label:'Amount',num:true,fmt:r=>money(num(r.qty)*num(r.unitPrice))},
+   {label:'COD Total',num:true,fmt:r=>money(codOf(r))},
    {label:'Courier',fmt:r=>esc(r.courier||'—')},
-   {label:'Courier Fee',fmt:r=>money(r.courierCharge)+`<span class="sub">paid by ${esc(payerLabel(payer(r,'courierPaidById','courierPaidBy')))}</span>`},
+   {label:'Courier Fee',num:true,fmt:r=>money(r.courierCharge)+`<span class="sub">paid by ${esc(payerLabel(payer(r,'courierPaidById','courierPaidBy')))}</span>`},
    {label:'Status',fmt:statusCell},
    {label:'Received',fmt:r=>collects(r)?esc(r.received||'No')+(r.received==='Yes'&&r.receivedDate?`<span class="sub">${esc(r.receivedDate)}</span>`:''):'—'},
    {label:'Entered by',fmt:byCell}]},
@@ -302,7 +315,7 @@ const TAB_CONFIGS={
   hint:'Product cost goes in the Stock tab, courier and return fees on the Sales order, damaged goods on the return. Do not enter them here — they would be counted twice.',
   columns:[
    {label:'Date & Time',fmt:dateCell},{label:'Category',fmt:r=>esc(r.category)},{label:'Item',fmt:r=>esc(r.item)},
-   {label:'Amount',fmt:r=>`<span class="amt expense">${money(r.amount)}</span>`},
+   {label:'Amount',num:true,fmt:r=>`<span class="amt expense">${money(r.amount)}</span>`},
    {label:'Paid By',fmt:r=>esc(payerLabel(payer(r,'paidById','paidBy')))},{label:'Note',fmt:r=>esc(r.note)},
    {label:'Entered by',fmt:byCell}]},
  stock:{title:'Stock',single:'Stock Purchase',amount:r=>num(r.qty)*num(r.buyingPrice),qty:r=>num(r.qty),dupWarn:true,hint:'Product cost is entered here only. Do not add the same purchase again in Expenses — it would be counted twice.',fields:[
@@ -315,8 +328,8 @@ const TAB_CONFIGS={
   {key:'note',label:'Note',type:'text'}],
   columns:[
    {label:'Date & Time',fmt:dateCell},{label:'Product',fmt:r=>esc(r.product)},{label:'Supplier',fmt:r=>esc(r.supplier)},
-   {label:'Qty',fmt:r=>esc(r.qty)},{label:'Price/pc',fmt:r=>money(r.buyingPrice)},
-   {label:'Total Cost',fmt:r=>money(num(r.qty)*num(r.buyingPrice))},
+   {label:'Qty',num:true,fmt:r=>esc(r.qty)},{label:'Price/pc',num:true,fmt:r=>money(r.buyingPrice)},
+   {label:'Total Cost',num:true,fmt:r=>money(num(r.qty)*num(r.buyingPrice))},
    {label:'Paid By',fmt:r=>esc(payerLabel(payer(r,'paidById','paidBy')))},{label:'Note',fmt:r=>esc(r.note)},
    {label:'Entered by',fmt:byCell}]},
  capital:{title:'Partner money history',single:'Entry',addTitle:'Withdraw or add money',editTitle:'Edit entry',addBtn:'Save entry',slots:true,amount:r=>num(r.amount),fields:[
@@ -329,7 +342,7 @@ const TAB_CONFIGS={
    {label:'Date & Time',fmt:dateCell},
    {label:'Partner',fmt:r=>{const pr=payer(r,'partnerId','partner');return esc(pr.kind==='partner'?pr.p.name:pr.kind==='unknown'?pr.name+' (removed)':'—');}},
    {label:'Type',fmt:r=>esc(TYPE_LABEL[r.type]||r.type)},
-   {label:'Amount',fmt:r=>`<span class="amt ${(r.type==='Withdrawal'||r.type==='Reimbursement')?'expense':'income'}">${money(r.amount)}</span>`},
+   {label:'Amount',num:true,fmt:r=>`<span class="amt ${(r.type==='Withdrawal'||r.type==='Reimbursement')?'expense':'income'}">${money(r.amount)}</span>`},
    {label:'Note',fmt:r=>esc(r.note)},
    {label:'Entered by',fmt:byCell}]}
 };
@@ -432,16 +445,41 @@ function buildCrudPanel(key){
    ${key==='capital'?'<div class="limit" id="limit_capital"></div>':''}
    <button class="addbtn" id="addbtn_${key}" data-act="add" data-key="${key}">${esc(cfg.addBtn||'+ Add '+cfg.single)}</button>
    <button class="ghostbtn hidden" id="cancel_${key}" data-act="cancel" data-key="${key}">Cancel editing</button></div>
-  <div class="section">${secHead(esc(cfg.title),`<select class="sortsel" id="sort_${key}" data-act="sort" data-key="${key}" aria-label="Sort ${esc(cfg.title)}">${sortOpts(!!cfg.qty,sortBy[key])}</select>`)}<div class="tablewrap"><table><thead><tr>${cfg.columns.map(c=>`<th>${esc(c.label)}</th>`).join('')}<th></th></tr></thead><tbody id="tbl_${key}"></tbody></table></div></div>
+  <div class="section">${secHead(esc(cfg.title),`<select class="sortsel" id="sort_${key}" data-act="sort" data-key="${key}" aria-label="Sort ${esc(cfg.title)}">${sortOpts(!!cfg.qty,sortBy[key])}</select>`)}<div class="tablewrap"><table><thead><tr>${cfg.columns.map(c=>`<th${c.num?' class="num"':''}>${esc(c.label)}</th>`).join('')}<th></th></tr></thead><tbody id="tbl_${key}"></tbody></table></div></div>
   ${cfg.slots?'<div id="acctBottom"></div>':''}`;
  refreshSelects(key);
+}
+function skelRows(cols){   // shown until the first database answer arrives (never "No entries yet" while still loading)
+ const w=[[94,52],[82,40],[90,58],[76,36]];
+ return w.map(([a,b],n)=>`<tr class="skel-row"><td colspan="${cols}">${n?'':'<span class="skel-sr">Loading entries…</span>'}<span class="skel-bar" aria-hidden="true" style="width:${a}%"></span><span class="skel-bar skel-sub" aria-hidden="true" style="width:${b}%"></span></td></tr>`).join('');
 }
 function renderTab(key){
  const cfg=TAB_CONFIGS[key];
  if(editing[key]&&!state[key].some(r=>r.id===editing[key])){editing[key]=null;updateFormMode(key);}   // someone deleted it meanwhile
  const all=state[key],rows=sortRows(applyFilter(key,all),sortBy[key],cfg.amount,cfg.qty);syncFltUi(key,rows.length,all.length);
- $('tbl_'+key).innerHTML=rows.length?rows.map(r=>`<tr class="${editing[key]===r.id?'editing':''}">${cfg.columns.map(c=>`<td>${c.fmt(r)}</td>`).join('')}<td class="rowbtns"><button class="edit" data-act="edit" data-key="${key}" data-id="${esc(r.id)}" aria-label="Edit entry">✎</button><button class="del" data-act="del" data-key="${key}" data-id="${esc(r.id)}" aria-label="Delete entry">✕</button></td></tr>`).join('')
-  :`<tr><td colspan="${cfg.columns.length+1}" class="empty">No entries yet.</td></tr>`;
+ const tb=$('tbl_'+key),live=!!loaded[key];
+ if(!live&&!all.length){tb.setAttribute('aria-busy','true');tb.innerHTML=skelRows(cfg.columns.length+1);return;}
+ tb.removeAttribute('aria-busy');
+ const ids=new Set(all.map(r=>r.id));
+ if(!rows.length){
+  tb.innerHTML=`<tr><td colspan="${cfg.columns.length+1}" class="empty">No entries yet.</td></tr>`;
+  lastOrder[key]=[];lastHtml[key]={};if(live)seenIds[key]=ids;return;
+ }
+ const base=live&&!calmMotion()?seenIds[key]:null;   // null = first real draw (or reduced motion): nothing animates
+ const trHtml=(r,extra)=>`<tr class="${editing[key]===r.id?'editing':''}${extra||''}">${cfg.columns.map(c=>`<td${c.num?' class="num"':''} data-label="${esc(c.label)}">${c.fmt(r)}</td>`).join('')}<td class="rowbtns"><button class="edit" data-act="edit" data-key="${key}" data-id="${esc(r.id)}" aria-label="Edit entry">✎</button><button class="del" data-act="del" data-key="${key}" data-id="${esc(r.id)}" aria-label="Delete entry">✕</button></td></tr>`;
+ const html={},order=rows.map(r=>r.id);
+ const items=rows.map(r=>{html[r.id]=trHtml(r,'');return {id:r.id,h:base&&!base.has(r.id)?trHtml(r,' row-new'):html[r.id]};});
+ if(base&&lastOrder[key]){   // entries that disappeared since the last draw slide out where they were (filtering/sorting never counts: those ids are still in state)
+  const prev=lastOrder[key];
+  prev.filter(id=>!ids.has(id)&&lastHtml[key]&&lastHtml[key][id]).forEach(id=>{
+   let next=null;for(let k=prev.indexOf(id)+1;k<prev.length;k++){if(order.indexOf(prev[k])>=0){next=prev[k];break;}}
+   const at=next===null?items.length:items.findIndex(x=>x.id===next);
+   items.splice(at,0,{id:null,h:lastHtml[key][id].replace('<tr class="','<tr aria-hidden="true" class="row-gone ')});
+  });
+ }
+ tb.innerHTML=items.map(x=>x.h).join('');
+ tb.querySelectorAll('tr.row-gone').forEach(g=>setTimeout(()=>g.remove(),320));
+ lastOrder[key]=order;lastHtml[key]=html;if(live)seenIds[key]=ids;
 }
 function refreshAutoStamp(){   // date + time follow the clock until a partner changes them by hand (never while editing or while the field is focused)
  KEYS.forEach(key=>{
@@ -563,9 +601,9 @@ function renderHistory(){
    <div class="hint">Deleting an entry moves it here. Restore puts it back exactly as it was, still under its original owner. Nothing in the Bin or the History log can be edited or removed.</div></div>
    <div class="section">${secHead('History log')}
     <div class="row">
-     <div class="field"><label>Who</label><select data-hf="who">${opt([['','Everyone']].concat(Object.values(ALLOWED).map(n=>[n,n])))}</select></div>
-     <div class="field"><label>What</label><select data-hf="act">${opt([['','All'],['add','Added'],['edit','Edited'],['delete','Deleted'],['restore','Restored']])}</select></div>
-     <div class="field"><label>Tab</label><select data-hf="tab">${opt([['','All'],['sales','Sales'],['expenses','Expenses'],['stock','Stock'],['capital','Accounts']])}</select></div>
+     <div class="field"><label>Who</label><select data-hf="who" aria-label="Who">${opt([['','Everyone']].concat(Object.values(ALLOWED).map(n=>[n,n])))}</select></div>
+     <div class="field"><label>What</label><select data-hf="act" aria-label="What">${opt([['','All'],['add','Added'],['edit','Edited'],['delete','Deleted'],['restore','Restored']])}</select></div>
+     <div class="field"><label>Tab</label><select data-hf="tab" aria-label="Tab">${opt([['','All'],['sales','Sales'],['expenses','Expenses'],['stock','Stock'],['capital','Accounts']])}</select></div>
     </div><div id="histBody"></div></div>`;
   histBuilt=true;
  }
@@ -613,9 +651,9 @@ function applyFilter(key,rows){
 function addFilterBar(key){
  if(!['sales','expenses','stock'].includes(key))return;
  const wrap=$('tbl_'+key).closest('.tablewrap');if(!wrap)return;
- const sales=key==='sales'?`<div class="field"><label>Status</label><select data-flt="status" data-key="${key}"><option value="">All</option><option>Pending</option><option>Delivered</option><option>Returned</option><option>Lost</option></select></div><div class="field"><label>Courier</label><select data-flt="courier" data-key="${key}"></select></div>`:'';
+ const sales=key==='sales'?`<div class="field"><label>Status</label><select data-flt="status" data-key="${key}" aria-label="Status"><option value="">All</option><option>Pending</option><option>Delivered</option><option>Returned</option><option>Lost</option></select></div><div class="field"><label>Courier</label><select data-flt="courier" data-key="${key}" aria-label="Courier"></select></div>`:'';
  wrap.insertAdjacentHTML('beforebegin',`<div class="fltbar" id="flt_${key}"><div class="field wide"><input type="search" data-flt="q" data-key="${key}" placeholder="Search order no, name, phone, product…" aria-label="Search"></div>
-  <div class="row">${sales}<div class="field"><label>From</label><input type="date" data-flt="from" data-key="${key}"></div><div class="field"><label>To</label><input type="date" data-flt="to" data-key="${key}"></div></div>
+  <div class="row">${sales}<div class="field"><label>From</label><input type="date" data-flt="from" data-key="${key}" aria-label="From date"></div><div class="field"><label>To</label><input type="date" data-flt="to" data-key="${key}" aria-label="To date"></div></div>
   <div class="hint" id="fltinfo_${key}"></div><button type="button" class="ghostbtn hidden" data-flt-clear="${key}" id="fltclr_${key}">Clear filters</button></div>`);
 }
 function syncFltUi(key,shown,total){
@@ -688,10 +726,28 @@ async function uploadOfflineRecords(){   // entries typed while offline are push
 }
 
 /* ---------- calculations ---------- */
-function costAt(stk,date,fallback){   // average buying price of the purchases made on or before `date`: buying more stock later never rewrites older profit
- let q=0,t=0;
- stk.forEach(x=>{if((x.date||'')<=(date||'')){q+=num(x.qty);t+=num(x.qty)*num(x.buyingPrice);}});
- return q>0?t/q:fallback;   // sale entered before any purchase: use the overall average
+function saleUnitCosts(stk,sales,fallback){   // moving-average cost: each order that takes stock off the shelf is costed at the average of what is on the shelf at that moment, so stock bought earlier and already sold is never counted twice
+ const ev=[];
+ stk.forEach(x=>ev.push({t:'b',d:x.date||'',time:x.time||'',c:num(x.createdAt),q:num(x.qty),p:num(x.buyingPrice)}));
+ sales.forEach(x=>{
+  const back=st(x)==='Returned'&&x.returnCond!=='Damaged'&&x.returnCond!=='Lost';   // came back in good / unchecked condition: it never really left the shelf
+  if(!back)ev.push({t:'s',d:x.date||'',time:x.time||'',c:num(x.createdAt),q:num(x.qty),id:x.id});
+ });
+ ev.sort((a,b)=>(a.d<b.d?-1:a.d>b.d?1:0)||(a.t===b.t?0:a.t==='b'?-1:1)||(a.time<b.time?-1:a.time>b.time?1:0)||a.c-b.c);   // same day: purchases first
+ let q=0,t=0;const unit={};
+ ev.forEach(e=>{
+  if(e.t==='b'){
+   let n=e.q;
+   if(q<0){const fill=Math.min(n,-q);q+=fill;n-=fill;}   // units that only cover an earlier shortfall add no new value
+   q+=n;t+=n*e.p;
+  }else{
+   const u=q>0?t/q:fallback;   // sold before any purchase: use the overall average
+   unit[e.id]=u;
+   t-=e.q*u;q-=e.q;
+   if(q<=0)t=0;
+  }
+ });
+ return unit;
 }
 function inPeriod(dateStr,period){   // true when the (order/expense) date falls inside {from,to}; no period, or a blank bound, = no limit on that side
  if(!period)return true;
@@ -704,14 +760,16 @@ function computeInventory(skipSaleId,period){   // period (optional {from,to}) s
  const names=[],seen=new Set();
  const add=n=>{if(n===undefined||n===null||n==='')return;const k=norm(n);if(!seen.has(k)){seen.add(k);names.push(n);}};   // "Polo" and "polo" are one product
  S.products.forEach(add);state.stock.forEach(s=>add(s.product));state.sales.forEach(s=>add(s.product));   // removed products keep counting
- const sales=state.sales.filter(s=>s.id!==skipSaleId&&inPeriod(s.date,period));
+ const allSales=state.sales.filter(s=>s.id!==skipSaleId);
+ const sales=allSales.filter(s=>inPeriod(s.date,period));
  return names.map(p=>{
   const k=norm(p);
   const stk=state.stock.filter(s=>norm(s.product)===k);
   const qtyBought=sum(stk,'qty'),totalPurchaseCost=stk.reduce((a,s)=>a+num(s.qty)*num(s.buyingPrice),0);
   const avgCost=qtyBought?totalPurchaseCost/qtyBought:0;
   const sal=sales.filter(s=>norm(s.product)===k),q=l=>sum(l,'qty');
-  const costOf=l=>l.reduce((a,s)=>a+num(s.qty)*costAt(stk,s.date,avgCost),0);   // what these orders' goods cost when they were sent
+  const unitCost=saleUnitCosts(stk,allSales.filter(s=>norm(s.product)===k),avgCost);   // costs never depend on the period filter
+  const costOf=l=>l.reduce((a,s)=>a+num(s.qty)*(unitCost[s.id]!==undefined?unitCost[s.id]:avgCost),0);   // what these orders' goods cost when they were sent
   const del=sal.filter(s=>st(s)==='Delivered'),pen=sal.filter(s=>st(s)==='Pending'),ret=sal.filter(s=>st(s)==='Returned'),lost=sal.filter(s=>st(s)==='Lost');
   const returnedGood=q(ret.filter(s=>s.returnCond==='Good')),returnedDamaged=q(ret.filter(s=>s.returnCond==='Damaged')),returnedLost=q(ret.filter(s=>s.returnCond==='Lost'));
   const returnedUnchecked=q(ret)-returnedGood-returnedDamaged-returnedLost;   // came back, condition not recorded yet
@@ -744,14 +802,15 @@ function computeSummary(capitalList,period){   // capitalList lets us test "what
  const productSales=delivered.reduce((a,s)=>a+num(s.qty)*num(s.unitPrice),0);
  const deliveryCollected=sum(delivered,'deliveryCharge')+sum(returned.filter(s=>s.returnMode==='With charge'),'deliveryCharge');   // a returned order still earns the delivery charge when the customer paid it
  const revenue=productSales+deliveryCollected,cogs=sum(invScoped,'cogs'),damageLoss=sum(invScoped,'damageLoss'),lostLoss=sum(invScoped,'lostLoss');
- const grossProfit=revenue-cogs-damageLoss-lostLoss;
+ const grossProfit=noDust(revenue-cogs-damageLoss-lostLoss);
  const courierResolved=sum(delivered,'courierCharge')+sum(returned,'courierCharge')+sum(lostOrders,'courierCharge');
  const returnCharges=sum(returned,'returnCharge');
  const expensesScoped=period?state.expenses.filter(e=>inPeriod(e.date,period)):state.expenses;   // by expense date
  const operatingExpenses=sum(expensesScoped,'amount');
  const totalCosts=cogs+damageLoss+lostLoss+courierResolved+returnCharges+operatingExpenses;
- const netProfit=revenue-totalCosts;
- const decided=delivered.length+returned.length,returnRate=decided?returned.length/decided:0;
+ const netProfit=noDust(revenue-totalCosts);
+ const orderCount=l=>{const u=new Set();l.forEach(x=>u.add(norm(x.orderNo)||('#'+x.id)));return u.size;};   // one parcel with 3 product lines is ONE order
+ const decided=orderCount(delivered)+orderCount(returned),returnRate=decided?orderCount(returned)/decided:0;
  // money still to come in / stock — always as of today, never scoped to a period
  const collectible=salesAll.filter(s=>collects(s));
  const moneyReceived=collectible.filter(s=>s.received==='Yes').reduce((a,s)=>a+dueOf(s),0);
@@ -779,7 +838,7 @@ function computeSummary(capitalList,period){   // capitalList lets us test "what
  const owed={};S.partners.forEach(p=>{owed[p.id]=paidPersonally[p.id]-repaid[p.id];});
  unmatched.owed=unmatched.paid-unmatched.repaid;
  const paidPersonallyTotal=Object.values(paidPersonally).reduce((a,x)=>a+x,0)+unmatched.paid;
- const cashBalance=capitalNet+moneyReceived-bizPaid-repaidTotal;
+ const cashBalance=noDust(capitalNet+moneyReceived-bizPaid-repaidTotal);
  // each partner's account = what they put in + their share of profit (or − loss) − what they already took.
  // NOTE: profitShare/entitlement below follow `netProfit`, so they are only "as of today" when no `period` is passed — every existing caller of computeSummary() does that; the Summary tab's period filter reads `netProfit` directly instead of through `acct`, for exactly this reason.
  const acct={};
@@ -797,7 +856,7 @@ function computeSummary(capitalList,period){   // capitalList lets us test "what
  if(cashBalance<-0.005)warnings.push(`Cash in the business account is negative (${money(cashBalance)}): more money has gone out than came in. Check recent withdrawals and entries.`);
  S.partners.forEach(p=>{const a=acct[p.id];if(a.withdrawn>0.005&&a.entitlement<-0.005)warnings.push(`<b>${esc(p.name)}</b> has taken ${money(-a.entitlement)} more than investment + profit share.`);});
  return {revenue,productSales,deliveryCollected,cogs,damageLoss,lostLoss,grossProfit,courierResolved,courierAll,returnCharges,operatingExpenses,totalCosts,netProfit,
-  deliveredCount:delivered.length,returnedCount:returned.length,pendingCount:pending.length,lostCount:lostOrders.length,totalOrders:salesScoped.length,returnRate,
+  deliveredCount:orderCount(delivered),returnedCount:orderCount(returned),pendingCount:orderCount(pending),lostCount:orderCount(lostOrders),totalOrders:orderCount(salesScoped),returnRate,
   capitalNet,investedTotal,withdrawnTotal,bizBy,acct,moneyReceived,moneyPending,codPending,stockPurchases,stockValue,transitValue,bizPaid,repaidTotal,paidPersonallyTotal,cashBalance,
   paidPersonally,capitalByPartner,owed,unmatched,shareTotal,expByCat,warnings};
 }
@@ -894,6 +953,8 @@ function duplicateWarnings(only){   // the same checks, run over everything alre
   Object.entries(byOrder).forEach(([k,l])=>{
    const c=l.filter(s=>num(s.courierCharge)>0);
    if(c.length>1&&new Set(c.map(s=>DUP_SIG.sales(s))).size>1)add('courier|'+k,`Order ${esc(l[0].orderNo)} has a courier fee on ${c.length} lines. If it went in one parcel, enter the fee on one line only.`);
+   const dl=l.filter(s=>num(s.deliveryCharge)>0);   // same slip for the delivery charge: the customer pays it once per parcel
+   if(dl.length>1&&new Set(dl.map(s=>DUP_SIG.sales(s))).size>1)add('delivery|'+k,`Order ${esc(l[0].orderNo)} has a delivery charge on ${dl.length} lines, so revenue counts it ${dl.length} times. If the customer paid it once, enter it on one line only.`);
   });
  }
  if(!only){   // an Investment that repeats a bill the same partner paid personally
@@ -992,7 +1053,17 @@ function ensureSummaryShell(){   // builds the period selector ONCE; Summary re-
  syncPeriodFieldVisibility();
  summaryShellBuilt=true;
 }
-function renderSummary(){
+function flashChanged(){   // a summary number that really changed gets a short highlight (only the changed ones; never on first draw)
+ const root=$('summaryBody');if(!root)return;
+ const calm=calmMotion(),cnt={},probe=[],live=KEYS.every(k=>loaded[k]);   // numbers only flash once everything has loaded; the first fully loaded draw is the baseline (so opening the page never flashes)
+ root.querySelectorAll('.cards .card').forEach(c=>{const l=c.querySelector('.l'),v=c.querySelector('.v');if(l&&v)probe.push(['c:'+l.textContent,v]);});
+ root.querySelectorAll('.kv-row').forEach(r=>{if(r.children.length>1)probe.push(['k:'+r.children[0].textContent,r.children[1]]);});
+ root.querySelectorAll('tr.total').forEach((tr,i)=>{[...tr.children].slice(1).forEach((td,j)=>probe.push(['t:'+i+':'+j+':'+tr.children[0].textContent,td]));});
+ const first=live&&!valStore.__live;if(live)valStore.__live=true;
+ probe.forEach(([k0,el])=>{cnt[k0]=(cnt[k0]||0)+1;const k=k0+'#'+cnt[k0],txt=el.textContent;if(live&&!first&&!calm&&k in valStore&&valStore[k]!==txt)el.classList.add('val-flash');valStore[k]=txt;});
+}
+function renderSummary(){renderSummaryRaw();flashChanged();}
+function renderSummaryRaw(){
  ensureSummaryShell();
  const resolved=resolveSummaryPeriod(summaryPeriod),validPeriod=!resolved.error;
  $('sumPeriodHint').innerHTML=resolved.error?`<span class="amt expense">${esc(resolved.error)}</span>`:esc('Showing: '+resolved.label+'.');
@@ -1212,7 +1283,7 @@ function updateCapitalHint(){
 }
 function fillMax(){
  const L=capitalLimit();if(!L||L.limit===null)return;
- $('in_capital_amount').value=Math.floor(L.limit*100)/100;updateCapitalHint();
+ $('in_capital_amount').value=Math.floor(L.limit*100+1e-6)/100;   // +1e-6: 1.15*100 is 114.99999…, which floored to 1.14updateCapitalHint();
 }
 function prefillAccount(pid,type){
  if(editing.capital)cancelEdit('capital');
@@ -1273,7 +1344,7 @@ function buildSettings(){
    <button type="button" class="ghostbtn" data-act="csvExport" data-list="stock">Stock CSV</button>
    <button type="button" class="ghostbtn" data-act="csvExport" data-list="capital">Accounts CSV</button>
   </div>
-  <div class="hint">From/To are optional — leave them empty to export all-time data. The dates filter the Sales, Expenses, Stock and Accounts data. The Summary, Inventory and Partners parts of the Excel/PDF report always show all-time totals, so they match those tabs.</div>
+  <div class="hint">From/To are optional — leave them empty to export all-time data. The dates filter the Sales, Expenses, Stock and Accounts data. In the Excel/PDF report the Summary profit &amp; loss and order counts follow these dates; Cash, Inventory, Stock and Partners always show all-time totals, so they match those tabs.</div>
  </div>
  <div class="section" id="backupCard">${secHead('Backup &amp; Restore')}
   <div class="btngrid">
@@ -1287,7 +1358,7 @@ function buildSettings(){
  <div class="section" id="calcCard">${secHead('Calculator')}
   <div class="mtc-status" id="mtCalcStatus"></div>
   <button type="button" class="ghostbtn" onclick="mtCalcAdd()">+ Add calculator</button>
-  <div class="hint">Tap the floating icon to open it and drag it anywhere on screen. Hold it and drop it on the ✕ that appears to hide it for 10 minutes — use this button to bring it back sooner. Resize it with the −/+ buttons in its title bar.</div>
+  <div class="hint">On a PC the calculator icon is always on screen. On a phone it stays hidden until you tap Add calculator here. Tap the floating icon to open it and drag it anywhere on screen. Hold it and drop it on the ✕ that appears to hide it for 10 minutes — use this button to bring it back sooner. Resize it with the −/+ buttons in its title bar.</div>
  </div>`;   // Business share stays last, always
  if(window.mtCalc)window.mtCalc.refresh();
 }
@@ -1424,7 +1495,7 @@ function showTab(key){
  activeTab=key;
  if(key!=='settings'){listUnlocked.products=false;listUnlocked.categories=false;listUnlocked.couriers=false;}   // lists lock again when you leave Settings
  document.querySelectorAll('.tabpanel').forEach(p=>p.style.display=p.id==='tab-'+key?'block':'none');
- document.querySelectorAll('.tabbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));
+ document.querySelectorAll('.tabbtn').forEach(b=>{b.classList.toggle('active',b.dataset.tab===key);if(b.dataset.tab===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  if(TAB_CONFIGS[key]&&!built[key]){buildCrudPanel(key);addFilterBar(key);built[key]=true;}
  if(TAB_CONFIGS[key])refreshAutoStamp();
  if(key==='settings'&&!built.settings){buildSettings();built.settings=true;}
@@ -1552,7 +1623,7 @@ async function runRestore(data){
 function exportRange(){const f=$('expFrom'),t=$('expTo');return {from:f?f.value:'',to:t?t.value:''};}   // one From/To pair (Settings > Reports & Export) for every export
 function csvColumnsFor(key){
  return TAB_CONFIGS[key].fields.map(f=>({
-  header:f.label,type:f.type,
+  header:f.label,type:f.type,int:!!f.int,
   get:r=>{
    if(f.nameKey)return payerLabel(payer(r,f.key,f.nameKey));
    let v=r[f.key];if((v===undefined||v===null||v==='')&&f.old)v=r[f.old];
@@ -1611,7 +1682,7 @@ function addListSheet(wb,key,sheetName,from,to){
  hRow.eachCell(c=>{c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDDEBE1'}};});
  rows.forEach(r=>{
   const excelRow=ws.addRow(cols.map(c=>c.get(r)));
-  cols.forEach((c,i)=>{const cell=excelRow.getCell(i+1);if(c.type==='number')cell.numFmt='"৳"#,##0.00';else if(c.type==='tel')cell.numFmt='@';});
+  cols.forEach((c,i)=>{const cell=excelRow.getCell(i+1);if(c.type==='number')cell.numFmt=c.int?'#,##0':'"৳"#,##0.00';else if(c.type==='tel')cell.numFmt='@';});
  });
  xlBanner(ws,cfg.title,cols.length);
  ws.views=[{state:'frozen',ySplit:3}];
@@ -1666,9 +1737,9 @@ function pdfListTable(key,from,to){
   rows.length?rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(c.get(r))}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}">No entries</td></tr>`}</tbody></table>`;
 }
 function buildPdfHtml(from,to){
- const s=computeSummary(null,from||to?{from:from||'',to:to||''}:undefined);
+ const s=computeSummary(null,from||to?{from:from||'',to:to||''}:undefined),sAll=computeSummary();   // Partners table is all-time (like the Partners tab and the Excel sheet)
  const kv=(label,val)=>`<tr><td>${esc(label)}</td><td>${money(val)}</td></tr>`;
- const partnersRows=S.partners.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(s.capitalByPartner[p.id])}</td><td>${money(s.paidPersonally[p.id])}</td><td>${money(s.owed[p.id])}</td><td>${esc(num(p.share))}%</td><td>${money(s.netProfit*num(p.share)/100)}</td></tr>`).join('');
+ const partnersRows=S.partners.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(s.capitalByPartner[p.id])}</td><td>${money(s.paidPersonally[p.id])}</td><td>${money(s.owed[p.id])}</td><td>${esc(num(p.share))}%</td><td>${money(sAll.netProfit*num(p.share)/100)}</td></tr>`).join('');
  const catRows=Object.entries(s.expByCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${money(v)}</td></tr>`).join('')||'<tr><td colspan="2">No expenses yet</td></tr>';
  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Garments Accounts Report</title>
 <style>
@@ -1724,7 +1795,7 @@ document.addEventListener('change',e=>{
      sees every change instantly.
    ===================================================================== */
 const FB_VER='10.12.0', FB_BASE='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
-const LOGIN_PAGE='login.html', THIS_PAGE='garments-accounts.html';
+const LOGIN_PAGE='../login.html', THIS_PAGE='garments-accounts/garments-accounts.html'; // LOGIN_PAGE: relative to this folder; THIS_PAGE: relative to site root (read by auth.js after login)
 const ROOT='garments';   // Firestore: garments/{sales|expenses|stock|capital}/items/{id}  and  garments/settings
 // allowed e-mail  ->  name shown in "Entered by"
 const ALLOWED={
@@ -1745,13 +1816,13 @@ function showBlocked(email){
   <p>You are signed in as <b>${esc(email||'unknown')}</b>.</p>
   <p>This page is private and only open to the 3 partner accounts. Your login has been signed out.</p>
   <button type="button" class="abtn in" data-act="gotoLogin">Login with another account</button>
-  <a class="abtn" href="index.html">Home</a>`);
+  <a class="abtn" href="../index.html">Home</a>`);
 }
 function showLoginNeeded(){
  gateShow(`<div class="gicon">🔒</div><h2>Login required</h2>
   <p>Please login with an approved account to open Garments Accounts.</p>
   <button type="button" class="abtn in" data-act="gotoLogin">Login</button>
-  <a class="abtn" href="index.html">Home</a>`);
+  <a class="abtn" href="../index.html">Home</a>`);
 }
 function showFatal(msg){
  gateShow(`<div class="gicon bad">⚠️</div><h2>Could not start</h2><p>${esc(msg)}</p>
@@ -1787,10 +1858,15 @@ function makeDb(fs,fstore){
  return {
   collection:key=>({
    add:async data=>{const r=await fs.addDoc(C(key),data);return {id:r.id};},
-   doc:id=>({
-    set:data=>fs.setDoc(fs.doc(fstore,ROOT,key,'items',id),data),
-    delete:()=>fs.deleteDoc(fs.doc(fstore,ROOT,key,'items',id))}),
+   doc:id=>{   // doc() with no id = new auto-id document (used by delRecord for the Bin / History rows)
+    const ref=id?fs.doc(fstore,ROOT,key,'items',id):fs.doc(C(key));
+    return {ref,
+     set:data=>fs.setDoc(ref,data),
+     delete:()=>fs.deleteDoc(ref)};},
    onSnapshot:(ok,err)=>fs.onSnapshot(C(key),ok,err)}),
+  batch:()=>{   // delRecord(): Bin copy + History row + delete of the entry commit together or not at all
+   const b=fs.writeBatch(fstore);
+   return {set:(d,data)=>b.set(d.ref,data),delete:d=>b.delete(d.ref),commit:()=>b.commit()};},
   doc:path=>{   // only used for 'settings/main'
    const ref=fs.doc(fstore,ROOT,'settings');
    // the modern SDK has snap.exists() as a METHOD; the ledger code reads snap.exists as a value
@@ -1810,7 +1886,7 @@ async function doLogout(){
 async function startAuth(){
  let cfgMod,authMod,fsMod;
  try{
-  [cfgMod,authMod,fsMod]=await Promise.all([import('./firebase-config.js'),import(FB_BASE+'firebase-auth.js'),import(FB_BASE+'firebase-firestore.js')]);
+  [cfgMod,authMod,fsMod]=await Promise.all([import('../firebase-config.js'),import(FB_BASE+'firebase-auth.js'),import(FB_BASE+'firebase-firestore.js')]);
  }catch(e){showFatal('Could not load the login system. Check your internet connection and try again.');return;}
  // app, auth and db come from the shared firebase-config.js
  const auth=cfgMod.auth;fbAuth=auth;fbSignOut=authMod.signOut;
@@ -1845,19 +1921,21 @@ async function startAuth(){
  });
 }
 $('logoutBtn').addEventListener('click',doLogout);
+if(window.MunanTheme)MunanTheme.bindToggle($('themeBtn'));   // theme.js: same toggle + saved choice as every other page
 
 /* ---------- start ---------- */
 async function connect(){
  bootUi();
- if(!db){setStatus('offline');refreshActive();return;}
+ if(!db){setStatus('offline');KEYS.forEach(k=>{loaded[k]=true;});refreshActive();return;}
  await uploadOfflineRecords();
  KEYS.forEach(key=>{
   try{db.collection(key).onSnapshot(snap=>{
    const unsent=state[key].filter(r=>isLocalId(r.id));   // offline entries that could not be uploaded yet: never overwrite them
    state[key]=snap.docs.map(d=>Object.assign(clone(d.data()),{id:d.id})).concat(unsent);
-   setStatus('synced');cacheLocal();refreshActive(true);
-  },()=>setStatus('error'));}catch(e){setStatus('error');}
+   loaded[key]=true;setStatus('synced');cacheLocal();refreshActive(true);
+  },()=>{loaded[key]=true;setStatus('error');refreshActive(true);});}catch(e){loaded[key]=true;setStatus('error');}
  });
+ setTimeout(()=>{let ch=false;KEYS.forEach(k=>{if(!loaded[k]){loaded[k]=true;ch=true;}});if(ch)refreshActive(true);},8000);   // safety: a silent network never leaves the loading animation spinning forever
  try{db.collection('log').onSnapshot(snap=>{LOG=snap.docs.map(d=>Object.assign(clone(d.data()),{id:d.id}));if(activeTab==='history')renderHistory();},()=>{});}catch(e){}
  try{db.collection('bin').onSnapshot(snap=>{BIN=snap.docs.map(d=>Object.assign(clone(d.data()),{id:d.id}));if(activeTab==='history')renderHistory();},()=>{});}catch(e){}
  try{db.doc('settings/main').onSnapshot(snap=>{
@@ -1882,6 +1960,6 @@ function bootUi(){   // runs once, right after the login check passes
 init();
 </script>
 
-<script src="garments-calc.js?v=3"></script>
+<script src="garments-calc.js?v=5"></script>
 </body>
 </html>
