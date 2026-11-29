@@ -1,0 +1,907 @@
+/* ============================================================
+   garments-accounts-page.css — Garments Accounts styles
+   Extracted from garments-accounts.html inline <style> block.
+   Tokens map directly to site.css / app.css (body.app-ga).
+   ============================================================ */
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-main);
+  font-family: var(--font);
+  padding-top: env(safe-area-inset-top, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+body.v2.app-ga .hidden,
+.hidden { display: none; }
+
+.wrap {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 16px 14px 40px;
+}
+@media (min-width: 900px) {
+  .wrap { max-width: 1180px; padding: 22px 20px 50px; }
+}
+@media (min-width: 1300px) {
+  .wrap { max-width: 1360px; }
+}
+
+/* ── TOP HEADER ───────────────────────────────────────────── */
+.top {
+  background: var(--ink);
+  color: var(--on-ink);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.top h1 { font-size: 1.02rem; margin: 0; font-weight: 700; font-family: var(--display); }
+.top p { margin: 2px 0 0; font-size: .7rem; opacity: .8; }
+.status {
+  font-size: .64rem;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--on-ink) 16%, transparent);
+  white-space: nowrap;
+}
+
+/* ── TABS ─────────────────────────────────────────────────── */
+.tabbar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 14px 0;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.tabbar::-webkit-scrollbar { display: none; }
+.tabbtn {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-soft);
+  font: 600 .76rem var(--font);
+  cursor: pointer;
+  transition: var(--ga-transition);
+}
+.tabbtn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.tabpanel { display: none; }
+
+/* ── SECTIONS & CARDS ─────────────────────────────────────── */
+.section {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: none;
+}
+.section h2 { font-size: .85rem; margin: 0; font-weight: 700; font-family: var(--display); }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  box-shadow: none;
+}
+.card .l {
+  font-size: .64rem;
+  color: var(--text-soft);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.card .v {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.card.in .v { color: var(--accent2); }
+.card.out .v { color: var(--danger); }
+
+/* ── FORM FIELDS & BUTTONS ────────────────────────────────── */
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row.end { align-items: flex-end; }
+.field {
+  flex: 1;
+  min-width: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.field label { font-size: .66rem; color: var(--text-soft); font-weight: 600; }
+.field.wide { flex: 2; }
+.field.narrow { max-width: 100px; }
+input, select {
+  font: 500 .82rem var(--font);
+  padding: 9px 10px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-main);
+  width: 100%;
+  transition: var(--ga-transition);
+}
+input:focus, select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.addbtn {
+  margin-top: 12px;
+  width: 100%;
+  padding: 11px;
+  border: 0;
+  border-radius: var(--radius-md);
+  font: 700 .84rem var(--font);
+  color: var(--on-accent);
+  cursor: pointer;
+  background: var(--accent2);
+  box-shadow: 0 4px 16px var(--accent2-glow);
+  transition: var(--ga-transition);
+}
+.addbtn:disabled { opacity: .6; cursor: wait; }
+.ghostbtn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-main);
+  font: 600 .8rem var(--font);
+  cursor: pointer;
+  transition: var(--ga-transition);
+}
+.btngrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.btngrid .ghostbtn { margin-top: 0; }
+.hint { font-size: .66rem; color: var(--text-soft); margin-top: 8px; line-height: 1.5; }
+.warnbox {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn);
+  color: var(--text-main);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: .74rem;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+.warnbox ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* ── TABLES ───────────────────────────────────────────────── */
+.tablewrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .76rem;
+  min-width: 620px;
+}
+th {
+  text-align: left;
+  color: var(--text-soft);
+  font-size: .62rem;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--card-border);
+}
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--card-border);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: 0; }
+tr.editing td { background: var(--surface); }
+tr.total td { font-weight: 700; }
+tbody[id^="tbl_"] td:first-child { white-space: nowrap; }
+.sub {
+  display: block;
+  font-size: .62rem;
+  color: var(--text-soft);
+  font-weight: 500;
+  margin-top: 2px;
+}
+.badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: .62rem;
+  font-weight: 700;
+  color: var(--on-accent);
+  display: inline-block;
+}
+.b-ok { background: var(--accent2); }
+.b-bad { background: var(--danger); }
+.b-soft { background: var(--text-soft); }
+.amt.income { color: var(--accent2); font-weight: 700; }
+.amt.expense { color: var(--danger); font-weight: 700; }
+.rowbtns { white-space: nowrap; text-align: right; }
+.del, .edit {
+  border: 0;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  font-size: .85rem;
+  padding: 4px 6px;
+  transition: var(--ga-transition);
+}
+.del:hover { color: var(--danger); }
+.edit:hover { color: var(--accent); }
+.empty { text-align: center; color: var(--text-soft); padding: 14px 0; }
+
+/* ── KEY-VALUE ROWS & CATBARS ─────────────────────────────── */
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--card-border);
+  font-size: .78rem;
+}
+.kv-row:last-child { border-bottom: 0; }
+.kv-strong { font-weight: 700; }
+.kv-row span:last-child { white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.kv-row span:first-child { min-width: 0; }
+.catbar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .74rem;
+  margin-bottom: 7px;
+}
+.catbar-name {
+  width: 110px;
+  flex-shrink: 0;
+  color: var(--text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.catbar-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.catbar-fill { height: 100%; background: var(--danger); border-radius: 6px; }
+.catbar-amt { width: 70px; text-align: right; font-weight: 700; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  font-size: .74rem;
+  margin: 3px 4px 3px 0;
+}
+.tag button { border: 0; background: transparent; color: var(--text-soft); cursor: pointer; font-size: .68rem; }
+.sechead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.sortsel { width: auto; max-width: 180px; padding: 6px 8px; font-size: .72rem; cursor: pointer; }
+.lockbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--surface);
+  color: inherit;
+  font: 700 .68rem var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--ga-transition);
+}
+.lockbtn.open { border-color: var(--accent2); color: var(--accent2); }
+.lockmsg { font-size: .7rem; color: var(--text-soft); margin-top: 8px; line-height: 1.6; }
+.lockmsg b { color: inherit; }
+.sechead + .lockmsg { margin: 0 0 10px; }
+.subh {
+  font-size: .62rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-soft);
+  font-weight: 700;
+  margin: 14px 0 2px;
+}
+.bigcash {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.bigcash .l { font-size: .72rem; color: var(--text-soft); font-weight: 600; }
+.bigcash .v { font-size: 1.3rem; font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.pgrid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 640px) { .pgrid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .pgrid { grid-template-columns: repeat(3, 1fr); } }
+.pcard {
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  background: var(--card-bg);
+}
+.pcard h3 {
+  margin: 0 0 4px;
+  font-size: .84rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.minibtn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font: 700 .66rem var(--font);
+  cursor: pointer;
+  transition: var(--ga-transition);
+}
+.minibtn.solid { background: var(--accent); color: var(--on-accent); }
+.minibtn.danger { background: var(--danger); border-color: var(--danger); color: var(--on-accent); }
+.limit {
+  font-size: .7rem;
+  line-height: 1.6;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.limit.bad { background: var(--danger-glow); color: var(--danger); }
+
+/* phones: 16px inputs stop iOS Safari from zooming in on focus */
+@media (max-width: 640px) { input, select, .sortsel { font-size: 16px; } }
+
+/* ── LOGIN / ACCESS GATE ──────────────────────────────────── */
+.authbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: .7rem;
+  color: var(--text-soft);
+}
+.authbar .who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.authbar .who i {
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 .68rem var(--font);
+  flex-shrink: 0;
+}
+.authbar .who b { color: var(--text-main); font-weight: 600; }
+.authbar .who .em { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 520px) { .authbar .who .em { display: none; } }
+.authbtns { display: flex; gap: 6px; flex-shrink: 0; }
+.abtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-main);
+  font: 600 .72rem var(--font);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: var(--ga-transition);
+}
+.abtn:hover { border-color: var(--accent); }
+.abtn.out { color: var(--danger); border-color: var(--danger); }
+.abtn.out:hover { background: var(--danger-glow); }
+.abtn.in { background: var(--accent2); border-color: var(--accent2); color: var(--on-accent); }
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: auto;
+}
+.gatebox {
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: 28px 22px;
+  box-shadow: var(--glass-shadow);
+}
+.gatebox h2 { margin: 12px 0 8px; font-size: 1.05rem; font-family: var(--display); }
+.gatebox p {
+  margin: 0 0 6px;
+  font-size: .78rem;
+  color: var(--text-soft);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.gatebox p b { color: var(--text-main); }
+.gatebox .abtn { margin: 14px 4px 0; padding: 10px 18px; font-size: .78rem; }
+.gicon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: var(--surface2);
+}
+.gicon.bad { background: var(--danger-glow); }
+.spinr {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto;
+  border: 3px solid var(--surface2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: gspin .8s linear infinite;
+}
+@keyframes gspin { to { transform: rotate(360deg); } }
+
+.by {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--text-soft);
+  font-size: .6rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bys { display: block; line-height: 1.5; }
+
+/* ── TOAST ────────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  background: var(--ink);
+  color: var(--on-ink);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font: 600 .78rem var(--font);
+  box-shadow: 0 10px 30px rgba(17, 34, 29, .25);
+  z-index: 10000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+.toast.show { opacity: 1; }   /* (enter/exit motion: see G4-3) */
+.toast.err { background: var(--danger); color: var(--on-ink); }
+.fltbar { margin-bottom: 10px; }
+.fltbar .row { margin-top: 0; }
+.fltbar input[type=search] { -webkit-appearance: none; }
+
+
+/* ============================================================
+   UI AUDIT — GROUP 1: LAYOUT  (visual layer only; no markup/logic)
+   ============================================================ */
+
+/* G1-0 Opaque surface token. garments-calc.css and the sticky table cells read --card-bg-solid, but nothing ever defined it
+   (the calculator fell back to plain white in dark mode). Built from --paper (same hue, alpha forced to 1);
+   older browsers without relative colours fall back to --bg. */
+body.app-ga { --card-bg-solid: var(--bg); }
+@supports (color: rgb(from red r g b)) {
+  body.app-ga { --card-bg-solid: color-mix(in srgb, rgb(from var(--paper) r g b / 1) 72%, var(--bg)); }   /* = how --paper looks over --bg */
+}
+
+/* G1-1 Safe areas on the sides too (landscape phones with a notch; viewport-fit=cover is set) */
+body {
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+}
+
+/* G1-2 Summary cards: three big money values overflowed the page at <= 412px.
+   Phones: one compact row per card (label left, value right). */
+@media (max-width: 560px) {
+  .cards { grid-template-columns: 1fr; gap: 8px; }
+  .card {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .card .v { margin-top: 0; text-align: right; }
+}
+
+/* G1-3 Form grid: even columns on phones (2-up, "wide" fields full width), tidy auto-fill columns on larger screens.
+   Replaces the ragged flex-wrap rows. Only the add/edit forms (.crudform) are touched. */
+.crudform {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 10px;
+  row-gap: 0;
+}
+.crudform .field { min-width: 0; max-width: none; margin-top: 10px; }
+.crudform .field.wide { grid-column: 1 / -1; }
+.crudform .field[style] { min-width: 0 !important; }   /* inline min-width (Accounts "What is this?") must not push the grid wider than the card */
+@media (max-width: 699px) {
+  /* a lone half-width field right before a wide one would leave a hole: let it use the full row */
+  .crudform .field:not(.wide):nth-child(odd):has(+ .field.wide) { grid-column: 1 / -1; }
+}
+.row.crudform { row-gap: 0; }   /* (.row sets its own gap; keep vertical rhythm to the field margin only) */
+@media (min-width: 700px) {
+  .crudform { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+}
+@media (min-width: 1000px) {
+  .crudform .field.wide { grid-column: span 2; }   /* tablets keep wide fields on their own row so no gaps are left */
+}
+.field select, .field input { min-width: 0; }
+select { text-overflow: ellipsis; }
+
+/* G1-4 Tables: contained horizontal scroll with a visible "more this way" shadow (pure CSS),
+   rows sized to their content so Customer/Product text no longer wraps one word per line. */
+.tablewrap {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  background:
+    linear-gradient(to right, var(--card-bg-solid) 30%, transparent) left center / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--card-bg-solid) 30%, transparent) right center / 28px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 22%, transparent), transparent) left center / 10px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 22%, transparent), transparent) right center / 10px 100% no-repeat scroll;
+}
+table { width: 100%; min-width: max-content; font-variant-numeric: tabular-nums; }
+th { white-space: nowrap; }
+td { min-width: 4.5rem; max-width: 18rem; overflow-wrap: anywhere; }
+/* date / first column stays in view while scrolling sideways */
+.tablewrap th:first-child, .tablewrap td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card-bg-solid);
+  max-width: 9rem;
+}
+.tablewrap th:first-child { z-index: 2; }
+tr.editing td:first-child { background: var(--surface); }
+
+/* G1-5 Number columns: right-aligned (tabular figures are set above). The ledger columns carry a `num` class set from
+   TAB_CONFIGS (num:true) in garments-accounts.html, so adding or reordering columns can never misalign them.
+   The empty-state row spans every column so is unaffected. */
+.tablewrap table th.num, .tablewrap table td.num,
+#cashTbl td:nth-child(n+3) { text-align: right; }
+#tab-inventory table th:not(:first-child), #tab-inventory table td:not(:first-child),
+#tab-summary table th:not(:first-child), #tab-summary table td:not(:first-child) { text-align: right; }
+td.empty { text-align: center !important; }
+#tab-capital .tablewrap:has(#cashTbl) th:nth-child(n+3) { text-align: right; }
+
+/* G1-6 Tab strip: edge fade so it is obvious the row scrolls (phones/tablets) */
+@media (max-width: 899px) {
+  .tabbar {
+    margin-inline: -14px;
+    padding-inline: 14px;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+    scroll-padding-inline: 14px;
+  }
+}
+
+/* G1-7 Toast sits above the home indicator and never wider than the screen */
+.toast {
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  max-width: min(90vw, 28rem);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* G1-8 Header: long subtitle / status never push the layout */
+.top > div:first-child { min-width: 0; }
+.top h1, .top p { overflow-wrap: anywhere; }
+.catbar-name { width: clamp(84px, 28%, 130px); }
+.catbar-amt { width: auto; min-width: 70px; }
+
+/* G1-9 Phones: the long ledger lists (Sales / Expenses / Stock / Accounts history) become cards instead of a 12-column
+   sideways table. Labels come from data-label on each cell (display-only attribute added in renderTab).
+   Summary / Inventory / Cash / History tables stay real tables (contained scroll, sticky first column). */
+@media (max-width: 639px) {
+  .tablewrap:has(tbody[id^="tbl_"]) { overflow-x: visible; background: none; }
+  table:has(tbody[id^="tbl_"]), table:has(tbody[id^="tbl_"]) tbody { display: block; min-width: 0; width: 100%; }
+  table:has(tbody[id^="tbl_"]) thead { display: none; }
+  tbody[id^="tbl_"] tr {
+    display: block;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    background: var(--card-bg);
+  }
+  tbody[id^="tbl_"] tr.editing { border-color: var(--accent); background: var(--surface); }
+  tbody[id^="tbl_"] td {
+    display: block;
+    position: relative;
+    min-width: 0;
+    max-width: none;
+    padding: 3px 0 3px 7.4rem;
+    border-bottom: 0;
+    text-align: left !important;
+    white-space: normal !important;
+    background: none !important;
+    line-height: 1.45;
+  }
+  tbody[id^="tbl_"] td:empty { display: none; }
+  tbody[id^="tbl_"] td[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 6.8rem;
+    color: var(--text-soft);
+    font-size: .7rem;
+    font-weight: 600;
+    line-height: 1.8;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+  /* first cell = card title (date & time), no label */
+  tbody[id^="tbl_"] td:first-child { max-width: none !important; padding: 0 0 7px; margin-bottom: 4px; border-bottom: 1px solid var(--card-border); font-weight: 700; }
+  tbody[id^="tbl_"] td:first-child::before { display: none; }
+  tbody[id^="tbl_"] td:first-child .sub { display: inline; margin: 0 0 0 8px; }
+  tbody[id^="tbl_"] td.rowbtns { display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; }
+  tbody[id^="tbl_"] td.empty { display: block; text-align: center !important; padding: 14px 0; }
+  tbody[id^="tbl_"] tr:has(td.empty) { border: 0; background: none; padding: 0; }
+}
+
+
+/* ============================================================
+   UI AUDIT — GROUP 2: MOBILE ERGONOMICS
+   ============================================================ */
+
+/* G2-1 Readable text floor (was 9.9–10.6px for labels, hints, headers, sub-lines) */
+.field label { font-size: .75rem; }
+.hint { font-size: .76rem; }
+.lockmsg { font-size: .78rem; }
+.sub { font-size: .72rem; }
+th { font-size: .7rem; }
+.card .l, .subh { font-size: .7rem; }
+.badge, .by { font-size: .7rem; }
+.tag { font-size: .8rem; }
+.status { font-size: .72rem; }
+.top p { font-size: .76rem; }
+.authbar { font-size: .76rem; }
+.abtn { font-size: .78rem; }
+.lockbtn, .minibtn { font-size: .74rem; }
+.catbar-row { font-size: .78rem; }
+
+/* G2-2 No double-tap-zoom delay, no grey tap flash (pressed state is drawn by us, see group 3) */
+button, select, input, label, .tabbtn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* G2-3 Touch screens (phones, tablets, any coarse pointer): 44px targets, 16px inputs (stops iOS zoom on focus,
+   including iPad where the old 640px rule did not apply), comfortable spacing */
+@media (max-width: 899px), (pointer: coarse) {
+  input, select, .sortsel { font-size: 16px; min-height: 44px; }
+  input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; accent-color: var(--accent); flex: none; vertical-align: middle; margin-right: 6px; }
+  .tabbtn { min-height: 44px; padding: 8px 16px; font-size: .84rem; }
+  .addbtn { min-height: 48px; }
+  .ghostbtn { min-height: 44px; }
+  .abtn { min-height: 44px; padding: 8px 16px; }
+  .lockbtn { min-height: 44px; padding: 8px 14px; }
+  .minibtn { min-height: 44px; padding: 8px 14px; margin: 2px 0; }
+  .edit, .del { min-width: 44px; min-height: 44px; padding: 0; font-size: 1.05rem; }
+  .tag { padding-block: 2px 2px; }
+  .tag button { min-width: 44px; min-height: 44px; margin-block: -6px; font-size: .9rem; }
+  .kv-row:has(input[type="checkbox"]) { min-height: 44px; align-items: center; }
+  .authbtns { gap: 8px; }
+  .btngrid { gap: 10px; }
+  .row { gap: 10px; }
+  .fltbar .row { gap: 10px; }
+  .sechead { gap: 10px; }
+  /* floating calculator controls */
+  .mtc-x, .mtc-sz { min-height: 44px; }
+  .mtc-x { width: 44px; }
+  .mtc-sz { width: 40px; }
+  .mtc-h-close { width: 44px; height: 44px; }
+  .mtc-h-clear { min-height: 44px; }
+  .mtc-hbtn { height: 40px; }
+}
+/* very short screens (phone landscape): keep the calculator compact, the rule above must not undo it */
+@media (max-height: 560px) {
+  .mtc-x, .mtc-sz { min-height: 36px; }
+  .mtc-x { width: 40px; }
+  .mtc-hbtn { height: 30px; }
+}
+
+/* G2-4 Focused fields are not hidden under the toast / floating calculator when the page scrolls them into view */
+html { scroll-padding-bottom: 96px; }
+
+/* G2-5 Native controls follow the theme (date pickers, selects, scrollbars were light-on-dark) */
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+
+/* ============================================================
+   UI AUDIT — GROUP 3: THEME, CONTRAST, CONTROL STATES
+   Tokens only (site.css / app.css); no new colours.
+   ============================================================ */
+
+/* G3-1 Secondary text used --soft: 4.2:1 (light) / 3.9:1 (dark) on cards, below WCAG AA 4.5:1 for small text.
+   Inside this app it now uses the next token up (--muted: >= 7:1 in both themes). */
+body.app-ga { --text-soft: var(--muted); }
+
+/* G3-2 Header band: in dark mode --ink is near-white, so the band became a glaring white block.
+   Same treatment site.css uses for .notes-band: paper surface + line border. */
+:root[data-theme="dark"] .top {
+  background: var(--card-bg-solid);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+:root[data-theme="dark"] .top .status { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+
+/* G3-3 "Not a problem" on the amber warning box: lagoon on amber was 4.07:1 */
+.warnbox .minibtn { color: var(--text-main); border-color: var(--text-main); }
+.warnbox .minibtn.solid { background: var(--text-main); color: var(--bg); }
+
+/* G3-4 Control states: hover (pointer devices only, so touch never gets "stuck" hover), pressed, disabled */
+@media (hover: hover) {
+  .addbtn:hover:not(:disabled) { filter: brightness(1.07); }
+  .ghostbtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .tabbtn:hover:not(.active) { border-color: var(--accent); color: var(--text-main); }
+  .minibtn:hover:not(:disabled):not(.solid):not(.danger) { background: var(--tint, var(--lagoon-tint)); }
+  .minibtn.solid:hover:not(:disabled), .minibtn.danger:hover:not(:disabled) { filter: brightness(1.08); }
+  .lockbtn:hover:not(:disabled) { border-color: var(--accent2); }
+  .abtn.in:hover { filter: brightness(1.07); }
+  input:hover:not(:disabled):not(:focus), select:hover:not(:disabled):not(:focus) { border-color: var(--accent); }
+}
+.addbtn:active:not(:disabled), .ghostbtn:active:not(:disabled), .tabbtn:active, .minibtn:active:not(:disabled),
+.lockbtn:active:not(:disabled), .abtn:active, .edit:active, .del:active { transform: scale(.97); }
+.ghostbtn:disabled, .minibtn:disabled, .lockbtn:disabled, .abtn:disabled, input:disabled, select:disabled { opacity: .55; cursor: not-allowed; }
+input:focus, select:focus { border-color: var(--accent); }
+.tabbtn.active { box-shadow: none; }
+
+
+/* ============================================================
+   UI AUDIT — GROUP 4: MOTION
+   One easing + one duration for the whole app, animate transform / opacity (and colour on small controls) only.
+   site.css already switches animations/transitions off under prefers-reduced-motion.
+   ============================================================ */
+
+/* G4-1 Shared motion tokens. Replaces `transition: var(--trans)` (= `.2s ease` on ALL properties). */
+body.app-ga {
+  --ga-ease: cubic-bezier(.2, .7, .2, 1);
+  --ga-dur: .2s;
+  --ga-transition: background-color var(--ga-dur) var(--ga-ease), border-color var(--ga-dur) var(--ga-ease), color var(--ga-dur) var(--ga-ease),
+                   opacity var(--ga-dur) var(--ga-ease), transform .15s var(--ga-ease);
+}
+
+/* G4-2 Section change: the incoming tab fades/slides in 6px (set when showTab() makes a panel display:block;
+   live-sync re-renders happen inside the panel, so they never replay it) */
+@keyframes ga-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tabpanel[style*="block"] { animation: ga-in var(--ga-dur) var(--ga-ease) both; }
+
+/* G4-3 Toast: slides up + fades in, and back out (was an opacity-only pop) */
+.toast {
+  transform: translate(-50%, 12px);
+  transition: opacity var(--ga-dur) var(--ga-ease), transform var(--ga-dur) var(--ga-ease);
+}
+.toast.show { transform: translate(-50%, 0); animation: ga-toast var(--ga-dur) var(--ga-ease); }   /* keyframe, because the element is created and shown in the same frame (a transition would not run on the first toast) */
+@keyframes ga-toast { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* G4-4 Loading spinner: stays visible (slowly) when the user asked for reduced motion, because a frozen spinner
+   looks like a hang. Short-lived: the gate is removed as soon as the login check finishes. */
+@media (prefers-reduced-motion: reduce) {
+  .gate .spinr { animation: gspin 2.4s linear infinite !important; }
+}
+
+
+/* ============================================================
+   UI AUDIT — GROUP 5: ACCESSIBILITY SUPPORT
+   ============================================================ */
+#themeBtn { padding-inline: 12px; min-width: 44px; }
+#themeBtn i { font-size: .95rem; line-height: 1; }
+
+
+/* ============================================================
+   UI AUDIT — GROUP 6: LOADING STATE + ROW / TOTAL MOTION
+   Colour/opacity/transform only; tokens only (no new colours).
+   ============================================================ */
+
+/* G6-1 Loading: shimmer placeholder rows while the first database answer is on its way
+   (replaces the misleading "No entries yet" flash). Under prefers-reduced-motion site.css freezes the
+   animation, so the bars simply stay as calm static placeholders. */
+.skel-row td { position: relative; padding: 14px 12px; }
+.skel-bar {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--ink) 8%, transparent) 0%,
+    color-mix(in srgb, var(--ink) 18%, transparent) 45%,
+    color-mix(in srgb, var(--ink) 8%, transparent) 90%);
+  background-size: 220% 100%;
+  animation: ga-shimmer 1.3s ease-in-out infinite;
+}
+.skel-bar.skel-sub { height: 10px; margin-top: 9px; }
+.skel-row:nth-child(2) .skel-bar { animation-delay: .12s; }
+.skel-row:nth-child(3) .skel-bar { animation-delay: .24s; }
+.skel-row:nth-child(4) .skel-bar { animation-delay: .36s; }
+@keyframes ga-shimmer { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+.skel-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 639px) {
+  tbody[id^="tbl_"] tr.skel-row td { display: block; padding: 12px 14px; margin: 0; border: 0; max-width: none; }
+}
+
+/* G6-2 A new entry drops in with a short highlight; a deleted one slides out where it was.
+   Only rows that really appeared or disappeared since the last draw (filter/sort changes never animate). */
+@keyframes ga-row-new {
+  0%   { opacity: 0; transform: translateY(-8px); background-color: color-mix(in srgb, var(--accent) 24%, transparent); }
+  35%  { opacity: 1; transform: none; }
+  100% { opacity: 1; transform: none; }
+}
+tbody[id^="tbl_"] tr.row-new { animation: ga-row-new .9s var(--ga-ease) both; }
+@keyframes ga-row-gone { to { opacity: 0; transform: translateX(-14px); } }
+tbody[id^="tbl_"] tr.row-gone { animation: ga-row-gone .28s var(--ga-ease) both; pointer-events: none; }
+
+/* G6-3 A summary number that changed gets a brief highlight */
+@keyframes ga-val {
+  0%   { background-color: color-mix(in srgb, var(--accent) 26%, transparent); transform: scale(1.04); }
+  100% { background-color: transparent; transform: none; }
+}
+.val-flash { animation: ga-val .8s var(--ga-ease); border-radius: 6px; transform-origin: right center; }
+.kv-row > span.val-flash { display: inline-block; }

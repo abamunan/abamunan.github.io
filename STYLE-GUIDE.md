@@ -2,6 +2,8 @@
 
 Short reference for building or migrating a page. Component recipes below are the reference (the old live `styleguide.html` page was removed in round 13).
 
+> The look is the **emerald (light) / sky (dark) glass** theme defined in `site.css` section 1. `site.css` is the source of truth: if this guide and `site.css` ever disagree, follow `site.css` and fix the guide. (The class and file names still say "Field Notebook" for historical reasons.)
+
 ## 1. Page skeleton
 
 ```html
@@ -51,20 +53,27 @@ Rules
 
 ## 2. Colour
 
+Defined once in `site.css` (`:root` = light, `:root[data-theme="dark"]` = dark). Never write colours in a page.
+
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#EEF1EA` | `#0D1512` | Page background |
-| `--paper` | `#FAFBF7` | `#131E19` | Cards, panels, inputs |
-| `--ink` | `#11221D` | `#E7EFEA` | Main text, solid buttons |
-| `--muted` | `#44564E` | `#B3C1B9` | Body copy |
-| `--soft` | `#5B6C64` | `#8FA097` | Meta text, labels |
-| `--line` | `#D3DBD0` | `#243229` | All borders |
-| `--lagoon` | `#0A6F48` | `#3FD39A` | Brand green: links, active states |
-| `--lagoon-tint` | `#DDEBE1` | `#173126` | Icon tiles, hover, tags |
-| `--marker` | `#DDF25B` | `#DDF25B` | The one loud highlight |
+| `--bg` | `#F3F8F5` | `#060913` | Page background (with the fixed `--bg-gradient` glow) |
+| `--paper` | `rgba(255,255,255,.75)` | `rgba(13,21,40,.70)` | Cards, panels, inputs (translucent) |
+| `--ink` | `#07251A` | `#F8FAFC` | Main text, solid surfaces |
+| `--muted` | `#3D6253` | `#94A3B8` | Body copy, secondary text |
+| `--soft` | `#5C8274` | `#64748B` | Placeholders, meta text (see contrast note, section 12) |
+| `--line` | `rgba(16,185,129,.16)` | `rgba(56,189,248,.15)` | All borders |
+| `--lagoon` | `#0D8255` | `#38BDF8` | Brand accent: links, active states, focus ring (emerald in light, sky in dark) |
+| `--lagoon-tint` | `rgba(13,130,85,.10)` | `rgba(56,189,248,.12)` | Icon tiles, hover, tags |
+| `--lagoon-glow` | `rgba(13,130,85,.35)` | `rgba(56,189,248,.35)` | Button glow |
+| `--marker` | `#10B981` | `#22D3EE` | Highlight: kicker bar, active-tab underline, gradient partner of `--lagoon` |
+| `--on-ink` | `#FFFFFF` | `#060913` | Text on `--ink` surfaces; `--on-accent` is the same value |
+| `--on-marker` | `#11221D` | `#11221D` | Text on `--marker` |
 
-- **Lime (`--marker`) is a background only**, with dark text (`--on-marker`) on top. Never use it as text on a light background.
-- Status colours: `--ok`, `--warn`, `--err`, `--info` (each has a `-bg` pair).
+- **`--marker` is a fill, not a text colour** on light backgrounds. Put `--on-marker` text on top of it.
+- Status colours (each has a `-bg` pair): `--ok` `#0D8255` / `#34D399`, `--warn` `#D97706` / `#FBBF24`, `--err` `#E11D48` / `#FB7185`, `--info` `#0284C7` / `#60A5FA` (light / dark).
+- Glass surfaces: `--glass-surface`, `--glass-card`, `--glass-card-hover`, `--glass-border`, `--glass-border-subtle`, `--glass-shadow`, `--glass-shadow-hover`, `--glass-blur`. Tabs and hero: `--tab-active-bg/-text/-shadow`, `--hero-bg/-border/-shadow`.
+- Legacy aliases still work and map to the tokens above: `--accent`, `--card-bg`, `--card-border`, `--text-main`, `--text-muted`, `--text-soft`, `--nav-bg`.
 - One brand for the whole site. A tool may use a different colour only for its small icon tile.
 
 ## 3. Type
@@ -84,7 +93,7 @@ Rules
 | Long text | `.prose` (max 720px) |
 | Card / panel | `.panel` (plain), `.tracker` (feature card), `.post`, `.comic` |
 | Rows | `.util-list` > `.util` or `.link-row` with `.tile`, `.row-title`, `.row-desc`, `.go` |
-| Buttons | `.btn-solid` `.btn-line` `.btn-ghost` `.btn-sm`, add `.btn-danger` to a solid button |
+| Buttons | `.btn-solid` (lagoon-to-marker gradient, glow) `.btn-line` `.btn-ghost` `.btn-sm`, add `.btn-danger` to a solid button. 48px tall, `.btn-sm` 40px |
 | Form | `.field` + `label` + `.input` / `.select` / `.textarea`, `.hint`, `.field-error`, `.check`, `.switch`, `.dropzone`, `.form-row` |
 | Table | `.table-wrap` > `table.table` (`.num` for numbers) |
 | Tabs | `.tabs` > `.tab[aria-selected]`, panels `.tab-panel[hidden]`; `.tabs.pills` for pill style |
@@ -94,13 +103,14 @@ Rules
 | Layout | `.wrap`, `.grid-2`, `.grid-3`, `.flex`, `.gap-1..3`, `.mt-1..4` |
 | Owner-only element | add attribute `data-owner-only` (hidden unless the owner is signed in) |
 
-Hover pattern for anything clickable: border turns ink, lifts 3px, arrow circle (`.go`) turns lime and rotates.
+Hover pattern for anything clickable: border turns ink, lifts 3px, arrow circle (`.go`) fills with `--marker` and rotates.
 
 ## 5. Spacing and shape
-- Content width 1120px (`.wrap`), side padding 24px (18px under 480px).
-- Section top padding 72px (56px on mobile).
-- Border: always 1.5px solid `--line`. Almost no shadows (only the lime offset on the tag card and modal).
-- Radius: cards 20px, panels 28px, tiles 14px, inputs 12px, buttons and chips fully round.
+- Content width 1120px (`--wrap`, `.wrap`), side padding 24px (18px under 480px).
+- Section top padding 72px (`.section`).
+- Border: 1.5px solid `--line`. Surfaces are translucent glass (`--paper`, `--glass-*`). Shadows are soft and tinted (`--glass-shadow`); solid buttons carry a glow (`--lagoon-glow`).
+- Radius tokens: `--r-card` 24px, `--r-panel` 28px, `--r-tile` 16px, `--r-input` 14px. A few components use fixed values (`.tracker` and `.util-list` 20px, `.table-wrap` 16px). Buttons and chips are fully round.
+- Inputs are at least 46px tall; tabs 46px (pills 40px).
 
 ## 6. Accessibility checklist
 - Visible focus ring (built in). Do not remove outlines.
@@ -133,7 +143,7 @@ Hover pattern for anything clickable: border turns ink, lifts 3px, arrow circle 
 - Reader (`reader.html`) is a full-viewport app: `<body class="v2 reader">`, `site.css` only (no `tool.css`, no `nav.js`). Its own bar has the logo, title, reading-mode buttons, and a theme toggle. Paper / Sepia / Dark only filter the document frame; they are a reader feature, not a site palette.
 
 ## 10. Personal apps (Round 6)
-- Apps (`diary`, `english-tracker`, `garments-accounts`) use `<body class="v2 app app-xx">`, `theme.js` -> `owner.js` -> `site.css?v=3` -> `app.css?v=3`, then `nav.js` (and `footer.js` only on pages that scroll normally, not on fixed-sidebar apps).
+- Apps (`diary`, `english-tracker`, `garments-accounts`) use `<body class="v2 app app-xx">`, `theme.js` -> `owner.js` -> `site.css?v=3` -> `app.css?v=3`, then `nav.js` (and `footer.js` only on pages that scroll normally, not on fixed-sidebar apps). Exception: `garments-accounts` has its own header and **no navbar or footer** (it does not load `nav.js` or `footer.js`). It lives in its own folder, `garments-accounts/`, so it loads the shared files with a `../` prefix (`../theme.js`, `../owner.js`, `../site.css`, `../app.css`, `../firebase-config.js`, `../icon.png`) and its own `garments-accounts-page.css`, `garments-calc.css` and `garments-calc.js` from the folder. It links back with `../login.html` / `../index.html`, and sets `gat_return` to `garments-accounts/garments-accounts.html` (a path from the site root, as `auth.js` expects). See section 13.
 - The shared navbar hides while scrolling down and reappears while scrolling up on every page, including apps. Do not add an opt-out attribute.
 - `app.css` maps each page's old variable names to the site tokens under `body.app-diary`, `body.app-et`, `body.app-ga`. Add a new block there for a new app instead of defining colours in the page.
 - Text on a brand-coloured background: `color: var(--on-accent)` (white in light, dark ink in dark). Never plain `#fff`.
@@ -150,7 +160,17 @@ Hover pattern for anything clickable: border turns ink, lifts 3px, arrow circle 
 ## 12. Accessibility and housekeeping (Round 8)
 - Every form control needs a name: a wrapping or `for=` `<label>`, or `aria-label`. Icon-only buttons need `aria-label` (or `title`).
 - Pages with a navbar get a skip link and `<main id="main">`; fixed-layout apps may use `role="main"` on their content container.
-- Token pairs `ink / muted / soft / lagoon / ok / warn / err / info` on `bg` and `paper` all pass WCAG AA (4.5:1) in light and dark. New colours must be checked the same way.
+- Contrast: `--ink`, `--muted`, `--lagoon`, `--ok`, `--warn`, `--err` and `--info` are meant for text on `--bg` and cards. `--soft` measured about 4.2:1 (light) and 3.9:1 (dark) on cards, which is below WCAG AA (4.5:1) for small text, so use it only for placeholders or large/decorative text; use `--muted` for text people must read (private apps do this: `body.app-ga { --text-soft: var(--muted); }`). New colours must be checked against AA in both themes.
 - `style.css` no longer exists. New pages must not define their own `:root` colour blocks or load other font families.
 - When `site.css`, `app.css` or `tool.css` changes, bump `?v=` in every page (currently `?v=3`).
 - Firebase config lives only in `firebase-config.js` (exports `app`, `auth`, `db`). Never paste the config object into a page or script; `import { auth, db } from "./firebase-config.js"` (from `apps/*`: `../../firebase-config.js`).
+
+## 13. Garments Accounts app notes
+Specific to `garments-accounts/` (UI audit round); follow these when changing it.
+- **Files:** `garments-accounts.html` (markup and inline JS), `garments-accounts-page.css` (layout and the `UI AUDIT — GROUP n` blocks), `garments-calc.css` / `garments-calc.js` (floating calculator). Bump the `?v=` on its own CSS/JS links when they change.
+- **Theme:** header button `#themeBtn` is wired with `MunanTheme.bindToggle` (same saved choice as every page). Inside this app `--text-soft` is mapped to `--muted` and `--card-bg-solid` is defined for `body.app-ga`; do not add hard-coded colours.
+- **Ledger lists (Sales, Expenses, Stock, Accounts):** on phones (up to 639px) each row becomes a card, labelled from `data-label` on every `<td>`; from 640px it is a scrollable table with a sticky first column. Numeric columns are flagged `num:true` in `TAB_CONFIGS`, which puts class `num` on the `<th>`/`<td>` (right-aligned, tabular figures); do not align columns with `nth-child`.
+- **Touch and forms:** controls are at least 44px on touch widths or coarse pointers; inputs are 16px so iOS does not zoom.
+- **Loading:** until the first database answer arrives a ledger shows shimmer rows (`.skel-row`), never "No entries yet". The safety timer ends the loading look after 8s.
+- **Motion:** one easing and duration (`--ga-ease`, `--ga-dur`, `--ga-transition`), only colour, opacity and transform. A new entry gets `.row-new`, a deleted one slides out as `.row-gone`, a summary number that changed gets `.val-flash`; filtering, sorting and the first draw never animate. All of it is off under `prefers-reduced-motion`.
+- **Calculator:** on PC (900px and wider) the icon is always on screen; removing it hides it for 10 minutes. On phones it is hidden until Settings -> Add calculator, and removing it turns it off again until re-added. Settings -> Add calculator brings it back on both.

@@ -34,18 +34,23 @@
   border-radius: 50%;
   border: 2px solid rgba(255,255,255,0.92);
   background: var(--accent);
-  color: #fff; font-size: 1.3rem;
+  color: var(--on-accent, #fff); font-size: 1.3rem;
   box-shadow: 0 8px 22px rgba(0,0,0,0.28), 0 2px 6px rgba(0,0,0,0.18);
   cursor: grab;
   /* Position comes from JS via the `translate` property; `scale` / opacity animate separately. */
   will-change: translate;
-  transition: scale 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
+  transition: scale 160ms var(--ga-ease, ease), opacity 160ms var(--ga-ease, ease);
   touch-action: none;
   user-select: none; -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
 [data-theme="dark"] .mtc-fab { border-color: rgba(255,255,255,0.24); }
+/* dark: the header bar follows the page's dark header (paper surface, light text) instead of a near-white bar */
+[data-theme="dark"] .mtc-head { background: var(--surface2); color: var(--text-main); border-bottom: 1px solid var(--card-border); }
+[data-theme="dark"] .mtc-x, [data-theme="dark"] .mtc-sz { color: var(--text-main); }
+[data-theme="dark"] .mtc-x:hover, [data-theme="dark"] .mtc-sz:hover:not(:disabled) { background: color-mix(in srgb, var(--text-main) 14%, transparent); }
+[data-theme="dark"] .mtc-x:focus-visible, [data-theme="dark"] .mtc-sz:focus-visible { outline-color: var(--text-main); }
 .mtc-fab:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .mtc-fab.mtc-dragging {
   cursor: grabbing; scale: 1.12;
@@ -54,7 +59,7 @@
 /* Over the ✕: the icon melts into it so the red ✕ stays clearly visible. */
 .mtc-fab.mtc-over { scale: 0.6; opacity: 0; }
 .mtc-fab.mtc-vanish { scale: 0.2; opacity: 0; }
-.mtc-fab.mtc-pop { animation: mtcFabPop 240ms cubic-bezier(.2,1.3,.4,1); }
+.mtc-fab.mtc-pop { animation: mtcFabPop 240ms var(--ga-ease, cubic-bezier(.2,.7,.2,1)); }
 @keyframes mtcFabPop { from { scale: 0.4; opacity: 0; } to { scale: 1; opacity: 1; } }
 
 /* Ring that pings twice so you can spot the icon after "Add Calculator". */
@@ -115,7 +120,7 @@
   font-family: var(--font, 'Figtree', sans-serif);
   color: var(--text-main);
 }
-.mtc-win-in.mtc-pop { animation: mtcWinPop 190ms cubic-bezier(.2,.9,.3,1.1); }
+.mtc-win-in.mtc-pop { animation: mtcWinPop 190ms var(--ga-ease, cubic-bezier(.2,.7,.2,1)); }
 @keyframes mtcWinPop {
   from { transform: scale(0.55); opacity: 0; }
   to   { transform: scale(1);    opacity: 1; }
