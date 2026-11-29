@@ -88,7 +88,7 @@ TARGETS = [
     },
     {
         "id": "garments",
-        "path": "/garments-accounts.html",
+        "path": "/garments-accounts/garments-accounts.html",
         "out": "baseline-garments.json"
     }
 ]

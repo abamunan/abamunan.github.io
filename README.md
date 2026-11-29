@@ -29,10 +29,12 @@ Personal link-hub, portfolio and project showcase for **Abdullah All Munan** —
 │   invert-colors.html, drive-folder-fetch.html, du-zoology-cg-planner.html,
 │   bot1.html (Messenger to Telegram guide: public, in sitemap, linked from projects.html)
 │   (TypeMaster.html is private: noindex, and redirects to login.html when signed out. It is still linked from the homepage and projects page.)
-├── english-tracker.html, garments-accounts.html                        # Private apps (app.css)
+├── english-tracker.html                                                # Private app (app.css)
+├── garments-accounts/        # Garments Accounts app folder (loads ../site.css, ../app.css, ../theme.js, ../owner.js, ../firebase-config.js)
+│   garments-accounts.html, garments-accounts-page.css
 ├── diary.html                # Redirect to apps/diary/ (old links keep working)
 ├── diary-classic.html, diary.js, diary-page.css   # Old diary, kept as a fallback (More > Classic diary). Delete these 3 files when you no longer need it
-│   (+ garments-calc.js/.css: Garments' own floating calculator, own `gat_calc_*` storage keys)
+│   garments-calc.js/.css (Garments' own floating calculator, own `gat_calc_*` storage keys)
 │
 ├── site.css                  # Shared design system "Field Notebook" (tokens, navbar, components)
 ├── tool.css                  # Layer for tool pages
