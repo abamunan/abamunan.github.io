@@ -54,6 +54,22 @@ with sync_playwright() as p:
     ok(cached is not None and "/apps/money/index.html" in cached and "/site.css" in cached and "/apps/shared/dom.js" in cached, "app shell precached (" + str(len(cached) if cached else 0) + " files)")
     ok("/apps/shared/firestore.js" in (cached or []) and "/firebase-config.js" in (cached or []), "lazy Firebase modules share the active versioned cache")
 
+    pg.set_viewport_size({"width": 320, "height": 740})
+    pg.wait_for_timeout(100)
+    tabs = pg.evaluate("""() => [...document.querySelectorAll('#tabbar button')].map(button => {
+      const b = button.getBoundingClientRect(), label = button.querySelector('.ui-tab__label').getBoundingClientRect();
+      return {width: b.width, labelFits: label.left >= b.left && label.right <= b.right + 0.1};
+    })""")
+    ok(max(t["width"] for t in tabs) - min(t["width"] for t in tabs) < 1, "mobile tabs stay evenly spaced at 320px")
+    ok(all(t["labelFits"] for t in tabs), "mobile tab labels fit without clipping at 320px")
+    bar_widths = []
+    for tab in ("today", "history", "insights", "plan", "accounts"):
+        pg.locator("#tabbar [data-tab=" + tab + "]").click()
+        pg.wait_for_timeout(50)
+        bar_widths.append(pg.locator("#tabbar").evaluate("(el) => el.getBoundingClientRect().width"))
+    ok(max(bar_widths) - min(bar_widths) < 1, "tab bar stays the same width across scrollable and short views")
+    pg.set_viewport_size({"width": 360, "height": 740})
+
     # offline: a brand new page still opens fully, served from the service worker's cache
     ctx.set_offline(True)
     pg2 = ctx.new_page()

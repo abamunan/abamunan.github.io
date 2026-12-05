@@ -14,7 +14,7 @@
 //
 // Bump CACHE_VERSION whenever a file in PRECACHE is added, removed, renamed or changed, so the
 // complete new shell is installed before it replaces the previous version.
-const CACHE_VERSION = 'v17';
+const CACHE_VERSION = 'v19';
 const CACHE_NAME = `money-shell-${CACHE_VERSION}`;
 const SHELL_FALLBACK = '/apps/money/index.html';
 
