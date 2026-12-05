@@ -7,15 +7,50 @@
    ================================================================ */
 
 :root {
-  /* Money Tracker app-specific overrides & ambient orbs */
+  /* Money Tracker color grading, surface depth, spacing & motion tokens */
   --on-marker: #FFFFFF;
+  --muted: #2B4E40;
+  --soft: #44695A;
+  --glass-surface: rgba(244, 251, 247, 0.80);
+  --glass-card: rgba(255, 255, 255, 0.82);
+  --glass-card-hover: rgba(255, 255, 255, 0.95);
+  --glass-dock: rgba(248, 253, 250, 0.94);
+  --surface-inner: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(242, 250, 246, 0.88));
+  --surface-inner-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(235, 248, 241, 0.95));
+  --border-inner: rgba(13, 130, 85, 0.14);
+  --hero-bg: linear-gradient(135deg, #053D2F 0%, #065F46 48%, #0D9488 100%);
+  --alert-err-bg: linear-gradient(145deg, rgba(225, 29, 72, 0.09), rgba(255, 255, 255, 0.86));
+  --alert-warn-bg: linear-gradient(145deg, rgba(217, 119, 6, 0.09), rgba(255, 255, 255, 0.86));
   --orb-1: rgba(16, 185, 129, 0.22);
   --orb-2: rgba(5, 150, 105, 0.18);
   --orb-3: rgba(45, 212, 191, 0.16);
+
+  /* Symmetrical box spacing & motion choreography */
+  --box-gap: 16px;
+  --inner-gap: 12px;
+  --card-pad: 20px;
+  --row-pad: 14px 16px;
+  --box-radius: 22px;
+  --inner-radius: 16px;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-med: 260ms;
 }
 
 :root[data-theme="dark"] {
   --on-marker: #060913;
+  --muted: #CBD5E1;
+  --soft: #8FA3BE;
+  --glass-surface: rgba(11, 20, 40, 0.76);
+  --glass-card: rgba(13, 23, 46, 0.80);
+  --glass-card-hover: rgba(19, 34, 66, 0.92);
+  --glass-dock: rgba(10, 18, 36, 0.94);
+  --surface-inner: linear-gradient(180deg, rgba(20, 35, 68, 0.86), rgba(14, 25, 51, 0.82));
+  --surface-inner-hover: linear-gradient(180deg, rgba(26, 44, 84, 0.94), rgba(18, 32, 64, 0.90));
+  --border-inner: rgba(56, 189, 248, 0.18);
+  --hero-bg: linear-gradient(135deg, #081024 0%, #0E1F44 50%, #0D3256 100%);
+  --alert-err-bg: linear-gradient(145deg, rgba(251, 113, 133, 0.13), rgba(13, 23, 46, 0.86));
+  --alert-warn-bg: linear-gradient(145deg, rgba(251, 191, 36, 0.12), rgba(13, 23, 46, 0.86));
   --orb-1: rgba(30, 58, 138, 0.35);
   --orb-2: rgba(6, 182, 212, 0.22);
   --orb-3: rgba(56, 189, 248, 0.20);
@@ -102,7 +137,7 @@ body.money-app-body {
 #main {
   outline: none;
   display: grid;
-  gap: 18px;
+  gap: var(--box-gap);
   align-content: start;
 }
 
@@ -175,7 +210,7 @@ body.money-app-body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.2s ease;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
 .sync::before {
@@ -211,7 +246,7 @@ body.money-app-body {
   place-items: center;
   cursor: pointer;
   box-shadow: var(--glass-shadow);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
 .theme-icon-btn:hover, .mobile-theme-btn:hover {
@@ -232,12 +267,12 @@ body.money-app-body {
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  padding: 22px 24px;
+  border-radius: var(--box-radius);
+  padding: var(--card-pad);
   display: grid;
   gap: 14px;
   box-shadow: var(--glass-shadow);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.25s ease;
+  transition: transform var(--dur-med) var(--ease-spring), border-color var(--dur-fast) ease, box-shadow var(--dur-med) ease;
   position: relative;
   overflow: hidden;
 }
@@ -263,10 +298,10 @@ body.money-app-body {
   background: var(--hero-bg);
   color: #FFFFFF;
   border: 1px solid var(--hero-border);
-  padding: 26px 26px 22px;
+  padding: 24px;
   gap: 16px;
   box-shadow: var(--hero-shadow);
-  border-radius: 26px;
+  border-radius: calc(var(--box-radius) + 2px);
   position: relative;
   overflow: hidden;
 }
@@ -393,9 +428,9 @@ body.money-app-body {
   font-size: 0.74rem;
 }
 
-.account-balance {
+.accts .account-balance {
   color: #FFFFFF;
-  font-weight: 800;
+  font: 800 0.86rem var(--display);
   margin-left: 2px;
 }
 
@@ -409,8 +444,12 @@ body.money-app-body {
 }
 
 .card--row > div {
-  padding: 20px 24px;
-  transition: background 0.2s ease;
+  padding: 18px 20px;
+  transition: border-color var(--dur-fast) ease;
+}
+
+.card .card--row > div {
+  padding: 12px 14px;
 }
 
 .card--row > div:hover {
@@ -463,7 +502,7 @@ body.money-app-body {
 }
 
 .account-summary {
-  gap: 20px;
+  gap: 16px;
 }
 
 .account-summary__head,
@@ -479,7 +518,7 @@ body.money-app-body {
   font: 800 1.2rem var(--display);
 }
 
-.account-balance {
+.account-summary .account-balance {
   color: var(--ink);
   font: 800 clamp(1.5rem, 4vw, 2.2rem) var(--display);
 }
@@ -487,16 +526,23 @@ body.money-app-body {
 .account-summary__stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  gap: var(--inner-gap);
 }
 
 .account-summary__stats > div {
   display: grid;
-  gap: 4px;
-  padding: 14px;
-  border: 1px solid var(--glass-border);
-  border-radius: 15px;
-  background: var(--glass-surface);
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-inner);
+  border-radius: var(--inner-radius);
+  background: var(--surface-inner);
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.account-summary__stats > div:hover {
+  border-color: var(--lagoon);
+  transform: translateY(-2px);
+  box-shadow: var(--glass-shadow);
 }
 
 .account-summary__stats strong {
@@ -504,7 +550,7 @@ body.money-app-body {
 }
 
 .account-history {
-  gap: 18px;
+  gap: 16px;
 }
 
 .account-history__top {
@@ -526,12 +572,12 @@ body.money-app-body {
 
 .account-history-list {
   display: grid;
-  gap: 16px;
+  gap: var(--inner-gap);
 }
 
 .account-history-item {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
 .account-history-date {
@@ -568,21 +614,23 @@ body.money-app-body {
 
 .stat-cell {
   display: grid;
-  gap: 6px;
+  align-content: space-between;
+  gap: 8px;
 }
 
 .stat-label {
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   color: var(--soft);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   display: flex;
   align-items: center;
+  line-height: 1.25;
 }
 
 .stat-cell .num {
-  font-size: 1.35rem;
+  font-size: clamp(1.15rem, 3.2vw, 1.4rem);
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -620,7 +668,7 @@ body.money-app-body {
   border-radius: 99px;
   background: linear-gradient(90deg, var(--ok), #2EE59D);
   box-shadow: 0 0 12px var(--ok);
-  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width 0.4s var(--ease-spring);
 }
 
 .bar__fill--warn {
@@ -635,14 +683,14 @@ body.money-app-body {
 
 .card--alert {
   border-color: var(--err);
-  background: rgba(225, 29, 72, 0.08);
-  box-shadow: 0 14px 34px -8px rgba(225, 29, 72, 0.15);
+  background: var(--alert-err-bg);
+  box-shadow: 0 14px 34px -8px rgba(225, 29, 72, 0.16);
 }
 
 .card--alert-warn {
   border-color: var(--warn);
-  background: rgba(217, 119, 6, 0.08);
-  box-shadow: 0 14px 34px -8px rgba(217, 119, 6, 0.15);
+  background: var(--alert-warn-bg);
+  box-shadow: 0 14px 34px -8px rgba(217, 119, 6, 0.16);
 }
 
 .alert-row {
@@ -706,7 +754,7 @@ body.money-app-body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 4px 4px;
+  padding: 4px;
 }
 
 .sechead h2, .sechead h3 {
@@ -729,38 +777,40 @@ body.money-app-body {
 
 .elist {
   display: grid;
-  gap: 10px;
+  gap: var(--inner-gap);
 }
 
 .erow, .mrow, .mrow2 {
   width: 100%;
-  min-height: 66px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   gap: 14px;
   text-align: left;
-  background: var(--glass-card);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: var(--surface-inner);
   color: var(--ink);
-  border: 1px solid var(--glass-border);
-  border-radius: 18px;
-  padding: 10px 16px;
+  border: 1px solid var(--border-inner);
+  border-radius: var(--inner-radius);
+  padding: var(--row-pad);
   font: inherit;
   cursor: pointer;
   touch-action: pan-y;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.2s ease, background 0.2s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-med) ease, border-color var(--dur-fast) ease;
 }
 
 .erow--static { cursor: default; touch-action: auto; }
-.erow--static:hover { transform: none; border-color: var(--glass-border); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); background: var(--glass-card); }
+.erow--static:hover { transform: none; border-color: var(--border-inner); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04); background: var(--surface-inner); }
 
-.erow:hover, .mrow:hover, .mrow2:hover {
-  background: var(--glass-card-hover);
+.erow:not(.erow--static):hover, .mrow:not(.mrow--total):hover, .mrow2:hover {
+  background: var(--surface-inner-hover);
   border-color: var(--lagoon);
   box-shadow: var(--glass-shadow-hover);
   transform: translateY(-2px);
+}
+
+.erow:not(.erow--static):active, .mrow:not(.mrow--total):active, .mrow2:active {
+  transform: scale(0.988);
 }
 
 .erow__icon {
@@ -839,7 +889,7 @@ body.money-app-body {
 /* ── HISTORY & SEGMENT CONTROLS ────────────────────────────── */
 .hhead {
   display: grid;
-  gap: 14px;
+  gap: var(--box-gap);
 }
 
 #main[data-view="history"] {
@@ -877,12 +927,12 @@ body.money-app-body {
 
 .filters {
   display: grid;
-  gap: 10px;
+  gap: var(--inner-gap);
 }
 
 .dgroup {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
 .seg {
@@ -890,7 +940,7 @@ body.money-app-body {
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   border: 1px solid var(--glass-border);
-  border-radius: 16px;
+  border-radius: var(--inner-radius);
   padding: 4px;
   background: var(--glass-surface);
   backdrop-filter: var(--glass-blur);
@@ -907,11 +957,15 @@ body.money-app-body {
   color: var(--soft);
   font: 700 0.92rem var(--body);
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--dur-fast) var(--ease-spring), color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
 .seg__btn:hover {
   color: var(--ink);
+}
+
+.seg__btn:active {
+  transform: scale(0.97);
 }
 
 .seg__btn[aria-pressed="true"] {
@@ -931,10 +985,8 @@ body.money-app-body {
   min-height: 42px;
   padding: 0 16px;
   border-radius: 99px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-surface);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-inner);
+  background: var(--surface-inner);
   color: var(--ink);
   font: 600 0.9rem var(--body);
   cursor: pointer;
@@ -942,13 +994,17 @@ body.money-app-body {
   align-items: center;
   gap: 6px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-  transition: all 0.2s ease;
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
 .chip:hover {
   border-color: var(--lagoon);
-  background: var(--glass-card-hover);
+  background: var(--surface-inner-hover);
   transform: translateY(-1px);
+}
+
+.chip:active {
+  transform: scale(0.96);
 }
 
 .chip[aria-pressed="true"] {
@@ -991,8 +1047,8 @@ body.money-app-body {
 
 .brow {
   display: grid;
-  gap: 6px;
-  padding: 8px 0;
+  gap: 8px;
+  padding: 4px 0;
 }
 
 .brow__top {
@@ -1022,23 +1078,23 @@ body.money-app-body {
 .drow {
   display: grid;
   gap: 8px;
-  padding: 14px 16px;
-  border: 1px solid var(--glass-border);
-  border-radius: 18px;
-  background: var(--glass-card);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  padding: var(--row-pad);
+  border: 1px solid var(--border-inner);
+  border-radius: var(--inner-radius);
+  background: var(--surface-inner);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
-  transition: all 0.2s ease;
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) ease, box-shadow var(--dur-med) ease;
 }
 
 .drow:hover {
+  background: var(--surface-inner-hover);
   border-color: var(--lagoon);
+  box-shadow: var(--glass-shadow-hover);
   transform: translateY(-2px);
 }
 
 .drow--done {
-  opacity: 0.65;
+  opacity: 0.68;
 }
 
 .drow__top {
@@ -1066,27 +1122,38 @@ body.money-app-body {
   padding: 6px 0;
 }
 
+.chart svg rect {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: chartRise 220ms var(--ease-spring) backwards;
+}
+
 .crow {
   width: 100%;
   display: grid;
   gap: 8px;
   text-align: left;
-  background: var(--glass-card);
+  background: var(--surface-inner);
   color: var(--ink);
-  border: 1px solid var(--glass-border);
-  border-radius: 18px;
-  padding: 12px 16px;
+  border: 1px solid var(--border-inner);
+  border-radius: var(--inner-radius);
+  padding: var(--row-pad);
   font: inherit;
   cursor: pointer;
   min-height: 60px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-  transition: all 0.2s ease;
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) ease, box-shadow var(--dur-med) ease;
 }
 
 .crow:hover {
   border-color: var(--lagoon);
   transform: translateY(-2px);
-  background: var(--glass-card-hover);
+  background: var(--surface-inner-hover);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.crow:active {
+  transform: scale(0.988);
 }
 
 .crow__sub {
@@ -1226,7 +1293,7 @@ body.money-app-body {
   display: grid;
   grid-template-rows: repeat(3, minmax(40px, auto));
   grid-auto-flow: column;
-  grid-auto-columns: minmax(116px, max-content);
+  grid-auto-columns: max-content;
   align-content: start;
   justify-content: start;
   overflow-x: auto !important;
@@ -1237,6 +1304,7 @@ body.money-app-body {
 
 .add-category-list .chip {
   min-height: 40px;
+  white-space: nowrap;
   scroll-snap-align: start;
 }
 
@@ -1363,10 +1431,8 @@ body.money-app-body {
   min-height: var(--tap);
   padding: 0 20px;
   border-radius: 14px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-surface);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-inner);
+  background: var(--surface-inner);
   color: var(--ink);
   font: 700 0.95rem var(--body);
   cursor: pointer;
@@ -1375,7 +1441,7 @@ body.money-app-body {
   justify-content: center;
   gap: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) ease, box-shadow var(--dur-med) ease;
 }
 
 .ui-btn:hover:not(:disabled) {
@@ -1413,22 +1479,20 @@ body.money-app-body {
   width: var(--tap);
   height: var(--tap);
   border-radius: 50%;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-surface);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-inner);
+  background: var(--surface-inner);
   color: var(--ink);
   font-size: 1rem;
   cursor: pointer;
   display: grid;
   place-items: center;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 .ui-icon-btn:hover {
   border-color: var(--lagoon);
-  background: var(--glass-card-hover);
+  background: var(--surface-inner-hover);
   color: var(--lagoon);
   transform: scale(1.08);
 }
@@ -1437,14 +1501,12 @@ body.money-app-body {
   width: 100%;
   min-height: var(--tap);
   padding: 0 16px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border-inner);
   border-radius: 14px;
-  background: var(--glass-surface);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: var(--surface-inner);
   color: var(--ink);
   font: 1rem var(--body);
-  transition: all 0.2s ease;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
 .ui-input:focus {
@@ -1471,7 +1533,7 @@ body.money-app-body {
   align-items: center;
   gap: 14px;
   max-width: 520px;
-  background: var(--glass-card) !important;
+  background: var(--glass-dock) !important;
   backdrop-filter: blur(24px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
   border: 1px solid var(--glass-border) !important;
@@ -1480,7 +1542,7 @@ body.money-app-body {
   padding: 12px 18px !important;
   font: 700 0.94rem var(--body);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35) !important;
-  animation: ui-up 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: ui-up 0.2s var(--ease-spring);
 }
 
 .ui-toast--err {
@@ -1604,7 +1666,7 @@ body.money-app-body {
 .calc {
   position: fixed;
   width: min(340px, calc(100vw - 20px));
-  background: var(--glass-card);
+  background: var(--glass-dock);
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   color: var(--ink);
@@ -1614,6 +1676,10 @@ body.money-app-body {
   padding: 12px 14px 14px;
   display: grid;
   gap: 8px;
+}
+
+.calc:not([hidden]) {
+  animation: calcPop var(--dur-med) var(--ease-spring);
 }
 
 .calc__head {
@@ -1767,7 +1833,7 @@ body.money-app-body {
     bottom: max(10px, var(--sab));
     height: 64px;
     z-index: var(--z-tabbar);
-    background: var(--glass-card);
+    background: var(--glass-dock);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
@@ -1794,7 +1860,7 @@ body.money-app-body {
     font: 700 0.72rem var(--body);
     cursor: pointer;
     border-radius: 18px;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform var(--dur-fast) var(--ease-spring), color var(--dur-fast) ease;
   }
 
   .ui-tab__label {
@@ -1853,6 +1919,13 @@ body.money-app-body {
 
   .mobile-only {
     display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mobile-theme-btn.mobile-only {
+    display: grid !important;
+    place-items: center;
   }
 }
 
@@ -2120,10 +2193,6 @@ body.money-app-body {
     align-self: stretch;
   }
 
-  #main[data-view="today"] > section[aria-labelledby="td-h"] {
-    margin-top: 8px;
-  }
-
   .today-intro {
     padding: 6px 6px 2px;
   }
@@ -2136,13 +2205,14 @@ body.money-app-body {
     font-size: .98rem;
   }
 
-  .card {
-    border-radius: 26px;
-    padding: 24px 26px;
+  :root {
+    --box-gap: 20px;
+    --card-pad: 24px;
+    --box-radius: 26px;
   }
 
   .card--hero {
-    padding: 30px 30px 26px;
+    padding: 28px;
   }
 }
 
@@ -2216,12 +2286,21 @@ body.money-app-body {
   }
 
   .card {
-    border-radius: 22px;
-    padding: 20px;
+    border-radius: var(--box-radius);
+    padding: var(--card-pad);
   }
 
   .card--hero {
-    padding: 24px 20px 20px;
+    padding: 24px 20px;
+  }
+
+  .card--row > div {
+    padding: 16px 14px;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
   }
 
   .account-summary__stats {
@@ -2275,7 +2354,7 @@ body.money-app-body {
   }
 
   #main {
-    gap: 14px;
+    gap: var(--box-gap);
     contain: layout style;
   }
 
@@ -2314,7 +2393,7 @@ body.money-app-body {
   .erow,
   .mrow,
   .mrow2 {
-    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) ease;
   }
 
   .erow:hover,
@@ -2330,9 +2409,103 @@ body.money-app-body {
   }
 }
 
+/* ── INTER-BOX MOTION & STAGGER CHOREOGRAPHY ───────────────── */
+@keyframes boxEnter {
+  from {
+    opacity: 0.78;
+    transform: translateY(8px) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes chartRise {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes calcPop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+#main > *,
+#main .history-content > * {
+  animation: boxEnter 240ms var(--ease-spring) backwards;
+}
+
+#main > :nth-child(1),
+#main .history-content > :nth-child(1) { animation-delay: 0ms; }
+#main > :nth-child(2),
+#main .history-content > :nth-child(2) { animation-delay: 28ms; }
+#main > :nth-child(3),
+#main .history-content > :nth-child(3) { animation-delay: 56ms; }
+#main > :nth-child(4),
+#main .history-content > :nth-child(4) { animation-delay: 84ms; }
+#main > :nth-child(5),
+#main .history-content > :nth-child(5) { animation-delay: 112ms; }
+#main > :nth-child(n+6),
+#main .history-content > :nth-child(n+6) { animation-delay: 140ms; }
+
+.elist > *,
+.account-history-list > *,
+.account-summary__stats > *,
+.card.account-management > .mrow,
+.card > .mrow2 {
+  animation: boxEnter 220ms var(--ease-spring) backwards;
+}
+
+.elist > :nth-child(1),
+.account-history-list > :nth-child(1),
+.account-summary__stats > :nth-child(1),
+.card.account-management > .mrow:nth-of-type(1),
+.card > .mrow2:nth-of-type(1) { animation-delay: 20ms; }
+.elist > :nth-child(2),
+.account-history-list > :nth-child(2),
+.account-summary__stats > :nth-child(2),
+.card.account-management > .mrow:nth-of-type(2),
+.card > .mrow2:nth-of-type(2) { animation-delay: 44ms; }
+.elist > :nth-child(3),
+.account-history-list > :nth-child(3),
+.account-summary__stats > :nth-child(3),
+.card.account-management > .mrow:nth-of-type(3),
+.card > .mrow2:nth-of-type(3) { animation-delay: 68ms; }
+.elist > :nth-child(4),
+.account-history-list > :nth-child(4),
+.card.account-management > .mrow:nth-of-type(4),
+.card > .mrow2:nth-of-type(4) { animation-delay: 92ms; }
+.elist > :nth-child(5),
+.account-history-list > :nth-child(5),
+.card.account-management > .mrow:nth-of-type(5),
+.card > .mrow2:nth-of-type(5) { animation-delay: 116ms; }
+.elist > :nth-child(n+6),
+.account-history-list > :nth-child(n+6),
+.card.account-management > .mrow:nth-of-type(n+6),
+.card > .mrow2:nth-of-type(n+6) { animation-delay: 140ms; }
+
 @media (prefers-reduced-motion: reduce) {
   .ambient-orb,
-  .card--hero::after {
-    animation: none;
+  .card--hero::after,
+  .live-dot::before,
+  #main > *,
+  #main .history-content > *,
+  .elist > *,
+  .account-history-list > *,
+  .account-summary__stats > *,
+  .card.account-management > .mrow,
+  .card > .mrow2,
+  .chart svg rect,
+  .calc:not([hidden]) {
+    animation: none !important;
   }
 }
