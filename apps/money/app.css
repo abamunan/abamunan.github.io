@@ -21,6 +21,10 @@
   --orb-3: rgba(56, 189, 248, 0.20);
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 /* ── BASE & AMBIENT GLOW ───────────────────────────────────── */
 body.money-app-body {
   background: var(--bg-gradient);
@@ -1755,6 +1759,7 @@ body.money-app-body {
 
   .ui-tab {
     position: relative;
+    min-width: 0;
     min-height: 62px;
     display: flex;
     flex-direction: column;
@@ -1768,6 +1773,10 @@ body.money-app-body {
     cursor: pointer;
     border-radius: 18px;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ui-tab__label {
+    white-space: nowrap;
   }
 
   .ui-tab.is-active {
@@ -1910,7 +1919,10 @@ body.money-app-body {
     border-color: var(--glass-border);
     font-weight: 800;
     box-shadow: var(--tab-active-shadow);
-    transform: translateX(4px);
+  }
+
+  .ui-tab.is-active:hover {
+    transform: none;
   }
 
   .ui-tab.is-active::before {
@@ -2287,6 +2299,12 @@ body.money-app-body {
   .mrow:hover,
   .mrow2:hover {
     transform: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .ui-tab {
+    font-size: .64rem;
   }
 }
 
