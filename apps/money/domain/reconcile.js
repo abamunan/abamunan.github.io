@@ -41,3 +41,40 @@ export function reconcile(src, catIds, { defaultAcct = null, now = Date.now() } 
   if (entries.length || Array.isArray(src?.entries)) doc.entries = entries; else delete doc.entries;
   return { doc, adjusted, changed: JSON.stringify(doc) !== JSON.stringify(src ?? {}) };
 }
+
+// ── Two copies of ONE day (two devices wrote the same date) ──
+// Used by the cloud adapter on upload (data/keys.js CLOUD_MERGE) so a day is merged ENTRY BY ENTRY instead of the last writer replacing the whole document.
+//   · entries are united by id; for an id both sides have, the copy with the newer stamp wins (stamp = `updatedAt`, else `ts`; a tie keeps this device's copy);
+//   · `deletedEntries` = { entryId: removedAtMs } remembers removed entries: an entry is gone only if its removal time is >= its own stamp, so Undo / a restored
+//     backup (stamped later) survives and removing it again beats that. The map only keeps ids that are still removed;
+//   · the flat fields (the source of truth for totals) are rebuilt from the merged entries with regenFlat();
+//   · `locked`: the newer document (by `updatedAt`) decides; a document that never set it has no opinion and inherits the other one's. `updatedAt` = the newer of the two,
+//     and when the cloud contributed something the result is stamped "now", so devices that already pulled the cloud copy pick the merged one up.
+// A copy without `entries` (written by an older app version: flat fields only) is first turned into entries with reconcile(), like the app does on the next edit.
+// Nothing new from the cloud → this device's document is returned unchanged (same object).
+const isFlatCat = (d, k) => typeof d[k] === 'number' && Number.isFinite(d[k]) && !/^(note|acct|ts)_/.test(k) && !/^(updatedAt|createdAt|locked|lockedAt|v|version|date|ts|total|schema)$|At$/.test(k);
+const entryAt = e => Number(e?.updatedAt) || Number(e?.ts) || 0;
+const canon = v => JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : x));
+const DELETED_ENTRIES_CAP = 300;
+export function mergeDayDocs(local, remote) {
+  const plain = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+  if (!plain(local) || !plain(remote)) return local;
+  const norm = d => reconcile(d, Object.keys(d).filter(k => isFlatCat(d, k)), { now: Number(d.updatedAt) || Date.now() }).doc;   // an entry made from old flat fields is as old as the document that held them
+  const L = norm(local), R = norm(remote), tomb = {};
+  for (const d of [R, L]) for (const [id, t] of Object.entries(plain(d.deletedEntries) || {})) if (Number(t) > 0) tomb[id] = Math.max(Number(t), tomb[id] || 0);
+  const byId = new Map(), loose = [];
+  for (const e of Array.isArray(R.entries) ? R.entries : []) if (e && e.id != null) byId.set(e.id, e);
+  for (const e of Array.isArray(L.entries) ? L.entries : []) { if (!e) continue; if (e.id == null) { loose.push(e); continue; } const o = byId.get(e.id); byId.set(e.id, o && entryAt(o) > entryAt(e) ? o : e); }
+  const entries = [...byId.values()].filter(e => { const t = tomb[e.id]; return t == null || t < entryAt(e); }).concat(loose).sort(byTs);
+  const out = { ...R, ...L, entries }, cats = new Set(entries.map(e => e.cat));
+  for (const d of [L, R]) { for (const k of Object.keys(d)) if (isFlatCat(d, k)) cats.add(k); for (const e of Array.isArray(d.entries) ? d.entries : []) if (e?.cat) cats.add(e.cat); }
+  for (const cat of cats) regenFlat(out, cat);
+  const alive = new Set(entries.map(e => e.id)), dead = Object.entries(tomb).filter(([id]) => !alive.has(id)).sort((a, b) => b[1] - a[1]).slice(0, DELETED_ENTRIES_CAP);
+  dead.length ? (out.deletedEntries = Object.fromEntries(dead)) : delete out.deletedEntries;
+  const lu = Number(L.updatedAt) || 0, ru = Number(R.updatedAt) || 0, hasLock = d => typeof d.locked === 'boolean', first = ru > lu ? R : L, second = first === R ? L : R;
+  if (hasLock(first)) out.locked = first.locked; else if (hasLock(second)) out.locked = second.locked; else delete out.locked;
+  out.updatedAt = Math.max(lu, ru);
+  if (canon({ ...out, updatedAt: 0 }) === canon({ ...local, updatedAt: 0 })) return local;
+  out.updatedAt = Math.max(lu, ru + 1, Date.now());
+  return out;
+}

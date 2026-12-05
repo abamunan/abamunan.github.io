@@ -17,6 +17,8 @@ run('unit tests (run.mjs)', process.execPath, ['apps/money/tests/run.mjs']);
 run('cloud sync (sync-overwrite.mjs)', process.execPath, ['apps/money/tests/sync-overwrite.mjs']);
 run('incremental sync (sync-incremental.mjs)', process.execPath, ['apps/money/tests/sync-incremental.mjs']);
 run('audit fixes (audit-fixes.mjs)', process.execPath, ['apps/money/tests/audit-fixes.mjs']);
+run('audit findings MT-01.. (audit-mt.mjs)', process.execPath, ['apps/money/tests/audit-mt.mjs']);
+run('batch five audit fixes (batch5.mjs)', process.execPath, ['apps/money/tests/batch5.mjs']);
 
 const skips = [];
 const names = spawnSync(process.execPath, ['apps/money/tools/check-names.mjs'], { cwd: root, encoding: 'utf8' });

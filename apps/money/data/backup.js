@@ -1,10 +1,11 @@
 // JSON backup (format version 1, identical to the legacy exportAllDataJSON) + import planning.
-import { DAY_RE, parseDayKey } from './keys.js';
-import { isoLocal } from '../../shared/fmt.js';
-export function buildBackup({ expense, income, goal, accounts, ledger, debts, days, lastAccounts, templates }, now = new Date()) {
+import { DAY_RE, dayLocalKey, parseDayKey } from './keys.js';
+import { MAX_AMOUNT, dateFromLocalParts, isoLocal } from '../../shared/fmt.js';
+export function buildBackup({ expense, income, goal, accounts, ledger, debts, days, lastAccounts, templates, unreadableDays }, now = new Date()) {
   return { version: 1, exportedAt: now.toISOString(), categories: { expense, income }, goal, accounts, ledger, debts, days,
     ...(lastAccounts && Object.keys(lastAccounts).length ? { lastAccounts } : {}),        // extra keys: an old import ignores them
-    ...(Array.isArray(templates) && templates.length ? { templates } : {}) };
+    ...(Array.isArray(templates) && templates.length ? { templates } : {}),
+    ...(unreadableDays && Object.keys(unreadableDays).length ? { unreadableDays } : {}) };
 }
 export const backupFileName = (kind, date = new Date()) => `money-tracker-${kind}-${isoLocal(date)}.json`;   // local date: toISOString() would name a 02:00 Dhaka backup after yesterday
 // kind: 'backup' | 'auto-before-import' | 'auto-before-delete' | 'auto-before-migration'
@@ -23,34 +24,46 @@ export function sanitizePayload(p) {
       const seen = new Set(), list = [];
       for (const e of d.entries) {
         const amt = e && typeof e === 'object' ? num(e.amt) : NaN;
-        if (!e || !e.cat || !Number.isFinite(amt) || amt === 0 && !e.adj) { repaired++; continue; }
+        if (!e || !e.cat || !Number.isFinite(amt) || Math.abs(amt) > MAX_AMOUNT || amt === 0 && !e.adj) { repaired++; continue; }
         if (amt !== e.amt) repaired++;
         let id = e.id; if (id == null || seen.has(id)) { id = mkId('e', list.length); repaired++; } seen.add(id);
         list.push({ ...e, id, amt });
       }
       d.entries = list;
-    }
+    } else if (d.entries !== undefined) { delete d.entries; repaired++; }
     days[k] = d;
   }
   out.days = days;
   const cats = p.categories && typeof p.categories === 'object' ? { ...p.categories } : null;
   if (cats) for (const t of ['expense', 'income']) if (Array.isArray(cats[t])) { const r = uniq(cats[t], f => (typeof f.id === 'string' && f.id && typeof f.label === 'string' ? f : null)); cats[t] = r.out; repaired += r.bad; }
   if (cats) out.categories = cats;
-  if (Array.isArray(p.accounts)) { const r = uniq(p.accounts, a => (typeof a.id === 'string' && a.id && typeof a.label === 'string' ? { ...a, opening: Number.isFinite(num(a.opening)) ? num(a.opening) : (Number.isFinite(num(a.balance)) ? num(a.balance) : 0) } : null)); out.accounts = r.out; repaired += r.bad; }
+  if (Array.isArray(p.accounts)) { const r = uniq(p.accounts, a => {
+    if (typeof a.id !== 'string' || !a.id || typeof a.label !== 'string') return null;
+    const opening = num(a.opening), balance = num(a.balance), value = Number.isFinite(opening) && Math.abs(opening) <= MAX_AMOUNT ? opening : Number.isFinite(balance) && Math.abs(balance) <= MAX_AMOUNT ? balance : 0;
+    if (value !== opening) repaired++;
+    return { ...a, opening: value };
+  }); out.accounts = r.out; repaired += r.bad; }
   if (Array.isArray(p.ledger)) {
     let i = 0; const r = uniq(p.ledger.map(ev => (ev && typeof ev === 'object' && ev.id == null ? { ...ev, id: mkId('lg', i++) } : ev)), ev => {
-      const amount = num(ev.amount); if (!Number.isFinite(amount) || amount <= 0) return null;
+      const amount = num(ev.amount); if (!Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT) return null;
       if (ev.type === 'add') return typeof ev.accountId === 'string' ? { ...ev, amount } : null;
       if (ev.type === 'transfer') return typeof ev.fromId === 'string' && typeof ev.toId === 'string' && ev.fromId !== ev.toId ? { ...ev, amount } : null; return null; });
     out.ledger = r.out; repaired += r.bad;
   }
   if (Array.isArray(p.debts)) {
     let i = 0; const r = uniq(p.debts.map(d => (d && typeof d === 'object' && d.id == null ? { ...d, id: mkId('dt', i++) } : d)), d => {
-      const amount = num(d.amount); if (!Number.isFinite(amount) || amount <= 0 || (d.type !== 'lent' && d.type !== 'borrowed') || typeof d.person !== 'string') return null;
-      const n = { ...d, amount }; if (Array.isArray(d.payments)) n.payments = d.payments.map(x => ({ ...x, amount: num(x?.amount) })).filter(x => Number.isFinite(x.amount) && x.amount > 0); return n; });
+      const amount = num(d.amount); if (!Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT || (d.type !== 'lent' && d.type !== 'borrowed') || typeof d.person !== 'string') return null;
+      const n = { ...d, amount }; if (Array.isArray(d.payments)) n.payments = d.payments.map(x => ({ ...x, amount: num(x?.amount) })).filter(x => Number.isFinite(x.amount) && x.amount > 0 && x.amount <= MAX_AMOUNT); return n; });
     out.debts = r.out; repaired += r.bad;
   }
-  if (p.goal !== undefined && typeof p.goal !== 'number') { const g = num(p.goal); if (Number.isFinite(g)) out.goal = g; else delete out.goal; repaired++; }
+  if (p.goal !== undefined) {
+    const g = num(p.goal);
+    if (Number.isFinite(g) && Math.abs(g) <= MAX_AMOUNT) { if (typeof p.goal !== 'number') repaired++; out.goal = g; }
+    else { delete out.goal; repaired++; }
+  }
+  if (p.unreadableDays && typeof p.unreadableDays === 'object' && !Array.isArray(p.unreadableDays)) {
+    out.unreadableDays = Object.fromEntries(Object.entries(p.unreadableDays).filter(([k, v]) => DAY_RE.test(k) && typeof v === 'string'));
+  } else delete out.unreadableDays;
   return { payload: out, repaired };
 }
 
@@ -60,7 +73,9 @@ export function parseBackup(text) {
   if (!p.categories && !p.days && !p.accounts) return { ok: false, error: 'No Money Tracker data found in this file' };
   const days = {}; let invalid = 0;
   for (const [k, v] of Object.entries(p.days && typeof p.days === 'object' ? p.days : {})) {
-    if (DAY_RE.test(k) && v && typeof v === 'object' && !Array.isArray(v)) days[k] = v; else invalid++;
+    const d = parseDayKey(k);
+    const validDate = d && d.m >= 0 && d.m < 12 && d.d >= 1 && dateFromLocalParts(d.y, d.m, d.d).getMonth() === d.m && dateFromLocalParts(d.y, d.m, d.d).getDate() === d.d;
+    if (DAY_RE.test(k) && validDate && dayLocalKey(d.y, d.m, d.d) === k && v && typeof v === 'object' && !Array.isArray(v)) days[k] = v; else invalid++;
   }
   if (p.version != null && Number(p.version) > 1) return { ok: false, error: 'This backup was made by a newer version of the app. Update the app first.' };
   const { payload, repaired } = sanitizePayload({ ...p, days });

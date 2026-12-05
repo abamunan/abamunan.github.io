@@ -9,5 +9,4 @@ export function computeAutoLocked(y, m0, d, today = new Date()) {
   return Math.round((t - a) / 86400000) >= AUTO_LOCK_AFTER_DAYS;
 }
 export const isDayLocked = (y, m0, d, doc, today) => typeof doc?.locked === 'boolean' ? doc.locked : computeAutoLocked(y, m0, d, today);
-export const setManualLock = (doc, locked) => ({ ...doc, locked: !!locked });      // the explicit lock/unlock button
 export class LockedError extends Error { constructor() { super('Day is locked'); this.name = 'LockedError'; } }

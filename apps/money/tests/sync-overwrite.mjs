@@ -17,6 +17,7 @@ globalThis.__fakeFs = {
   async getDoc(ref) { const d = cloud[ref.path]; return { exists: () => d !== undefined, data: () => clone(d) }; },
   async setDoc(ref, data) { assert.ok(!JSON.stringify(data, (k, v) => v === undefined ? '__undef__' : v).includes('__undef__'), 'Firestore rejects undefined values'); cloud[ref.path] = clone(data); },
   async deleteDoc(ref) { delete cloud[ref.path]; },
+  async runTransaction(_d, fn) { const writes = []; const out = await fn({ get: ref => globalThis.__fakeFs.getDoc(ref), set: (ref, d) => { writes.push([ref, d]); } }); for (const [ref, d] of writes) await globalThis.__fakeFs.setDoc(ref, d); return out; },
   async getDocs(c) { return { docs: Object.entries(cloud).filter(([p]) => p.startsWith(c.coll + '/')).map(([p, d]) => ({ id: p.slice(c.coll.length + 1), data: () => clone(d) })) }; }
 };
 let src = readFileSync(new URL('../../shared/firestore.js', import.meta.url), 'utf8');

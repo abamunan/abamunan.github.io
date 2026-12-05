@@ -58,4 +58,3 @@ export function preview(st) {
   if (st.done || !st.expr || !hasOperator(st.expr.replace(/^\u2212/, ''))) return null;
   const e = closed(st.expr); const v = e ? evalExpr(e) : null; return v == null || Math.abs(v) >= 1e15 ? null : v;
 }
-export const resultValue = st => (st.done ? evalExpr(st.expr) : null);

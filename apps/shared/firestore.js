@@ -3,9 +3,21 @@
 // static CDN imports, so offline first-load must not break the app shell.
 import { auth, db } from '../../firebase-config.js';
 const BASE = 'https://www.gstatic.com/firebasejs/10.12.0/';
+const TOMBSTONE_RETENTION_MS = 400 * 24 * 60 * 60 * 1000;
 let fsP, auP;
 const fs = () => fsP || (fsP = import(BASE + 'firebase-firestore.js'));
 const au = () => auP || (auP = import(BASE + 'firebase-auth.js'));
+const pruneTombstones = (deleted, deletedAt = {}, now = Date.now()) => {
+  const times = {}, at = deletedAt && typeof deletedAt === 'object' && !Array.isArray(deletedAt) ? deletedAt : {};
+  const put = (id, value) => {
+    const stamp = Number(value), time = Number.isFinite(stamp) && stamp > 1 ? stamp : 1;
+    times[id] = Math.max(times[id] || 0, time);
+  };
+  for (const id of Array.isArray(deleted) ? deleted : []) put(id, at[id]);
+  for (const [id, stamp] of Object.entries(at)) put(id, stamp);
+  const cutoff = now - TOMBSTONE_RETENTION_MS, retained = Object.entries(times).filter(([, stamp]) => stamp === 1 || stamp >= cutoff);
+  return { deleted: retained.map(([id]) => id), deletedAt: Object.fromEntries(retained.filter(([, stamp]) => stamp > 1)) };
+};
 
 // Required auth flow for pages that must be signed in.
 export async function requireUser({ redirect = '../../login.html' } = {}) {
@@ -30,11 +42,16 @@ export async function optionalUser() {
 // merge (overwrite mode only): { 'path': { list, deleted } | { map } } = documents that must be UNIONED with the cloud copy instead of replaced,
 // so two devices adding ledger events or debts never erase each other's. list/deleted: union by id (this device's copy wins per id, a deleted id
 // stays deleted). map: union of { id: timestamp }, newest wins.
+// list/deleted + at: the same, but with time-stamped tombstones. `at` is { id: removedAtMs } next to the old plain `deleted` id list (still written for older app
+// versions). Per id the copy with the newer `updatedAt` wins (a tie keeps this device), and an id is removed only if its removal time is >= the row's `updatedAt`
+// (no stamp = 0). Tombstones expire after 400 days to bound cloud documents.
+// A key of the merge map that ends with '/' is a path prefix (every document under it); its rule may be { fn(local, remote) -> document }, a merge function supplied by the app.
 // sets (+ tomb, scalars, objects): several id-lists in ONE document (Money settings). Per list: union by id, the copy with the newer `updatedAt` wins
 // (a tie keeps this device's copy); `tomb` is a { 'list:id': time } map of removed ids, an item stays removed unless it was saved at or after that time.
 // scalars { field: stampField }: the value with the newer stamp wins. objects: plain maps unioned key by key (this device wins).
-export function mergeSpecial(local, remote, m) {
+export function mergeSpecial(local, remote, m, now = Date.now()) {
   if (!remote || typeof remote !== 'object') return local;
+  if (m.fn) return m.fn(local, remote);
   if (m.sets) {
     const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), at = x => Number(x?.updatedAt) || 0;
     const tl = obj(local[m.tomb]), tr = obj(remote[m.tomb]), tomb = { ...tr };
@@ -56,11 +73,25 @@ export function mergeSpecial(local, remote, m) {
     return out;
   }
   if (m.map) { const a = local[m.map] || {}, b = remote[m.map] || {}, out = { ...b }; for (const [k, v] of Object.entries(a)) out[k] = Math.max(Number(v) || 0, Number(b[k]) || 0); return { ...local, [m.map]: out }; }
+  if (m.at) {
+    const arr = v => (Array.isArray(v) ? v : []), obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), at = x => Number(x?.updatedAt) || 0;
+    const all = [remote, local], ids = [...new Set(all.flatMap(d => [...arr(d[m.deleted]), ...Object.keys(obj(d[m.at]))]))], stamps = {};
+    for (const d of all) for (const [id, t] of Object.entries(obj(d[m.at]))) stamps[id] = Math.max(Number(t) || 0, stamps[id] || 0);
+    const pruned = pruneTombstones(ids, stamps, now), times = new Map(pruned.deleted.map(id => [id, Number(pruned.deletedAt[id]) || 1]));
+    const mine = arr(local[m.list]), theirs = arr(remote[m.list]).filter(x => x && x.id != null), byId = new Map(theirs.map(x => [x.id, x])), seen = new Set(), merged = [];
+    for (const x of mine) { const o = byId.get(x?.id); merged.push(o && at(o) > at(x) ? o : x); seen.add(x?.id); }
+    for (const x of theirs) if (!seen.has(x.id)) merged.push(x);
+    const alive = merged.filter(x => { const t = times.get(x?.id); return t == null || t < at(x); }), keep = new Set(alive.map(x => x?.id));
+    const dead = pruned.deleted.filter(id => !keep.has(id));                         // what stays removed: written to BOTH the old id list and the time map
+    return { ...local, [m.list]: alive, [m.deleted]: dead, [m.at]: Object.fromEntries(Object.entries(pruned.deletedAt).filter(([id]) => dead.includes(id))) };
+  }
   const deleted = [...new Set([...(Array.isArray(remote[m.deleted]) ? remote[m.deleted] : []), ...(Array.isArray(local[m.deleted]) ? local[m.deleted] : [])])], gone = new Set(deleted);
   const mine = Array.isArray(local[m.list]) ? local[m.list] : [], ids = new Set(mine.map(x => x?.id));
   const theirs = (Array.isArray(remote[m.list]) ? remote[m.list] : []).filter(x => x && x.id != null && !ids.has(x.id));
   return { ...local, [m.list]: [...mine, ...theirs].filter(x => !gone.has(x?.id)), [m.deleted]: deleted };
 }
+// A transaction that lost to other writers on every attempt (or a precondition that no longer holds) is not a refusal: the store must retry it later, not park it as failed.
+const retryable = e => { const c = String(e?.code || '').replace(/^firestore\//, ''); return c === 'failed-precondition' || c === 'aborted' ? Object.assign(new Error('Another device wrote at the same moment; will retry'), { code: 'aborted' }) : e; };
 export function firestoreRemote({ overwrite = false, merge: mergeCfg = {} } = {}) {
   const seg = p => { const u = auth.currentUser; if (!u) throw new Error('not signed in'); return ['users', u.uid, ...p.split('/')]; };
   const merge = (local, remote) => {
@@ -80,10 +111,14 @@ export function firestoreRemote({ overwrite = false, merge: mergeCfg = {} } = {}
   };
   return {
     async set(p, data) {
-      const { doc, getDoc, setDoc } = await fs();
+      const { doc, getDoc, setDoc, runTransaction } = await fs();
       const ref = doc(db, ...seg(p));
       if (overwrite) {
-        const m = mergeCfg[p]; if (m) { const snap = await getDoc(ref); if (snap.exists()) data = mergeSpecial(data, snap.data(), m); }
+        const m = mergeCfg[p] || Object.entries(mergeCfg).find(([k]) => k.endsWith('/') && p.startsWith(k))?.[1];
+        if (m) {                                             // read → merge → write is ONE transaction: two devices writing the same document at the same moment would both read the old copy and the second write would erase the first. Firestore retries on contention.
+          try { await runTransaction(db, async tx => { const snap = await tx.get(ref); tx.set(ref, snap.exists() ? mergeSpecial(data, snap.data(), m) : data); }); } catch (e) { throw retryable(e); }
+          return;
+        }
         await setDoc(ref, data); return;
       }
       const snap = await getDoc(ref);

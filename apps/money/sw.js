@@ -2,9 +2,9 @@
 // (see data/pwa.js + ../shared/sw-register.js), so it never touches the old moneytracker.html,
 // healthtracker.html, diary, garments or any other page on the site.
 //
-// Strategy: code is network-first (falls back to the cache offline or after 4 s) so modules never get out of step after a deploy;
-// images are cache-first with a background refresh. Offline navigations fall back to
-// the cached index.html (this is a single-page app: the URL hash picks the tab, not the path).
+// Strategy: precached app code is served from one versioned cache, so modules cannot mix deployments.
+// The complete precache must install before an update can activate. Images are cache-first with a
+// background refresh. Offline navigations fall back to the cached index.html.
 //
 // Update flow: a new SW install does NOT auto-activate over an existing one — it waits. When the
 // person is ready, sw-register.js shows a toast and posts {type:'SKIP_WAITING'} (handled below),
@@ -12,10 +12,9 @@
 // controlling the page yet) activates immediately — that's normal Service Worker behaviour and
 // needs no extra code here.
 //
-// Bump CACHE_VERSION whenever a file in PRECACHE is added, removed or renamed, so old caches are
-// dropped on activate instead of lingering. Editing a file's CONTENTS does not need a bump: the
-// stale-while-revalidate fetch handler refreshes it in the background on the next load anyway.
-const CACHE_VERSION = 'v15';
+// Bump CACHE_VERSION whenever a file in PRECACHE is added, removed, renamed or changed, so the
+// complete new shell is installed before it replaces the previous version.
+const CACHE_VERSION = 'v17';
 const CACHE_NAME = `money-shell-${CACHE_VERSION}`;
 const SHELL_FALLBACK = '/apps/money/index.html';
 
@@ -67,21 +66,22 @@ const PRECACHE = [
   '/apps/money/views/today.js',
   '/apps/shared/confirm.js',
   '/apps/shared/dom.js',
+  '/apps/shared/firestore.js',
   '/apps/shared/fmt.js',
   '/apps/shared/lock.js',
   '/apps/shared/sheet.js',
   '/apps/shared/splash.js',
   '/apps/shared/store.js',
+  '/apps/shared/tombstones.js',
   '/apps/shared/sw-register.js',
   '/apps/shared/tabbar.js',
   '/apps/shared/toast.js',
   '/apps/shared/ui.css',
+  '/firebase-config.js',
   '/site.css?v=3',
   '/theme.js',
   '/owner.js',
   '/scroll-nav.js'
-  // apps/shared/firestore.js is deliberately left out: it only loads once someone signs in, and
-  // caching the Firebase SDK wrapper risks serving a stale copy after a login or rules change.
 ];
 
 self.addEventListener('install', event => {
@@ -110,18 +110,18 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;                // fonts, Firebase SDK, etc. go straight to the network
 
-  // Code (pages, scripts, styles, manifest): network first, so one reload can never mix new and old modules; the cached copy is used when offline or slow.
+  // Code (pages, scripts, styles, manifest): serve the active release's cached copy; fetch on cache miss.
   // Everything else (icons, images): cached copy now, refreshed in the background.
   if (req.mode === 'navigate' || /\.(?:js|css|html|json)$/.test(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
+      const hit = await cache.match(req);
+      if (hit) return hit;
       try {
         const res = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))]);
         if (res && res.ok) event.waitUntil(cache.put(req, res.clone()));
         return res;
       } catch {
-        const hit = await caches.match(req, { ignoreSearch: false });
-        if (hit) return hit;
         if (req.mode === 'navigate') return (await caches.match(SHELL_FALLBACK)) || Response.error();
         return Response.error();
       }

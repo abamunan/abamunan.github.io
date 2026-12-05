@@ -30,9 +30,18 @@ with sync_playwright() as p:
         st = pg.evaluate("async u => (await fetch(u)).status", i["src"]); ok(st == 200, "icon reachable: " + i["src"])
 
     # service worker: registers with the narrow scope, reaches "active"
-    reg = pg.evaluate("async () => { const r = await navigator.serviceWorker.ready; return {scope: r.scope, state: r.active && r.active.state}; }")
+    reg = pg.evaluate("""async () => {
+      const r = await navigator.serviceWorker.ready;
+      if (r.active && r.active.state !== 'activated') await new Promise(resolve => {
+        const timer = setTimeout(resolve, 5000);
+        r.active.addEventListener('statechange', () => {
+          if (r.active.state === 'activated') { clearTimeout(timer); resolve(); }
+        });
+      });
+      return {scope: r.scope, state: r.active && r.active.state};
+    }""")
     ok(reg["scope"].endswith("/apps/money/"), "registered scope is /apps/money/ only, not site-wide: " + reg["scope"])
-    ok(reg["state"] == "activated", "service worker reached the activated state")
+    ok(reg["state"] == "activated", "service worker reached the activated state (" + str(reg["state"]) + ")")
     pg.wait_for_timeout(1500); ok(pg.evaluate("sessionStorage.getItem('__loads')") == "1", "first visit does NOT reload the page when the service worker takes control (loads: %s)" % pg.evaluate("sessionStorage.getItem('__loads')"))
 
     # the app shell actually landed in Cache Storage (not just claimed to)
@@ -43,7 +52,7 @@ with sync_playwright() as p:
       return reqs.map(r => new URL(r.url).pathname);
     }""")
     ok(cached is not None and "/apps/money/index.html" in cached and "/site.css" in cached and "/apps/shared/dom.js" in cached, "app shell precached (" + str(len(cached) if cached else 0) + " files)")
-    ok("/apps/shared/firestore.js" not in (cached or []), "firestore.js deliberately left out of the precache")
+    ok("/apps/shared/firestore.js" in (cached or []) and "/firebase-config.js" in (cached or []), "lazy Firebase modules share the active versioned cache")
 
     # offline: a brand new page still opens fully, served from the service worker's cache
     ctx.set_offline(True)

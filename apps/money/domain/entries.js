@@ -1,5 +1,5 @@
 // Pure entry operations. Every write updates BOTH `entries` and the flat fields together.
-import { round2 } from '../../shared/fmt.js';
+import { MAX_AMOUNT, round2 } from '../../shared/fmt.js';
 import { newId } from '../../shared/dom.js';
 import { reconcile, regenFlat } from './reconcile.js';
 // ctx = { catIds, acctIds?, defaultAcct, now?, idGen? }
@@ -7,7 +7,10 @@ import { reconcile, regenFlat } from './reconcile.js';
 // acctIds is optional so callers that do not pass it behave as before.
 const pickAcct = (ctx, a) => a && (!ctx.acctIds || ctx.acctIds.includes(a)) ? a : ctx.defaultAcct;
 const prep = (src, ctx) => reconcile(src, ctx.catIds, ctx).doc;
-const check = (amt, adj) => { if (!(adj ? amt !== 0 : amt > 0)) throw new Error('Amount must be greater than 0'); };
+const check = (amt, adj) => {
+  if (!Number.isFinite(amt) || Math.abs(amt) > MAX_AMOUNT) throw new Error('Amount is too large');
+  if (!(adj ? amt !== 0 : amt > 0)) throw new Error('Amount must be greater than 0');
+};
 
 export function addEntry(src, e, ctx) {
   const doc = prep(src, ctx);
