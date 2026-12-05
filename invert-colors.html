@@ -13,6 +13,7 @@
      localStorage key the parent toolkit page uses, so light/dark always
      stays in sync automatically. -->
 <script src="theme.js"></script>
+<link rel="stylesheet" href="site.css?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Hind+Siliguri:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -24,22 +25,20 @@
      change, plus a couple of new tokens for the panel fill and button text
      colour, which the toolkit itself flips between light/dark. */
   :root {
-    --ink:      #11221D;   /* = site --ink     */
-    --stone:    #44564E;   /* = site --muted   */
-    --amber:    #0A6F48;   /* = site --lagoon  */
-    --hairline: #D3DBD0;   /* = site --line    */
-    --panel-bg: #FAFBF7;   /* = site --paper   */
-    --btn-text: #FFFFFF;   /* text on lagoon buttons */
-    --ok:#17794A; --err:#B3382C;
+    --stone:    var(--muted);
+    --amber:    var(--lagoon);
+    --hairline: var(--glass-border);
+    --panel-bg: var(--glass-card);
+    --btn-text: var(--on-accent);
+    --ok:var(--ok-ink); --err:var(--err-ink);
   }
   [data-theme="dark"] {
-    --ink:      #E7EFEA;
-    --stone:    #B3C1B9;
-    --amber:    #3FD39A;
-    --hairline: #243229;
-    --panel-bg: #131E19;
-    --btn-text: #11221D;
-    --ok:#5FD596; --err:#FF8E80;
+    --stone:    var(--muted);
+    --amber:    var(--lagoon);
+    --hairline: var(--glass-border);
+    --panel-bg: var(--glass-card);
+    --btn-text: var(--on-accent);
+    --ok:var(--ok-ink); --err:var(--err-ink);
   }
   * { box-sizing: border-box; }
   body {

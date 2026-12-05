@@ -3,12 +3,15 @@
 // Strategy (same as Money): cache-first app shell + stale-while-revalidate; offline navigations get index.html.
 // A new worker waits until the person taps "Reload" (sw-register.js posts SKIP_WAITING).
 // Bump CACHE_VERSION whenever a file in PRECACHE is added, removed or renamed.
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v6';
 const CACHE_NAME = `diary-shell-${CACHE_VERSION}`;
 const SHELL_FALLBACK = '/apps/diary/index.html';
 
 const PRECACHE = [
-  '/apps/diary/app.css',
+  '/theme.js',
+  '/site.css?v=3',
+  '/apps/shared/ui.css',
+  '/apps/diary/app.css?v=3',
   '/apps/diary/components/entry-row.js',
   '/apps/diary/components/entry-sheet.js',
   '/apps/diary/components/export-sheet.js',
@@ -59,9 +62,6 @@ const PRECACHE = [
   '/apps/shared/download.js',
   '/apps/shared/sw-register.js',
   '/apps/shared/firestore.js',
-  '/apps/shared/ui.css',
-  '/site.css?v=3',
-  '/theme.js',
   '/owner.js',
   '/scroll-nav.js'
 ];

@@ -7,10 +7,10 @@
 *, *::before, *::after { box-sizing: border-box; }
 :root {
   box-sizing: border-box;
-  --et-radius: 18px;
+  --et-radius: var(--box-radius);
   --et-radius-sm: 12px;
   --et-border: 1.5px solid var(--line);
-  --et-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  --et-shadow: var(--glass-shadow);
 }
 
 html {
@@ -90,7 +90,7 @@ h2 {
 
 /* Cards */
 .card {
-  background: var(--card);
+  background: var(--glass-card);
   border: var(--et-border);
   border-radius: var(--et-radius);
   box-shadow: var(--et-shadow);
@@ -102,12 +102,14 @@ h2 {
 /* Header Chrome */
 .top {
   position: sticky;
-  top: 0;
+  top: 12px;
   z-index: 50;
-  background: var(--bg);
-  border-bottom: 1.5px solid var(--line);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  margin:12px;
+  background: var(--glass-dock);
+  border:1.5px solid var(--glass-border);
+  border-radius:var(--box-radius);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
 }
 @supports (background: color-mix(in srgb, var(--bg) 90%, transparent)) {
   .top { background: color-mix(in srgb, var(--bg) 90%, transparent); }
@@ -161,13 +163,13 @@ h2 {
 }
 
 .pill.flame {
-  background: color-mix(in srgb, #f59e0b 16%, var(--card));
-  color: #b45309;
-  border-color: color-mix(in srgb, #f59e0b 35%, transparent);
+  background: var(--alert-warn-bg);
+  color: var(--warn);
+  border-color: var(--warn);
 }
 :root[data-theme="dark"] .pill.flame {
-  background: color-mix(in srgb, #f59e0b 22%, var(--card));
-  color: #fbbf24;
+  background: var(--alert-warn-bg);
+  color: var(--warn);
 }
 
 /* Sync Indicator */
@@ -881,21 +883,19 @@ body.app-et .card.hero {
   align-items: flex-start;
   justify-content: center;
   padding: clamp(26px, 4vw, 48px);
-  border: 1px solid rgba(255, 255, 255, .27);
-  background:
-    radial-gradient(circle at 88% 14%, rgba(255, 255, 255, .25), transparent 14rem),
-    linear-gradient(135deg, #064E3B 0%, #047857 55%, #0D9488 100%);
-  box-shadow: 0 24px 64px rgba(10, 111, 72, .22);
+  border: 1.5px solid var(--hero-border);
+  background: var(--hero-bg);
+  box-shadow: var(--hero-shadow);
 }
 body.app-et button:not(.ghost):not(.nav button) {
-  background: linear-gradient(135deg, var(--lagoon), var(--marker));
-  color: var(--ink);
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
-body.app-et .card.hero { border-radius: 26px; }
-body.app-et .card.hero button { color: #064E3B; }
-body.app-et .card.hero button.ghost { color: #fff; }
+body.app-et .card.hero { border-radius: var(--box-radius); }
+body.app-et .card.hero button { color: var(--on-accent); }
+body.app-et .card.hero button.ghost { color: var(--on-accent); }
 :root[data-theme="dark"] body.app-et .card.hero {
-  background: linear-gradient(135deg, #0B132B 0%, #111E3F 50%, #0A1C38 100%);
+  background: var(--hero-bg);
 }
 body.app-et button:focus-visible,
 body.app-et input:focus-visible,
@@ -912,19 +912,19 @@ body.app-et .card.hero::after {
   height: 270px;
   right: 4%;
   top: -105px;
-  border: 1px solid rgba(255, 255, 255, .18);
+  border: 1px solid var(--hero-border);
   border-radius: 50%;
-  box-shadow: 0 0 0 24px rgba(255, 255, 255, .035), 0 0 0 52px rgba(255, 255, 255, .025);
+  box-shadow: none;
   pointer-events: none;
   z-index: -1;
 }
-body.app-et .card.hero h2 { color: rgba(255,255,255,.78); margin-bottom: 8px; }
+body.app-et .card.hero h2 { color: var(--on-accent); margin-bottom: 8px; }
 body.app-et .hero-title {
   font-size: clamp(30px, 4.5vw, 46px);
   letter-spacing: -.045em;
   max-width: 650px;
 }
-body.app-et .hero-desc { max-width: 660px; color: rgba(255,255,255,.84); }
+body.app-et .hero-desc { max-width: 660px; color: var(--on-accent); }
 body.app-et .hero .actions { margin-top: 24px; }
 body.app-et .hero button { border-radius: 14px; min-height: 46px; }
 body.app-et button {

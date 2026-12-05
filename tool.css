@@ -18,7 +18,6 @@ body.tool {
     --radius: var(--r-card);
     --stone: var(--muted);
     --stone-faint: var(--soft);
-    --on-accent: var(--on-ink);
     --tint-weak: color-mix(in srgb, var(--lagoon) 8%, transparent);
     --tint: var(--lagoon-tint);
     --glass-border: color-mix(in srgb, var(--lagoon) 18%, transparent);
@@ -37,7 +36,6 @@ body.tool {
 }
 
 :root[data-theme="dark"] body.tool {
-    --on-accent: var(--on-marker);
     --glass-border: color-mix(in srgb, var(--lagoon) 16%, transparent);
     --tool-glass-surface: color-mix(in srgb, var(--paper) 65%, transparent);
     --tool-glass-card: color-mix(in srgb, var(--paper) 72%, transparent);
@@ -109,7 +107,9 @@ body.tool .tool-wrap { max-width: var(--wrap); margin: 0 auto; padding: 8px 24px
 .tool-steps { display: grid; gap: 12px; }
 .tool-step {
     background: var(--tool-glass-card); border: 1px solid var(--glass-border);
-    border-radius: 24px; padding: 14px 18px; box-shadow: var(--glass-shadow);
+    border-radius: var(--box-radius); padding: 14px 18px; box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
 }
 .tool-step .num {
     font-family: var(--display); font-weight: 800; font-size: 1.15rem;
@@ -141,8 +141,8 @@ body.tool .tool-wrap { max-width: var(--wrap); margin: 0 auto; padding: 8px 24px
     background: var(--tool-glass-hover); border-color: var(--lagoon); color: var(--ink);
 }
 .tool-seg button.active, .tool-chips button.active {
-    background: var(--lagoon-tint); color: var(--lagoon); border-color: var(--lagoon);
-    box-shadow: 0 0 0 1px var(--lagoon);
+    background: var(--accent-fill); color: var(--on-accent); border-color: transparent;
+    box-shadow: 0 0 0 1px var(--border-inner);
 }
 .tool-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 

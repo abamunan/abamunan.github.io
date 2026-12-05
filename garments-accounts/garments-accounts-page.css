@@ -32,8 +32,10 @@ body.v2.app-ga .hidden,
 
 /* ── TOP HEADER ───────────────────────────────────────────── */
 .top {
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--glass-dock);
+  color: var(--ink);
+  border:1.5px solid var(--glass-border);
+  box-shadow:var(--glass-shadow);
   border-radius: var(--radius-lg);
   padding: 14px 18px;
   display: flex;
@@ -69,12 +71,12 @@ body.v2.app-ga .hidden,
   background: var(--card-bg);
   color: var(--text-soft);
   font: 600 .76rem var(--font);
-  cursor: pointer;
+  cursor: pointer; min-height:44px;
   transition: var(--ga-transition);
 }
 .tabbtn.active {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-fill);
+  border-color:transparent;
   color: var(--on-accent);
 }
 .tabpanel { display: none; }
@@ -86,7 +88,7 @@ body.v2.app-ga .hidden,
   border-radius: var(--radius-lg);
   padding: 14px;
   margin-bottom: 14px;
-  box-shadow: none;
+  box-shadow: var(--glass-shadow);
 }
 .section h2 { font-size: .85rem; margin: 0; font-weight: 700; font-family: var(--display); }
 .cards {
@@ -100,7 +102,7 @@ body.v2.app-ga .hidden,
   border: 1.5px solid var(--card-border);
   border-radius: var(--radius-lg);
   padding: 12px 14px;
-  box-shadow: none;
+  box-shadow: var(--glass-shadow);
 }
 .card .l {
   font-size: .64rem;
@@ -134,7 +136,7 @@ body.v2.app-ga .hidden,
 .field.narrow { max-width: 100px; }
 input, select {
   font: 500 .82rem var(--font);
-  padding: 9px 10px;
+  padding: 9px 10px; min-height:44px;
   border: 1px solid var(--card-border);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -155,8 +157,8 @@ input:focus, select:focus {
   font: 700 .84rem var(--font);
   color: var(--on-accent);
   cursor: pointer;
-  background: var(--accent2);
-  box-shadow: 0 4px 16px var(--accent2-glow);
+  background: var(--accent-fill);
+  box-shadow: var(--glass-shadow);
   transition: var(--ga-transition);
 }
 .addbtn:disabled { opacity: .6; cursor: wait; }
@@ -526,7 +528,7 @@ tbody[id^="tbl_"] td:first-child { white-space: nowrap; }
   padding: 10px 18px;
   border-radius: 999px;
   font: 600 .78rem var(--font);
-  box-shadow: 0 10px 30px rgba(17, 34, 29, .25);
+  box-shadow: var(--glass-shadow);
   z-index: 10000;
   opacity: 0;
   pointer-events: none;
@@ -638,8 +640,8 @@ td.empty { text-align: center !important; }
   .tabbar {
     margin-inline: -14px;
     padding-inline: 14px;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, var(--ink) 14px, var(--ink) calc(100% - 14px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, var(--ink) 14px, var(--ink) calc(100% - 14px), transparent 100%);
     scroll-padding-inline: 14px;
   }
 }

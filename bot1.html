@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="theme.js"></script>
     <script src="owner.js"></script>
-    <link rel="stylesheet" href="site.css?v=3">
+    <link rel="stylesheet" href="site.css?v=7">
     <style>
         [hidden] { display:none !important; }
         .doc-head { padding:calc(var(--nav-h) + 40px) 0 20px; }
@@ -70,8 +70,8 @@
         .code-block { position:relative; margin-bottom:1.2em; }
         .doc-body pre { font-family:var(--mono); font-size:.84rem; line-height:1.6; background:var(--ink); color:var(--on-ink); padding:18px 20px; border-radius:16px; overflow-x:auto; margin:0; }
         .doc-body pre code { background:none; padding:0; color:inherit; font-size:inherit; overflow-wrap:normal; }
-        .copy-btn { position:absolute; right:10px; top:10px; min-height:34px; padding:4px 12px; border-radius:999px; font-size:.78rem; font-weight:700; background:rgba(255,255,255,.14); color:var(--on-ink); border:1px solid rgba(255,255,255,.25); }
-        .copy-btn:hover { background:var(--marker); color:var(--on-marker); border-color:var(--marker); }
+        .copy-btn { position:absolute; right:10px; top:10px; min-height:44px; padding:4px 12px; border-radius:999px; font-size:.78rem; font-weight:700; background:var(--surface-inner); color:var(--ink); border:1px solid var(--glass-border); }
+        .copy-btn:hover { background:var(--accent-fill); color:var(--on-accent); border-color:transparent; }
         :root[data-theme="dark"] .doc-body pre { background:var(--on-ink); color:var(--ink); border:1.5px solid var(--line); }
         .doc-body .table-wrapper { overflow-x:auto; margin-bottom:1em; border:1.5px solid var(--line); border-radius:16px; }
         .doc-body table { width:100%; border-collapse:collapse; font-size:.92rem; min-width:560px; }
@@ -230,7 +230,7 @@ const CONFIG = {
 
 // Validate runtime AppState presence
 if (!fs.existsSync(CONFIG.APPSTATE_PATH)) {
-  console.error("❌ Fatal Error: appstate.json missing from root execution context!");
+  console.error("âŒ Fatal Error: appstate.json missing from root execution context!");
   process.exit(1);
 }
 
@@ -264,7 +264,7 @@ resolve(name);
 // Main Messenger MQTT Socket Initialization
 login({ appState }, (err, api) => {
   if (err) {
-    console.error("❌ Auth Error: Facebook Session Invalid or Expired.", err);
+    console.error("âŒ Auth Error: Facebook Session Invalid or Expired.", err);
     process.exit(1);
   }
 
@@ -274,11 +274,11 @@ login({ appState }, (err, api) => {
     logLevel: "silent"
   });
 
-  console.log("✅ Facebook Engine Online. Listening to Thread:", CONFIG.TARGET_FB_THREAD_ID);
+  console.log("âœ… Facebook Engine Online. Listening to Thread:", CONFIG.TARGET_FB_THREAD_ID);
 
   api.listenMqtt(async (err, message) => {
     if (err) {
-      console.error("⚠️ MQTT Socket Error:", err);
+      console.error("âš ï¸ MQTT Socket Error:", err);
       return;
     }
 
@@ -288,9 +288,9 @@ login({ appState }, (err, api) => {
 const senderName = await getSenderName(api, message.senderID);
 const textContent = message.body || "";
 
-let formattedCaption = `👤 *${senderName}*\n`;
+let formattedCaption = `ðŸ‘¤ *${senderName}*\n`;
 if (textContent) {
-  formattedCaption += `💬 ${textContent}`;
+  formattedCaption += `ðŸ’¬ ${textContent}`;
 }
 
 // Send Text-only payload
@@ -316,7 +316,7 @@ if (message.attachments && message.attachments.length > 0) {
   }
 }
       } catch (dispatchError) {
-console.error("❌ Forwarding Exception Failed:", dispatchError.message);
+console.error("âŒ Forwarding Exception Failed:", dispatchError.message);
       }
     }
   });
@@ -389,7 +389,7 @@ npm start</code></pre>
     </article>
 </section>
 
-<p class="motto">Knowledge &amp; Creation Zone — Learn, Build, and Create with Purpose.</p>
+<p class="motto">Knowledge &amp; Creation Zone â€” Learn, Build, and Create with Purpose.</p>
 
                 </article>
             </div>

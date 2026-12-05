@@ -26,8 +26,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="theme.js"></script>
     <script src="owner.js"></script>
-    <link rel="stylesheet" href="site.css?v=3">
-    <link rel="stylesheet" href="tool.css?v=3">
+    <link rel="stylesheet" href="site.css?v=7">
+    <link rel="stylesheet" href="tool.css?v=5">
     <style>
         .resizer-wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:20px 5% 60px;}
 
@@ -38,7 +38,7 @@
         .preset-group{display:flex;gap:6px;flex-wrap:wrap;}
         .preset-btn{background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:20px;padding:5px 14px;font-size:.75rem;font-weight:700;color:var(--text-muted);cursor:pointer;font-family:var(--body);transition:all .2s;}
         .preset-btn:hover,.preset-btn.active{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb, var(--lagoon) 8%, transparent);}
-        .btn-gear{background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted);font-size:.9rem;transition:all .25s;margin-left:auto;flex-shrink:0;}
+        .btn-gear{background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted);font-size:.9rem;transition:all .25s;margin-left:auto;flex-shrink:0;}
         .btn-gear:hover{border-color:var(--accent);color:var(--accent);}
         .btn-gear.open{transform:rotate(60deg);border-color:var(--accent);color:var(--accent);}
 
@@ -112,7 +112,7 @@
     
 /* Round 4 */
 .preset-btn.active{background:var(--ink);color:var(--bg);border-color:var(--ink);}
-:root[data-theme="dark"] .preset-btn.active{background:var(--marker);color:#11221D;border-color:var(--marker);}
+:root[data-theme="dark"] .preset-btn.active{background:var(--accent-fill);color:var(--on-accent);border-color:transparent;}
 .page-hero{display:none;}
 </style>
 </head>

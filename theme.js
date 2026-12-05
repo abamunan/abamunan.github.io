@@ -26,9 +26,19 @@
 
 (function () {
     const STORAGE_KEY = 'theme';
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function storedTheme() {
+        try {
+            const value = localStorage.getItem(STORAGE_KEY);
+            return value === 'dark' || value === 'light' ? value : null;
+        } catch (e) {
+            return null;
+        }
+    }
 
     function isDark() {
-        return localStorage.getItem(STORAGE_KEY) === 'dark';
+        return (storedTheme() || (media.matches ? 'dark' : 'light')) === 'dark';
     }
 
     // Applies the theme to both <html> and <body> (some pages' CSS
@@ -40,7 +50,9 @@
             document.body && document.body.setAttribute('data-theme', 'dark');
         } else {
             document.documentElement.removeAttribute('data-theme');
+            document.documentElement.setAttribute('data-theme', 'light');
             document.body && document.body.removeAttribute('data-theme');
+            document.body && document.body.setAttribute('data-theme', 'light');
         }
     }
 
@@ -61,6 +73,15 @@
     window.addEventListener('storage', (e) => {
         if (e.key === STORAGE_KEY) apply(isDark());
     });
+    if (media.addEventListener) {
+        media.addEventListener('change', () => {
+            if (!storedTheme()) apply(isDark());
+        });
+    } else if (media.addListener) {
+        media.addListener(() => {
+            if (!storedTheme()) apply(isDark());
+        });
+    }
     // Also accept an explicit message from a parent page (same origin only).
     window.addEventListener('message', (e) => {
         if (e.origin !== window.location.origin) return;
@@ -77,14 +98,14 @@
         /** Switches theme and persists it. */
         toggle() {
             const next = !isDark();
-            localStorage.setItem(STORAGE_KEY, next ? 'dark' : 'light');
+            try { localStorage.setItem(STORAGE_KEY, next ? 'dark' : 'light'); } catch (e) {}
             apply(next);
             return next ? 'dark' : 'light';
         },
         /** Explicitly set 'dark' or 'light'. */
         set(theme) {
             const dark = theme === 'dark';
-            localStorage.setItem(STORAGE_KEY, dark ? 'dark' : 'light');
+            try { localStorage.setItem(STORAGE_KEY, dark ? 'dark' : 'light'); } catch (e) {}
             apply(dark);
         },
         /** Pushes the current theme into an iframe (same-origin) right now. */

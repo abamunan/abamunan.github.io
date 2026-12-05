@@ -1,20 +1,20 @@
 /* apps/diary/app.css — Diary 2. Uses ONLY site.css tokens + shared ui.css (no new colours). */
-:root { --on-marker: #FFFFFF; --r-in: var(--r-input, 14px); --tabbar-h: 64px; }
-:root[data-theme="dark"] { --on-marker: #060913; }
+:root { --on-marker: var(--on-accent); --r-in: var(--r-input, 14px); --tabbar-h: 64px; }
+:root[data-theme="dark"] { --on-marker: var(--on-accent); }
 
 body.diary-app-body { margin: 0; background: var(--bg-gradient); background-attachment: fixed; color: var(--ink); min-height: 100vh; position: relative; overflow-x: hidden; font-family: 'Figtree', 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: -0.01em; }
 .ambient-glow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
 .ambient-orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .8; animation: floatOrb 18s ease-in-out infinite alternate; }
-.ambient-orb--1 { width: 460px; height: 460px; background: rgba(16, 185, 129, .18); top: -80px; left: -80px; }
-.ambient-orb--2 { width: 520px; height: 520px; background: rgba(5, 150, 105, .14); bottom: 5%; right: -100px; animation-duration: 22s; animation-delay: -5s; }
-.ambient-orb--3 { width: 380px; height: 380px; background: rgba(45, 212, 191, .12); top: 40%; left: 35%; animation-duration: 26s; animation-delay: -10s; }
+.ambient-orb--1 { width: 460px; height: 460px; background: var(--orb-1); top: -80px; left: -80px; }
+.ambient-orb--2 { width: 520px; height: 520px; background: var(--orb-2); bottom: 5%; right: -100px; animation-duration: 22s; animation-delay: -5s; }
+.ambient-orb--3 { width: 380px; height: 380px; background: var(--orb-3); top: 40%; left: 35%; animation-duration: 26s; animation-delay: -10s; }
 @keyframes floatOrb { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(30px, 40px) scale(1.08); } 100% { transform: translate(-25px, 20px) scale(.94); } }
 #app { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 0 16px calc(var(--tabbar-h) + 96px + env(safe-area-inset-bottom, 0px)); }
-#main { outline: none; display: grid; gap: 16px; align-content: start; }
+#main { outline: none; display: grid; grid-template-columns:minmax(0,1fr); gap: 16px; align-content: start; min-width: 0; }
 
 /* ---- sidebar identity and controls ---- */
 .diary-sidebar__head { display: none; align-items: center; gap: 12px; }
-.brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; flex: none; background: linear-gradient(135deg, var(--lagoon), var(--marker)); color: var(--on-marker); box-shadow: 0 6px 18px -2px var(--lagoon-glow); }
+.brand-mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; flex: none; background: var(--accent-fill); color: var(--on-accent); box-shadow: var(--glass-shadow); }
 .brand-kicker { margin: 0; color: var(--lagoon); font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .diary-sidebar h1 { margin: 0; font: 800 1.45rem var(--display); letter-spacing: -0.03em; line-height: 1.1; }
 .diary-sidebar__bottom { position: fixed; right: 16px; bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom, 0px)); z-index: 55; display: flex; align-items: center; gap: 10px; }
@@ -22,18 +22,18 @@ body.diary-app-body { margin: 0; background: var(--bg-gradient); background-atta
 .sync::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); flex: none; }
 .sync--wait { color: var(--warn); }
 .sync--wait::before { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
-.theme-icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--glass-border, var(--line)); background: var(--glass-surface, var(--paper)); backdrop-filter: var(--glass-blur, blur(12px)); -webkit-backdrop-filter: var(--glass-blur, blur(12px)); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: var(--glass-shadow, none); transition: all .2s ease; }
+.theme-icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--glass-border, var(--line)); background: var(--glass-surface, var(--paper)); backdrop-filter: var(--glass-blur, blur(12px)); -webkit-backdrop-filter: var(--glass-blur, blur(12px)); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: var(--glass-shadow, none); transition: all .2s ease; }
 .theme-icon-btn:hover { background: var(--glass-card-hover, var(--paper)); border-color: var(--lagoon); transform: translateY(-2px); color: var(--lagoon); }
 .theme-icon-btn .icon-moon { display: none; } .theme-icon-btn.is-dark .icon-sun { display: none; } .theme-icon-btn.is-dark .icon-moon { display: block; }
 
 /* ---- tab bar (shared ui-tabbar): bottom bar on phones, left sidebar on PC (see the Layout block at the end) ---- */
-.ui-tabbar { background-color: var(--bg); }   /* solid: the shared default is translucent glass, so content showed through it */
+.ui-tabbar { background-color: var(--bg); background: var(--glass-dock); border: var(--bw) solid var(--glass-border); box-shadow: var(--glass-shadow); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); }
 
 /* ---- cards ---- */
-.dy-card { background: var(--paper); border: var(--bw, 1.5px) solid var(--line); border-radius: var(--r-card, 24px); padding: 20px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.dy-card { width: 100%; min-width: 0; background: var(--glass-card); border: var(--bw, 1.5px) solid var(--glass-border); border-radius: var(--box-radius); padding: 20px; box-shadow: var(--glass-shadow); }
 .dy-empty { text-align: center; color: var(--muted); padding: 40px 12px; display: grid; gap: 14px; justify-items: center; }
 .dy-danger { color: var(--err); border-color: var(--err); }
-.dy-icon { width: 36px; height: 36px; border-radius: 50%; border: var(--bw, 1.5px) solid var(--line); background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; flex: none; }
+.dy-icon { width: 44px; height: 44px; border-radius: 50%; border: var(--bw, 1.5px) solid var(--line); background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; flex: none; }
 
 /* ---- Write ---- */
 .dy-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
@@ -49,6 +49,13 @@ body.diary-app-body { margin: 0; background: var(--bg-gradient); background-atta
 .dy-sec-text { width: 100%; box-sizing: border-box; border: 0; background: transparent; color: var(--ink); font: 1.02rem/1.7 var(--body); resize: none; outline: none; padding: 6px 0; min-height: 110px; overflow: hidden; }
 .dy-stats { margin: 10px 2px 0; color: var(--soft); font-size: .8rem; }
 .dy-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+@media (max-width:340px) {
+  .dy-when { grid-template-columns:minmax(0,1fr); }
+  .dy-when .ui-input { min-width:0; width:100%; }
+  .dy-meta { align-items:flex-start; }
+  .dy-mood { flex-wrap:wrap; }
+  .dy-actions .dy-done { margin-left:0; min-width:44px; }
+}
 .dy-actions .dy-done { margin-left: auto; min-width: 120px; }
 .dy-banner { border: var(--bw, 1.5px) solid var(--warn); border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; }
 .dy-banner p { margin: 0 0 10px; font-size: .92rem; }
@@ -71,7 +78,7 @@ body.diary-app-body { margin: 0; background: var(--bg-gradient); background-atta
 .dt-title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dt-snip { color: var(--muted); font-size: .88rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .dt-meta { flex: none; color: var(--soft); font-size: .76rem; font-weight: 600; }
-.dy-fab { position: fixed; z-index: 60; right: 18px; bottom: calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 58px; border-radius: 50%; border: 0; background: linear-gradient(135deg, var(--lagoon), var(--marker)); color: var(--on-marker); display: grid; place-items: center; cursor: pointer; box-shadow: 0 10px 26px -6px var(--lagoon-glow); }
+.dy-fab { position: fixed; z-index: 60; right: 18px; bottom: calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--accent-fill); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; box-shadow: var(--glass-shadow); }
 
 /* ---- entry sheet ---- */
 .de { padding: 4px 18px 40px; max-width: 720px; margin: 0 auto; display: grid; gap: 18px; }
@@ -97,7 +104,7 @@ body.diary-app-body { margin: 0; background: var(--bg-gradient); background-atta
 .dy-mood-btn { width: 44px; height: 44px; border-radius: 50%; border: var(--bw, 1.5px) solid var(--line); background: transparent; font-size: 1.35rem; cursor: pointer; filter: grayscale(.85); opacity: .75; transition: transform .12s, filter .12s; }
 .dy-mood-btn:hover { filter: none; opacity: 1; }
 .dy-mood-btn.is-on { filter: none; opacity: 1; border-color: var(--lagoon); background: color-mix(in srgb, var(--lagoon) 14%, transparent); transform: scale(1.08); }
-.dy-pin { min-height: 40px; padding: 0 14px; font-size: .9rem; }
+.dy-pin { min-height: 44px; padding: 0 14px; font-size: .9rem; }
 .dy-pin.is-on { border-color: var(--lagoon); color: var(--lagoon); }
 .dy-tagwrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 .dy-tags { display: contents; }
@@ -122,7 +129,7 @@ body.diary-app-body { margin: 0; background: var(--bg-gradient); background-atta
 .dc { display: grid; gap: 14px; }
 .dc-nav { display: flex; align-items: center; gap: 8px; }
 .dc-month { flex: 1; margin: 0; text-align: center; font: 700 1.1rem var(--display); }
-.dc-today { min-height: 36px; padding: 0 12px; font-size: .85rem; }
+.dc-today { min-height: 44px; padding: 0 12px; font-size: .85rem; }
 .dc-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .dc-stat { text-align: center; padding: 8px 4px; border-radius: 14px; background: color-mix(in srgb, var(--lagoon) 8%, transparent); display: grid; gap: 2px; }
 .dc-stat b { font: 800 1.25rem var(--display); color: var(--lagoon); }

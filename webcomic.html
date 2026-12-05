@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="index, follow">
-    <meta name="description" content="Webcomics by Abdullah All Munan — humor, drama, and relatable moments told through illustrated stories.">
+    <meta name="description" content="Webcomics by Abdullah All Munan â€” humor, drama, and relatable moments told through illustrated stories.">
     <meta name="author" content="Abdullah All Munan">
     <meta name="theme-color" content="#0B7A50">
     <title>Webcomics | Munan.hub</title>
@@ -14,11 +14,11 @@
     <meta property="og:url" content="https://munan.me/webcomic.html">
     <meta property="og:site_name" content="Munan.hub">
     <meta property="og:title" content="Webcomics | Munan.hub">
-    <meta property="og:description" content="Webcomics by Abdullah All Munan — humor, drama, and relatable moments told through illustrated stories.">
+    <meta property="og:description" content="Webcomics by Abdullah All Munan â€” humor, drama, and relatable moments told through illustrated stories.">
     <meta property="og:image" content="https://munan.me/Image.jpeg">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Webcomics | Munan.hub">
-    <meta name="twitter:description" content="Webcomics by Abdullah All Munan — humor, drama, and relatable moments told through illustrated stories.">
+    <meta name="twitter:description" content="Webcomics by Abdullah All Munan â€” humor, drama, and relatable moments told through illustrated stories.">
     <meta name="twitter:image" content="https://munan.me/Image.jpeg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="theme.js"></script>
     <script src="owner.js"></script>
-    <link rel="stylesheet" href="site.css?v=3">
+    <link rel="stylesheet" href="site.css?v=7">
     <style>
         .comic { position:relative; cursor:pointer; text-align:left; }
         .comic:hover { transform:translateY(-3px); transition:border-color .2s, transform .2s; }
@@ -98,7 +98,7 @@
         function renderSeriesGrid() {
             const grid = document.getElementById('seriesGrid');
             if (!WEBCOMICS.length) {
-                grid.innerHTML = `<div class="empty"><i class="fas fa-pencil" aria-hidden="true"></i><strong>No comics yet</strong><br>Check back soon — first webcomic is coming!</div>`;
+                grid.innerHTML = `<div class="empty"><i class="fas fa-pencil" aria-hidden="true"></i><strong>No comics yet</strong><br>Check back soon â€” first webcomic is coming!</div>`;
                 return;
             }
             grid.innerHTML = WEBCOMICS.map((comic) => `
@@ -133,7 +133,7 @@
             if (!episode) return;
 
             document.getElementById('modalStrip').style.background = `linear-gradient(90deg,${comic.stripA},${comic.stripB})`;
-            document.getElementById('modalTitle').textContent = `${comic.title} — Episode ${episode.episodeNum}`;
+            document.getElementById('modalTitle').textContent = `${comic.title} â€” Episode ${episode.episodeNum}`;
             document.getElementById('modalInfo').innerHTML = `
                 <span><i class="fas fa-heading" aria-hidden="true"></i>${episode.title}</span>
                 ${episode.date ? `<span><i class="far fa-calendar" aria-hidden="true"></i>${episode.date}</span>` : ''}

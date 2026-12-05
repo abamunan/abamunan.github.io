@@ -14,11 +14,14 @@
 //
 // Bump CACHE_VERSION whenever a file in PRECACHE is added, removed, renamed or changed, so the
 // complete new shell is installed before it replaces the previous version.
-const CACHE_VERSION = 'v23';
+const CACHE_VERSION = 'v24';
 const CACHE_NAME = `money-shell-${CACHE_VERSION}`;
 const SHELL_FALLBACK = '/apps/money/index.html';
 
 const PRECACHE = [
+  '/theme.js',
+  '/site.css?v=3',
+  '/apps/shared/ui.css',
   '/apps/money/index.html',
   '/apps/money/manifest.json',
   '/apps/money/app.css',
@@ -76,10 +79,7 @@ const PRECACHE = [
   '/apps/shared/sw-register.js',
   '/apps/shared/tabbar.js',
   '/apps/shared/toast.js',
-  '/apps/shared/ui.css',
   '/firebase-config.js',
-  '/site.css?v=3',
-  '/theme.js',
   '/owner.js',
   '/scroll-nav.js'
 ];

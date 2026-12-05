@@ -27,13 +27,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="theme.js"></script>
     <script src="owner.js"></script>
-    <link rel="stylesheet" href="site.css?v=3">
-    <link rel="stylesheet" href="login-page.css?v=3">
+    <link rel="stylesheet" href="site.css?v=7">
+    <link rel="stylesheet" href="login-page.css?v=5">
 </head>
 <body class="v2">
     <a class="skip" href="#main">Skip to content</a>
 
-    <!-- ── AUTH CARD ──────────────────────────────────────── -->
+    <!-- â”€â”€ AUTH CARD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
     <main class="auth-wrap" id="main">
         <div class="auth-card">
             <div class="auth-strip"></div>
@@ -55,7 +55,7 @@
                     </button>
                 </div>
 
-                <!-- ─────────────── LOGIN FORM ──────────────── -->
+                <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ LOGIN FORM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
                 <div class="auth-form active" id="formLogin">
 
                     <div class="field">
@@ -106,7 +106,7 @@
                     </p>
                     <div class="alert alert-info forgot-note">
                         <i class="fas fa-circle-info" aria-hidden="true"></i>
-                        <span>Signed up with Google? Use <strong>Continue with Google</strong> to log in instead — there's no password to reset.</span>
+                        <span>Signed up with Google? Use <strong>Continue with Google</strong> to log in instead â€” there's no password to reset.</span>
                     </div>
 
                     <div class="field">
@@ -126,7 +126,7 @@
                     <div id="forgotMsg" class="msg-bar" role="status" aria-live="polite"></div>
                 </div><!-- /formForgot -->
 
-                <!-- ─────────────── SIGNUP FORM ─────────────── -->
+                <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ SIGNUP FORM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
                 <div class="auth-form" id="formSignup">
 
                     <!-- Verification waiting state (hidden by default) -->
@@ -233,11 +233,11 @@
         </div><!-- /auth-card -->
     </main>
 
-    <!-- Firebase Auth (ESM via CDN — works on GitHub Pages) -->
+    <!-- Firebase Auth (ESM via CDN â€” works on GitHub Pages) -->
     <script type="module" src="auth.js"></script>
 
 <script>
-    // ── TAB SWITCHER ─────────────────────────────────────────
+    // â”€â”€ TAB SWITCHER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     function switchTab(tab) {
         document.getElementById('formLogin').classList.toggle('active', tab === 'login');
         document.getElementById('formSignup').classList.toggle('active', tab === 'signup');
@@ -251,7 +251,7 @@
         clearMsg('forgotMsg');
     }
 
-    // ── MESSAGE HELPERS ──────────────────────────────────────
+    // â”€â”€ MESSAGE HELPERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     function showMsg(id, type, icon, text) {
         const el = document.getElementById(id);
         el.className = `msg-bar show ${type}`;
@@ -263,7 +263,7 @@
         el.innerHTML = '';
     }
 
-    // ── PASSWORD EYE TOGGLE ──────────────────────────────────
+    // â”€â”€ PASSWORD EYE TOGGLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     function toggleEye(inputId, btn, e) {
         if (e) e.preventDefault();
         const inp = document.getElementById(inputId);
@@ -277,7 +277,7 @@
         }
     }
 
-    // ── PASSWORD STRENGTH METER ──────────────────────────────
+    // â”€â”€ PASSWORD STRENGTH METER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     function checkStrength(val) {
         const meter = document.getElementById('pwdStrength');
         const label = document.getElementById('pwdLabel');
@@ -291,17 +291,17 @@
         if (/[0-9]/.test(val)) score++;
         if (/[^A-Za-z0-9]/.test(val)) score++;
 
-        const colors  = ['var(--err)', 'var(--pwd-fair, #f97316)', 'var(--warn)', 'var(--ok)'];
+        const colors  = ['var(--err)', 'var(--pwd-fair, var(--warn))', 'var(--warn)', 'var(--ok)'];
         const labels  = ['Weak','Fair','Good','Strong'];
         bars.forEach((b,i) => { b.style.background = i < score ? colors[score-1] : ''; });
         label.textContent = labels[score-1] || '';
         label.style.color = colors[score-1] || 'var(--soft)';
     }
 
-    // ── VALIDATE EMAIL ───────────────────────────────────────
+    // â”€â”€ VALIDATE EMAIL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
 
-    // ── FRIENDLY ERROR MAPPER (never mentions Firebase) ──────
+    // â”€â”€ FRIENDLY ERROR MAPPER (never mentions Firebase) â”€â”€â”€â”€â”€â”€
     function friendlyAuthError(err) {
         const map = {
             'auth/wrong-password':        'Incorrect password. Please try again.',
@@ -321,8 +321,8 @@
         return map[err.code] || 'Something went wrong. Please try again.';
     }
 
-    // ── LOGIN HANDLER ────────────────────────────────────────
-    // ── FORGOT PASSWORD ───────────────────────────────────────
+    // â”€â”€ LOGIN HANDLER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // â”€â”€ FORGOT PASSWORD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     let forgotCountdownInterval = null;
 
     function formatRemaining(ms) {
@@ -391,7 +391,7 @@
             showMsg('forgotMsg','error','fas fa-exclamation-circle','Enter a valid email address.'); return;
         }
 
-        showMsg('forgotMsg','loading','fas fa-circle-notch','Sending reset link…');
+        showMsg('forgotMsg','loading','fas fa-circle-notch','Sending reset linkâ€¦');
         document.getElementById('forgotBtn').disabled = true;
 
         try {
@@ -421,12 +421,12 @@
             showMsg('loginMsg','error','fas fa-exclamation-circle','Enter a valid email address.'); return;
         }
 
-        showMsg('loginMsg','loading','fas fa-circle-notch','Logging in…');
+        showMsg('loginMsg','loading','fas fa-circle-notch','Logging inâ€¦');
         document.getElementById('loginBtn').disabled = true;
 
         try {
             await MunanAuth.loginWithEmail(email, pass);
-            showMsg('loginMsg','success','fas fa-check-circle','Logged in successfully! Redirecting…');
+            showMsg('loginMsg','success','fas fa-check-circle','Logged in successfully! Redirectingâ€¦');
         } catch(err) {
             showMsg('loginMsg','error','fas fa-triangle-exclamation', friendlyAuthError(err));
         } finally {
@@ -434,7 +434,7 @@
         }
     }
 
-    // ── SIGNUP HANDLER ───────────────────────────────────────
+    // â”€â”€ SIGNUP HANDLER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     async function handleSignup() {
         clearMsg('signupMsg');
         const name    = document.getElementById('signupName').value.trim();
@@ -456,7 +456,7 @@
             showMsg('signupMsg','error','fas fa-exclamation-circle','Passwords do not match.'); return;
         }
 
-        showMsg('signupMsg','loading','fas fa-circle-notch','Creating your account…');
+        showMsg('signupMsg','loading','fas fa-circle-notch','Creating your accountâ€¦');
         document.getElementById('signupBtn').disabled = true;
 
         try {
@@ -465,7 +465,7 @@
             document.getElementById('verifyEmail').textContent = email;
             document.getElementById('signupFields').style.display = 'none';
             document.getElementById('verifyState').classList.add('show');
-            // The first verification email was just sent during signup —
+            // The first verification email was just sent during signup â€”
             // start the cooldown timer right away so "Resend" can't be spammed immediately.
             startResendCountdown(RESEND_COOLDOWN_MS);
         } catch(err) {
@@ -475,7 +475,7 @@
         }
     }
 
-    // ── GOOGLE HANDLER ───────────────────────────────────────
+    // â”€â”€ GOOGLE HANDLER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     async function handleGoogle() {
         try {
             await MunanAuth.loginWithGoogle();
@@ -486,7 +486,7 @@
         }
     }
 
-    // ── RESEND VERIFICATION ──────────────────────────────────
+    // â”€â”€ RESEND VERIFICATION â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     let resendCountdownInterval = null;
     const RESEND_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes
 
@@ -528,7 +528,7 @@
         }
     }
 
-    // ── ENTER KEY SUPPORT ────────────────────────────────────
+    // â”€â”€ ENTER KEY SUPPORT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     document.addEventListener('keydown', e => {
         if (e.key !== 'Enter') return;
         if (document.getElementById('formLogin').classList.contains('active')) handleLogin();
