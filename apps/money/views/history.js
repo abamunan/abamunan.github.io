@@ -62,10 +62,10 @@ export function historyView(el, app) {
       }, tag))
     ) : null;
 
-    body = h('div', { class: 'filters' }, input, tagChips, seg([['all', 'All'], ['out', 'Expense'], ['in', 'Income']], st.kind, k => { st.kind = k; }, 'Type filter'), results); draw();
+    body = h('div', { class: 'history-content filters' }, input, tagChips, seg([['all', 'All'], ['out', 'Expense'], ['in', 'Income']], st.kind, k => { st.kind = k; }, 'Type filter'), results); draw();
   } else if (st.mode === 'year') {
     const ym = yearModel(app.repo, st.y);
-    body = h('div', { class: 'elist' }, ym.months.map(r => h('button', { type: 'button', class: 'mrow', onclick: () => { st.m0 = r.m0; st.mode = 'month'; rerender(); }, 'aria-label': `${MONTHS[r.m0]}: income ${fmt(r.inc)}, expense ${fmt(r.exp)}. Open month.` },
+    body = h('div', { class: 'history-content elist' }, ym.months.map(r => h('button', { type: 'button', class: 'mrow', onclick: () => { st.m0 = r.m0; st.mode = 'month'; rerender(); }, 'aria-label': `${MONTHS[r.m0]}: income ${fmt(r.inc)}, expense ${fmt(r.exp)}. Open month.` },
       h('span', { class: 'mrow__m' }, MONTHS[r.m0], h('span', { class: 'erow__sub' }, r.days ? `${r.days} days recorded` : 'No entries')),
       h('span', { class: 'num' }, h('span', { class: 'money-in' }, fmt(r.inc, { sign: true })), h('br'), h('span', { class: 'money-out' }, fmt(-r.exp, { sign: true }))))));
   } else {
@@ -79,7 +79,7 @@ export function historyView(el, app) {
           h('span', { class: 'num sechead__t' }, g.totals.exp ? h('span', { class: 'money-out' }, fmt(-g.totals.exp, { sign: true })) : '', ' ', g.totals.inc ? h('span', { class: 'money-in' }, fmt(g.totals.inc, { sign: true })) : '')),
         h('div', { class: 'elist' }, g.entries.map(e => entryRow(e, { onEdit: () => openAddSheet(app.repo, { entry: { ...e, ...where }, onDone: app.refresh }), onDelete: () => deleteWithUndo(app.repo, { ...e, ...where }, app.refresh) }))));
     });
-    body = h('div', {}, h('section', { class: 'card card--row', 'aria-label': 'Month totals' }, h('div', {}, h('div', { class: 'card__sub' }, 'Income'), h('div', { class: 'num money-in' }, fmt(mm.totals.totalInc, { sign: true }))),
+    body = h('div', { class: 'history-content' }, h('section', { class: 'card card--row', 'aria-label': 'Month totals' }, h('div', {}, h('div', { class: 'card__sub' }, 'Income'), h('div', { class: 'num money-in' }, fmt(mm.totals.totalInc, { sign: true }))),
       h('div', {}, h('div', { class: 'card__sub' }, 'Expense'), h('div', { class: 'num money-out' }, fmt(-mm.totals.totalExp, { sign: true }))), h('div', {}, h('div', { class: 'card__sub' }, 'Net'), h('div', { class: 'num' }, fmt(mm.totals.net, { sign: true })))),
       h('div', { class: 'filters' }, seg([['all', 'All'], ['out', 'Expense'], ['in', 'Income']], st.kind, k => { st.kind = k; }, 'Type filter'), catSel),
       groups.length ? groups : h('p', { class: 'empty' }, 'No entries for this filter.'));

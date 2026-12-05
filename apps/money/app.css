@@ -842,6 +842,28 @@ body.money-app-body {
   gap: 14px;
 }
 
+#main[data-view="history"] {
+  gap: 16px;
+}
+
+#main[data-view="history"] .hhead {
+  gap: 16px;
+}
+
+#main[data-view="history"] .history-content {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+#main[data-view="history"] .history-content.filters,
+#main[data-view="history"] .history-content .filters,
+#main[data-view="history"] .history-content .sres,
+#main[data-view="history"] .history-content .elist,
+#main[data-view="history"] .history-content .dgroup {
+  gap: 16px;
+}
+
 .hnav {
   display: flex;
   align-items: center;
