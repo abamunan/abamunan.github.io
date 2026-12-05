@@ -65,10 +65,13 @@ async function removeAll(app) {
 
 export function moreView(el, app) {
   const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
+  const unreadable = app.repo.unreadableDays();
   el.replaceChildren(
     h('section', { class: 'card' }, h('h2', { class: 'card__h' }, 'More'),
       ...(app.installPrompt ? [row('phone', 'Install app', () => promptInstall(app))] : []),
       row('moon', 'Switch light / dark theme', () => window.MunanTheme?.toggle()), row('expand', 'Toggle fullscreen', fs), row('home', 'Back to Munan.hub', null, '/index.html')),
+    ...(Object.keys(unreadable).length ? [h('section', { class: 'card' }, h('h2', { class: 'card__h' }, 'Data recovery'),
+      h('p', { class: 'card__sub' }, `${Object.keys(unreadable).length} day file(s) could not be read, so they are excluded from totals. Download a JSON backup to preserve their raw text for recovery.`))] : []),
     h('section', { class: 'card' }, h('h2', { class: 'card__h' }, 'Customize'), row('plan', 'Categories & sources', () => openManageSheet(app)), row('calc', 'Show calculator', () => app.calc?.restore())),
     h('section', { class: 'card' }, h('h2', { class: 'card__h' }, 'Backup & export'),
       row('download', 'Export report \u2014 Excel / PDF', () => openExportSheet(app)), row('download', 'Download backup (JSON)', () => exportJSON(app)), row('download', 'Export entries (CSV)', () => exportCSV(app)),

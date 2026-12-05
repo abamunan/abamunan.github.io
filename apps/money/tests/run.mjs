@@ -251,12 +251,14 @@ await t('H4: Accounts history explains the balance: opening + Money in - Money o
   }
   check('random end'); await repo.deleteAccount(bank.id, 'cash'); check('after deleting an account');
 });
-await t('wipeAll: removes days + meta, resets to defaults, queues cloud deletes', async () => {
+await t('wipeAll: removes days, resets to defaults, queues the cloud deletes and an EMPTY settings / ledger / debts document', async () => {
   reset(); Object.keys(cloud).forEach(k => delete cloud[k]); const { store, repo } = mk(async () => true);
   await repo.addEntry(2026, 9, 7, { cat: 'lunch', amt: 10 }); repo.saveDebts([{ id: 'q' }]); await settle();
   cloud['moneytracker/2020_1_1'] = { lunch: 1 }; const r = repo.wipeAll(['2020_1_1']); await settle();
   assert.deepEqual(r, { localDays: 1, cloudDays: 1 }); assert.equal(repo.listDays().length, 0); assert.equal(repo.settings.debts.length, 0); assert.equal(repo.settings.expense.length, 19);
-  assert.deepEqual(Object.keys(cloud), ['moneytracker_meta/deleted_days']);   // only the record that tells other devices which days were removed
+  // MT-08: the three meta documents are no longer deleted (other devices would never hear about it): they are rewritten empty, with every removed row remembered together with its removal time
+  assert.deepEqual(Object.keys(cloud).sort(), ['moneytracker_meta/debts', 'moneytracker_meta/deleted_days', 'moneytracker_meta/ledger', 'moneytracker_meta/settings']);
+  assert.deepEqual(cloud['moneytracker_meta/debts'].items, []); assert.deepEqual(cloud['moneytracker_meta/debts'].deleted, ['q']); assert.deepEqual(cloud['moneytracker_meta/ledger'].events, []); assert.equal(cloud['moneytracker_meta/settings'].expense.length, 19);
   assert.deepEqual(Object.keys(cloud['moneytracker_meta/deleted_days'].days).sort(), ['2020_1_1', '2026_10_7']);
 });
 await t('repo: template CRUD and persistence', async () => {
@@ -464,7 +466,7 @@ await t('calculator: keys, operator rules, brackets, decimals, errors, preview, 
   assert.deepEqual([CA.normalizeKey('Enter'), CA.normalizeKey('/'), CA.normalizeKey('x'), CA.normalizeKey(','), CA.normalizeKey('Backspace')], ['=', '\u00F7', '\u00D7', '.', '\u232B']);
   assert.deepEqual([CA.show('12+30'), CA.show('\u22125+2'), CA.fmtNum(1234567.5), CA.fmtNum(-5)], ['12 + 30', '\u22125 + 2', '12,34,567.5', '\u22125']);
 });
-await t('pwa: manifest.json is valid and has its own icons/scope; sw.js precaches the shell, serves cache-first (refreshing in the background), and falls back to the shell when offline', async () => {
+await t('pwa: manifest.json is valid and has its own icons/scope; sw.js serves versioned code cache-first, refreshes images, and falls back to the shell when offline', async () => {
   const nodeFs = await import('node:fs'), SW_ROOT = new URL('../', import.meta.url);
   const manifest = JSON.parse(nodeFs.readFileSync(new URL('manifest.json', SW_ROOT), 'utf8'));
   assert.deepEqual([manifest.start_url, manifest.scope, manifest.display], ['/apps/money/index.html', '/apps/money/', 'fullscreen']);
@@ -476,9 +478,9 @@ await t('pwa: manifest.json is valid and has its own icons/scope; sw.js precache
   const ORIGIN = 'http://localhost:8123', abs = u => new URL(u, ORIGIN + '/').href;   // the real Cache API always keys by the fully-resolved URL
   const swListeners = {}, swCaches = new Map();   // cacheName -> Map(absoluteUrl -> fake Response)
   const PRECACHE_PATHS = new Set(nodeFs.readFileSync(new URL('sw.js', SW_ROOT), 'utf8').match(/'\/[^']+'/g).map(s => s.slice(1, -1).split('?')[0]));
-  let swOffline = false;
+  let swOffline = false, swNetworkVersion = 'network-v1', swNetworkRequests = 0;
   let swHold = null;     // a promise the fake network waits for, to stop the background refresh finishing early
-  const swFetch = async req => { if (swOffline) throw new Error('offline'); if (swHold) await swHold; const url = typeof req === 'string' ? req : req.url, path = new URL(url, ORIGIN + '/').pathname, known = PRECACHE_PATHS.has(path) || path === '/apps/money/sw.js'; return { ok: known, status: known ? 200 : 404, url, clone() { return this; } }; };
+  const swFetch = async req => { swNetworkRequests++; if (swOffline) throw new Error('offline'); if (swHold) await swHold; const url = typeof req === 'string' ? req : req.url, path = new URL(url, ORIGIN + '/').pathname, known = PRECACHE_PATHS.has(path) || path === '/apps/money/sw.js'; return { ok: known, status: known ? 200 : 404, url, body: swNetworkVersion, clone() { return this; } }; };
   globalThis.self = { addEventListener: (type, fn) => { (swListeners[type] ||= []).push(fn); }, location: { origin: ORIGIN }, skipWaiting: () => { globalThis.__swSkipped = true; }, clients: { claim: async () => { globalThis.__swClaimed = true; } } };
   globalThis.caches = {
     open: async name => { if (!swCaches.has(name)) swCaches.set(name, new Map()); const m = swCaches.get(name);
@@ -493,7 +495,7 @@ await t('pwa: manifest.json is valid and has its own icons/scope; sw.js precache
   const shell = [...swCaches.values()][0];
   assert.ok(shell.size > 30, 'most of the shell got precached, got ' + shell.size);
   assert.ok(shell.has(abs('/apps/money/index.html')) && shell.has(abs('/site.css?v=3')) && shell.has(abs('/apps/shared/dom.js')), 'page, root CSS and shared JS are all precached');
-  assert.ok(!shell.has(abs('/apps/shared/firestore.js')), 'firestore.js is deliberately NOT precached (only loads once signed in)');
+  assert.ok(shell.has(abs('/apps/shared/firestore.js')) && shell.has(abs('/firebase-config.js')), 'lazy Firebase modules share the active versioned cache');
   swCaches.set('money-shell-v0', new Map([[abs('/old.js'), { ok: true }]]));   // simulate a stale cache from a previous CACHE_VERSION
   const w2 = []; await swListeners.activate[0]({ waitUntil: p => w2.push(p) }); await Promise.all(w2);
   assert.ok(!swCaches.has('money-shell-v0'), 'stale cache version dropped on activate'); assert.equal(globalThis.__swClaimed, true);
@@ -509,8 +511,12 @@ await t('pwa: manifest.json is valid and has its own icons/scope; sw.js precache
   swListeners.fetch[0]({ request: { method: 'POST', url: ORIGIN + '/apps/money/app.css' }, respondWith: () => { touched = true; } });
   assert.equal(touched, false, 'non-GET requests are left alone entirely');
   swOffline = true;
+  const requestsBeforeCachedCode = swNetworkRequests;
+  swNetworkVersion = 'network-v2';
   let p3; swListeners.fetch[0]({ request: { method: 'GET', url: ORIGIN + '/apps/money/app.css' }, respondWith: p => { p3 = p; }, waitUntil: () => {} });
-  const r3 = await p3; assert.equal(new URL(r3.url, ORIGIN + '/').pathname, '/apps/money/app.css', 'code files are network-first and fall back to the cached copy when offline (M6: no mixed old/new modules online)');
+  const r3 = await p3;
+  assert.equal(r3.body, 'network-v1', 'cached code stays on the active release instead of mixing in newer network modules');
+  assert.equal(swNetworkRequests, requestsBeforeCachedCode, 'cached code does not fetch a different release in the background');
   let p2; swListeners.fetch[0]({ request: { method: 'GET', url: ORIGIN + '/apps/money/index.html', mode: 'navigate' }, respondWith: p => { p2 = p; }, waitUntil: () => {} });
   const r2 = await p2; assert.equal(new URL(r2.url, ORIGIN + '/').pathname, '/apps/money/index.html', 'offline navigation still gets the app shell from cache');
 });

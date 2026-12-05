@@ -36,7 +36,7 @@ const say = (t, cls = '', title = '') => {
   }
 };
 let shownFailed = 0;
-const store = createStore({ outboxKey: NEW_KEYS.outbox, onState: s => {
+const store = createStore({ outboxKey: NEW_KEYS.outbox, strictOutbox: true, onState: s => {
   say(s.failed ? `${s.failed} not synced` : s.pending ? `${s.pending} unsynced` : 'Synced', s.failed || s.pending ? 'sync--wait' : '', s.failed ? 'The cloud refused some changes. They are safe on this device.' : '');
   if (s.failed && s.failed !== shownFailed) toast(`${s.failed} change${s.failed > 1 ? 's' : ''} could not be saved to the cloud. Everything is still safe on this device.`, { error: true, action: 'Retry', timeout: 12000, onAction: () => store.retryFailed() });
   shownFailed = s.failed;

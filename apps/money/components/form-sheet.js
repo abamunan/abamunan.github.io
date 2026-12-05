@@ -1,7 +1,7 @@
 import { h } from '../../shared/dom.js';
 import { toast } from '../../shared/toast.js';
 import { openSheet } from '../../shared/sheet.js';
-import { evalExpr } from '../domain/expr.js';
+import { evalExpr, isAmountTooLarge } from '../domain/expr.js';
 
 // Small form helper. fields: {name, label, kind:'text'|'amount'|'date'|'chips', value, options:[{value,label}], placeholder, max}
 // onSubmit(values) may throw an Error: its message is shown and the sheet stays open. Amount fields accept "100+50".
@@ -25,7 +25,11 @@ export function formSheet({ title, fields, submit = 'Save', onSubmit, full = fal
   const btn = h('button', { type: 'button', class: 'ui-btn ui-btn--primary add-save' }, submit);
   const body = h('div', { class: 'form' }, ...nodes, h('div', { class: 'add-actions form__actions' }, btn));
   const sheet = openSheet({ title, content: body, full });
-  const num = t => (String(t).trim() === '' ? null : (evalExpr(t) ?? NaN));          // blank → null, not a number → NaN
+  const num = t => {
+    if (String(t).trim() === '') return null;
+    if (isAmountTooLarge(t)) throw new Error('Amount is too large');
+    return evalExpr(t) ?? NaN;
+  };
   const out = () => Object.fromEntries(fields.map(f => [f.name, f.kind === 'amount' ? num(vals[f.name]) : vals[f.name]]));
   let busy = false;
   const go = async () => {

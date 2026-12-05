@@ -2,21 +2,21 @@ import { h } from '../../shared/dom.js';
 import { openSheet } from '../../shared/sheet.js';
 import { confirmDialog } from '../../shared/confirm.js';
 import { toast } from '../../shared/toast.js';
-import { fmt } from '../../shared/fmt.js';
-import { evalExpr, hasOperator } from '../domain/expr.js';
+import { dateFromLocalParts, fmt } from '../../shared/fmt.js';
+import { evalExpr, hasOperator, isAmountTooLarge } from '../domain/expr.js';
 import { LockedError } from '../../shared/lock.js';
 import { confirmUnlock, deleteWithUndo } from './entry-actions.js';
 import { searchTagsModel } from '../domain/viewmodels.js';
 
 const pad = n => String(n).padStart(2, '0');
-const toInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const toInput = d => `${String(d.getFullYear()).padStart(4, '0')}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const KEYS = [['C', '7', '8', '\u232B'], ['4', '5', '6', '\u00F7'], ['1', '2', '3', '\u00D7'], ['0', '.', '+', '\u2212']];
 const KEY_LABEL = { '\u232B': 'Backspace', '\u00F7': 'Divide', '\u00D7': 'Multiply', '\u2212': 'Minus', '+': 'Plus', '=': 'Calculate' };
 
 // openAddSheet(repo, {date, kind, entry, onDone}). entry (edit mode) = {id,cat,amt,acct,note,adj,y,m0,d,locked}
 export function openAddSheet(repo, { date = new Date(), kind = 'out', entry = null, onDone } = {}) {
   const S = { kind: entry ? (repo.settings.income.some(f => f.id === entry.cat) ? 'in' : 'out') : kind, cat: entry?.cat, acct: entry?.acct, acctTouched: !!entry,
-    date: entry ? new Date(entry.y, entry.m0, entry.d) : new Date(date), unlocked: false, note: entry?.note || '' };
+    date: entry ? dateFromLocalParts(entry.y, entry.m0, entry.d) : new Date(date), unlocked: false, note: entry?.note || '' };
   const uses = repo.categoryUseCounts();                       // once per sheet: list() runs on every tap and used to re-read every day for every category
   const list = () => {
     const l = (S.kind === 'out' ? repo.settings.expense : repo.settings.income).filter(f => !f.archived || f.id === S.cat);   // archived ones stay editable on entries that already use them
@@ -49,7 +49,7 @@ export function openAddSheet(repo, { date = new Date(), kind = 'out', entry = nu
   amount.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); save(); } });   // save() evaluates the expression
   const press = k => { if (k === 'C') amount.value = ''; else if (k === '\u232B') amount.value = amount.value.slice(0, -1); else amount.value += k; paintAmount(); };
   const pad_ = h('div', { class: 'keypad' }, KEYS.flat().map(k => h('button', { type: 'button', class: 'key' + ('+\u2212\u00D7\u00F7='.includes(k) || k === '\u232B' ? ' key--op' : ''), 'aria-label': KEY_LABEL[k] || k, onclick: () => press(k) }, k)));
-  const dateIn = h('input', { class: 'ui-input', type: 'date', 'aria-label': 'Date', value: toInput(S.date), onchange: ev => { const [y, m, d] = ev.target.value.split('-').map(Number); if (y) S.date = new Date(y, m - 1, d); else { ev.target.value = toInput(S.date); toast('Pick a date', { error: true }); } } });   // a cleared field no longer silently keeps the old date
+  const dateIn = h('input', { class: 'ui-input', type: 'date', 'aria-label': 'Date', value: toInput(S.date), onchange: ev => { const [y, m, d] = ev.target.value.split('-').map(Number); if (y) S.date = dateFromLocalParts(y, m - 1, d); else { ev.target.value = toInput(S.date); toast('Pick a date', { error: true }); } } });   // a cleared field no longer silently keeps the old date
   const noteIn = h('input', { class: 'ui-input', type: 'text', maxlength: '200', 'aria-label': 'Note (optional)', placeholder: 'e.g. Biryani #lunch', value: S.note, oninput: ev => { S.note = ev.target.value; } });
   
   const existingTags = searchTagsModel(repo);
@@ -84,7 +84,7 @@ export function openAddSheet(repo, { date = new Date(), kind = 'out', entry = nu
   async function save() { if (saving) return; saving = true; saveBtn.disabled = true; try { await saveNow(); } finally { saving = false; saveBtn.disabled = false; } }   // one save at a time: a double tap can never add the entry twice
   async function saveNow() {
     const amt = evalExpr(amount.value);
-    if (amt == null || amt === 0 || (amt < 0 && !entry?.adj)) { toast('Enter an amount greater than 0', { error: true }); amount.focus(); return; }
+    if (amt == null || amt === 0 || (amt < 0 && !entry?.adj)) { toast(isAmountTooLarge(amount.value) ? 'Amount is too large' : 'Enter an amount greater than 0', { error: true }); amount.focus(); return; }
     const y = S.date.getFullYear(), m0 = S.date.getMonth(), d = S.date.getDate(), body = { cat: S.cat, amt, acct: S.acct, note: S.note };
     const same = entry && entry.y === y && entry.m0 === m0 && entry.d === d;
     const run = async unlocked => entry ? (same ? repo.updateEntry(y, m0, d, entry.id, body, { unlocked }) : repo.moveEntry([entry.y, entry.m0, entry.d], [y, m0, d], entry.id, body, { unlocked })) : repo.addEntry(y, m0, d, body, { unlocked });

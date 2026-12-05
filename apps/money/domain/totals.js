@@ -18,8 +18,9 @@ export function monthTotals(getDoc, y, m0, expIds, incIds, upToDay = 99) {
     const doc = getDoc(y, m0, d), t = dayTotals(doc, expIds, incIds);
     totalExp += t.exp; totalInc += t.inc;
     [...expIds, ...incIds].forEach(id => { catTotals[id] += Number(doc?.[id]) || 0; });
-    if (t.exp > 0 || t.inc > 0) daily.push({ day: d, ...t, doc });
+    if (t.exp !== 0 || t.inc !== 0) daily.push({ day: d, ...t, doc });
   }
+  [...expIds, ...incIds].forEach(id => { catTotals[id] = round2(catTotals[id]); });
   return { totalExp: round2(totalExp), totalInc: round2(totalInc), net: round2(totalInc - totalExp), catTotals, daily };
 }
 // opening + income entries − expense entries ± ledger ± unsettled debts. Uses entries (per-entry account).

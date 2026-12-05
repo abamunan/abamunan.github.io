@@ -57,7 +57,7 @@ function categoryUsageStats(days, id) {
   let n = 0, uses = 0, total = 0;
   for (const { doc } of days) {
     const flat = Number(doc?.[id]) || 0;
-    const entries = (doc?.entries || []).filter(e => e.cat === id);
+    const entries = (Array.isArray(doc?.entries) ? doc.entries : []).filter(e => e && e.cat === id);
     if (flat || entries.length) {
       n++;
       uses += entries.length || 1;
