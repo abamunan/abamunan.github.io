@@ -53,6 +53,11 @@ with sync_playwright() as p:
     # history + legacy day
     pg.click("#tabbar [data-tab=history]"); pg.wait_for_selector(".dgroup"); txt=pg.inner_text("main")
     ok(pg.locator(".dgroup").count()==2, "history groups 2 days"); ok("adjustment" in txt, "legacy day shows 'adjustment' rows")
+    gaps=pg.evaluate("""() => {
+      const gap = selector => parseFloat(getComputedStyle(document.querySelector(selector)).rowGap);
+      return [gap('#main'), gap('#main .hhead'), gap('#main .history-content'), gap('#main .history-content .filters'), gap('#main .history-content .dgroup'), gap('#main .history-content .elist')];
+    }""")
+    ok(all(abs(g-16)<0.1 for g in gaps), "History boxes use consistent 16px spacing: "+str(gaps))
     ok(pg.locator(".lockico").count()==1, "legacy day (5 days old) shows lock icon")
     locked_day = pg.locator(".dgroup").nth(1)
     locked_day.get_by_role("button", name="Keep day open").click(); pg.wait_for_timeout(200)
