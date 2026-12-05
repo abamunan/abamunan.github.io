@@ -907,3 +907,26 @@ tbody[id^="tbl_"] tr.row-gone { animation: ga-row-gone .28s var(--ga-ease) both;
 }
 .val-flash { animation: ga-val .8s var(--ga-ease); border-radius: 6px; transform-origin: right center; }
 .kv-row > span.val-flash { display: inline-block; }
+
+/* G7 — larger, consistently readable typography throughout Garments Accounts */
+body.app-ga { font-size: 17px; }
+.top h1 { font-size: 1.15rem; }
+.top p, .authbar { font-size: .9rem; }
+.status, .field label, .card .l, .subh, .badge, .by, th { font-size: .82rem; }
+.tabbtn { font-size: .92rem; }
+.section h2 { font-size: 1.05rem; }
+.card .v { font-size: 1.15rem; }
+input, select, .sortsel { font-size: 1rem; }
+.addbtn, .ghostbtn, .abtn, .lockbtn, .minibtn { font-size: .9rem; }
+.hint, .warnbox, .lockmsg, .limit { font-size: .9rem; }
+table, .kv-row { font-size: .92rem; }
+.sub, .catbar-row, .tag, .sortsel { font-size: .88rem; }
+.tag button { font-size: .95rem; }
+.bigcash .l { font-size: .84rem; }
+.pcard h3 { font-size: .98rem; }
+.gatebox h2 { font-size: 1.15rem; }
+.gatebox .abtn { font-size: .9rem; }
+@media (max-width: 899px), (pointer: coarse) {
+  input, select, .sortsel { font-size: 17px; }
+  .tabbtn { font-size: .92rem; }
+}
