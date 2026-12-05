@@ -27,8 +27,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="theme.js"></script>
     <script src="owner.js"></script>
-    <link rel="stylesheet" href="site.css?v=3">
-    <link rel="stylesheet" href="reader-page.css?v=3">
+    <link rel="stylesheet" href="site.css?v=7">
+    <link rel="stylesheet" href="reader-page.css?v=5">
 </head>
 <body class="v2 reader">
 <a class="skip" href="#main">Skip to content</a>
@@ -48,22 +48,22 @@
       <button type="button" data-mode="sepia">Sepia</button>
       <button type="button" data-mode="dark">Dark</button>
     </div>
-    <button class="icon-btn" id="fullscreen-btn" title="Fullscreen (F)" aria-label="Fullscreen">⤢</button>
-    <a class="icon-btn" id="open-drive-btn" href="#" target="_blank" rel="noopener" title="Open in Drive" aria-label="Open in Drive">↗</a>
-    <a class="icon-btn" href="notes.html" title="Back to Notes" aria-label="Back to Notes">←</a>
+    <button class="icon-btn" id="fullscreen-btn" title="Fullscreen (F)" aria-label="Fullscreen">â¤¢</button>
+    <a class="icon-btn" id="open-drive-btn" href="#" target="_blank" rel="noopener" title="Open in Drive" aria-label="Open in Drive">â†—</a>
+    <a class="icon-btn" href="notes.html" title="Back to Notes" aria-label="Back to Notes">â†</a>
     <button type="button" class="icon-btn" id="themeBtn" title="Switch light or dark theme" aria-label="Switch light or dark theme"><i class="fas fa-moon" aria-hidden="true"></i></button>
   </div>
 </header>
 
 <div class="mini-timer" id="mini-timer" role="button" tabindex="0" aria-label="Floating study timer">
   <span id="mini-timer-time">25:00</span>
-  <button type="button" id="mini-timer-close" aria-label="Remove from screen">✕</button>
+  <button type="button" id="mini-timer-close" aria-label="Remove from screen">âœ•</button>
 </div>
 
 <main id="main">
   <div class="loading" id="loading">
     <div class="spinner"></div>
-    <span>Loading pages…</span>
+    <span>Loading pagesâ€¦</span>
   </div>
   <iframe id="pdf-frame"
     src=""
@@ -72,38 +72,38 @@
 </main>
 
 <div class="dock" id="dock">
-  <button type="button" id="dock-handle" title="Toolbar" aria-label="Toggle toolbar">⋯</button>
-  <button type="button" class="dock-btn" data-panel="progress" title="Go to page (G)">📖<span class="tag">Page</span></button>
-  <button type="button" class="dock-btn" data-panel="bookmarks" title="Bookmarks (B)">🔖<span class="tag">Marks</span></button>
-  <button type="button" class="dock-btn" data-panel="notes" title="Notes (N)">📝<span class="tag">Notes</span></button>
-  <button type="button" class="dock-btn" data-panel="timer" title="Study timer (T)">⏱<span class="tag">Timer</span></button>
-  <button type="button" class="dock-btn" id="share-btn" title="Copy link to this page">🔗<span class="tag">Share</span></button>
-  <button type="button" class="dock-btn" data-panel="help" title="Keyboard shortcuts">⌨<span class="tag">Keys</span></button>
+  <button type="button" id="dock-handle" title="Toolbar" aria-label="Toggle toolbar">â‹¯</button>
+  <button type="button" class="dock-btn" data-panel="progress" title="Go to page (G)">ðŸ“–<span class="tag">Page</span></button>
+  <button type="button" class="dock-btn" data-panel="bookmarks" title="Bookmarks (B)">ðŸ”–<span class="tag">Marks</span></button>
+  <button type="button" class="dock-btn" data-panel="notes" title="Notes (N)">ðŸ“<span class="tag">Notes</span></button>
+  <button type="button" class="dock-btn" data-panel="timer" title="Study timer (T)">â±<span class="tag">Timer</span></button>
+  <button type="button" class="dock-btn" id="share-btn" title="Copy link to this page">ðŸ”—<span class="tag">Share</span></button>
+  <button type="button" class="dock-btn" data-panel="help" title="Keyboard shortcuts">âŒ¨<span class="tag">Keys</span></button>
 </div>
 
 <div class="backdrop" id="backdrop"></div>
 
 <!-- Go to page / progress -->
 <div class="rd-panel" data-name="progress">
-  <button class="close-x" data-close aria-label="Close panel">✕</button>
+  <button class="close-x" data-close aria-label="Close panel">âœ•</button>
   <h2>Track your place</h2>
   <div class="field-label">Total pages</div>
   <input type="number" id="total-pages" min="1" value="60" aria-label="Total pages">
   <div class="field-label">Jump to page</div>
   <div class="row">
     <input type="number" id="goto-page" min="1" value="1" aria-label="Jump to page">
-    <button class="btn" id="goto-prev">−</button>
+    <button class="btn" id="goto-prev">âˆ’</button>
     <button class="btn" id="goto-next">+</button>
     <button class="btn primary" id="goto-go">Go</button>
   </div>
   <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
   <div class="progress-label" id="progress-label">Page 1 of 60</div>
-  <div class="hint">Jumping reloads the viewer, since Drive controls the page position — best for big skips rather than every page. Use the reader's own scroll for page-to-page reading.</div>
+  <div class="hint">Jumping reloads the viewer, since Drive controls the page position â€” best for big skips rather than every page. Use the reader's own scroll for page-to-page reading.</div>
 </div>
 
 <!-- Bookmarks -->
 <div class="rd-panel" data-name="bookmarks">
-  <button class="close-x" data-close aria-label="Close panel">✕</button>
+  <button class="close-x" data-close aria-label="Close panel">âœ•</button>
   <h2>Bookmarks</h2>
   <div class="field-label">Save current page</div>
   <div class="row">
@@ -111,24 +111,24 @@
     <button class="btn primary" id="bookmark-add">Save</button>
   </div>
   <div id="bookmark-list" style="margin-top:16px; display:flex; flex-direction:column; gap:8px;"></div>
-  <div class="hint">Bookmarks live only in this tab — they reset when you reload.</div>
+  <div class="hint">Bookmarks live only in this tab â€” they reset when you reload.</div>
 </div>
 
 <!-- Notes -->
 <div class="rd-panel" data-name="notes">
-  <button class="close-x" data-close aria-label="Close panel">✕</button>
+  <button class="close-x" data-close aria-label="Close panel">âœ•</button>
   <h2>Quick notes</h2>
-  <textarea id="notes-area" aria-label="Quick notes" placeholder="Jot down anything worth remembering while you read…"></textarea>
+  <textarea id="notes-area" aria-label="Quick notes" placeholder="Jot down anything worth remembering while you readâ€¦"></textarea>
   <div class="row" style="margin-top:10px;">
     <button class="btn primary" id="notes-download">Download as .txt</button>
     <button class="btn" id="notes-clear">Clear</button>
   </div>
-  <div class="hint">Notes live only in this tab — download before you close it.</div>
+  <div class="hint">Notes live only in this tab â€” download before you close it.</div>
 </div>
 
 <!-- Timer -->
 <div class="rd-panel" data-name="timer">
-  <button class="close-x" data-close aria-label="Close panel">✕</button>
+  <button class="close-x" data-close aria-label="Close panel">âœ•</button>
   <h2>Study timer</h2>
   <div class="row">
     <div style="flex:1;">
@@ -153,7 +153,7 @@
 
 <!-- Help -->
 <div class="rd-panel" data-name="help">
-  <button class="close-x" data-close aria-label="Close panel">✕</button>
+  <button class="close-x" data-close aria-label="Close panel">âœ•</button>
   <h2>Keyboard shortcuts</h2>
   <div class="shortcuts-list">
     <div><kbd>F</kbd> Fullscreen</div>
@@ -167,7 +167,7 @@
 </div>
 
 <script>
-  // ── RESOLVE NOTE FROM URL PARAMS ─────────────────────────────
+  // â”€â”€ RESOLVE NOTE FROM URL PARAMS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // reader.html?src=<drive-file-id-or-full-drive-link>&title=...&caption=...
   // This lets one reader page serve every note on the Academic page,
   // instead of the PDF being hardcoded into this file.
@@ -199,7 +199,7 @@
 
   const resolvedSrc = resolveDriveEmbedUrl(rawSrc);
 
-  document.getElementById('page-title').textContent = pageTitle + ' — Reading | Munan.hub';
+  document.getElementById('page-title').textContent = pageTitle + ' â€” Reading | Munan.hub';
   document.getElementById('doc-title').textContent = pageTitle;
   const captionEl = document.getElementById('doc-caption');
   if (pageCaption) { captionEl.textContent = pageCaption; }
@@ -232,7 +232,7 @@
     if (mode === 'sepia') frame.classList.add('mode-sepia');
   }
 
-  // fullscreen — hide the header so only the timer and dock float over the reading area
+  // fullscreen â€” hide the header so only the timer and dock float over the reading area
   document.getElementById('fullscreen-btn').addEventListener('click', toggleFullscreen);
   function toggleFullscreen() {
     if (!document.fullscreenElement) { document.documentElement.requestFullscreen?.(); }
@@ -351,21 +351,21 @@
     const list = document.getElementById('bookmark-list');
     list.innerHTML = '';
     if (bookmarks.length === 0) {
-      list.innerHTML = '<div class="hint" style="margin-top:0;">No bookmarks yet — save a page above.</div>';
+      list.innerHTML = '<div class="hint" style="margin-top:0;">No bookmarks yet â€” save a page above.</div>';
       return;
     }
     bookmarks.forEach((b, i) => {
       const row = document.createElement('div');
       row.className = 'row';
       row.style.justifyContent = 'space-between';
-      row.innerHTML = `<span style="font-size:13px;">Page ${b.page}${b.label ? ' — ' + escapeHtml(b.label) : ''}</span>`;
+      row.innerHTML = `<span style="font-size:13px;">Page ${b.page}${b.label ? ' â€” ' + escapeHtml(b.label) : ''}</span>`;
       const group = document.createElement('div');
       group.className = 'row';
       const goBtn = document.createElement('button');
       goBtn.className = 'btn small'; goBtn.textContent = 'Go';
       goBtn.addEventListener('click', () => { gotoInput.value = b.page; jumpToPage(); openPanel('progress'); });
       const delBtn = document.createElement('button');
-      delBtn.className = 'btn small'; delBtn.textContent = '✕';
+      delBtn.className = 'btn small'; delBtn.textContent = 'âœ•';
       delBtn.addEventListener('click', () => { bookmarks.splice(i, 1); renderBookmarks(); refreshBookmarksDot(); });
       group.appendChild(goBtn); group.appendChild(delBtn);
       row.appendChild(group);
@@ -452,7 +452,7 @@
     timerMode = timerMode === 'focus' ? 'break' : 'focus';
     remaining = (timerMode === 'focus' ? (parseInt(focusMinInput.value)||25) : (parseInt(breakMinInput.value)||5)) * 60;
     beep();
-    document.title = (timerMode === 'focus' ? 'Focus time — ' : 'Break time — ') + 'Reading';
+    document.title = (timerMode === 'focus' ? 'Focus time â€” ' : 'Break time â€” ') + 'Reading';
     renderTimer();
   }
   document.getElementById('timer-start').addEventListener('click', () => {
@@ -473,14 +473,14 @@
     clearInterval(timerHandle); timerHandle = null;
     timerMode = 'focus';
     remaining = (parseInt(focusMinInput.value) || 25) * 60;
-    document.title = 'Reading — Document';
+    document.title = 'Reading â€” Document';
     miniTimer.classList.remove('show', 'paused', 'break-mode');
     floatingRemoved = false;
     showFloatingBtn.style.display = 'none';
     renderTimer();
   });
 
-  // remove floating timer from screen — keeps running, just hides the widget
+  // remove floating timer from screen â€” keeps running, just hides the widget
   document.getElementById('mini-timer-close').addEventListener('click', (e) => {
     e.stopPropagation();
     miniTimer.classList.remove('show');

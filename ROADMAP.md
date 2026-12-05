@@ -6,6 +6,18 @@
 
 ---
 
+## ২০২৬ সালের থিম ইউনিফিকেশন রাউন্ড
+
+- [x] Round A: read-only audit, 34-page inventory, 136 baseline screenshots
+- [x] Round B: shared Money pass-2 foundation, theme persistence/system default, nav/footer/UI/tool
+- [x] Round C: public/content pages and reading/login/dashboard surfaces
+- [x] Round D: tool pages, English Tracker, DU Planner, and standalone tools
+- [x] Round E: Health, Diary, classic diary, and Garments Accounts
+- [x] Round F: final cleanup, docs, styleguide, cache verification
+
+Authoritative design files: `STYLE-GUIDE.md`, `design.md`, `site.css`.
+Former Field Notebook migration instructions are superseded by `STYLE-MIGRATION-PLAN.md`.
+
 ## 🔔 রিমাইন্ডার: নতুন রাউন্ড শুরুর আগে (Claude প্রতিবার এটা মনে করিয়ে দেবে)
 
 নিচের কাজগুলো সবার শেষে রাখা হয়েছে (§৭), কিন্তু **এখনো বাকি**। প্রতিটি রাউন্ড শুরুর আগে একবার দেখে নিন:

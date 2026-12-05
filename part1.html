@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="theme.js"></script>
     <script src="owner.js"></script>
-    <link rel="stylesheet" href="site.css?v=3">
+    <link rel="stylesheet" href="site.css?v=7">
     <style>
         .pv-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:calc(var(--nav-h) + 36px) 18px 20px; }
         .drive-card { width:100%; max-width:480px; background:var(--paper); border:1.5px solid var(--line); border-radius:var(--r-panel); overflow:hidden; text-align:center; }
@@ -77,7 +77,7 @@
                 <!-- Auth checking state (default) -->
                 <div id="stateLoading" class="loading-state" role="status">
                     <div class="spinner" aria-hidden="true"></div>
-                    <span id="loadingText">Checking access…</span>
+                    <span id="loadingText">Checking accessâ€¦</span>
                 </div>
 
                 <!-- Owner verified: show unlock button -->
@@ -100,7 +100,7 @@
             <div class="modal-icon" aria-hidden="true"><i class="fas fa-shield-halved"></i></div>
             <h2 id="pwTitle">Security Check</h2>
             <p>Enter your password to continue</p>
-            <input type="password" id="passIn" placeholder="Enter password…" aria-label="Password" autocomplete="off"
+            <input type="password" id="passIn" placeholder="Enter passwordâ€¦" aria-label="Password" autocomplete="off"
                    onkeydown="if(event.key==='Enter') verify()">
             <div class="error" id="err" role="alert">
                 <i class="fas fa-circle-xmark" style="margin-right:5px;" aria-hidden="true"></i>Incorrect password. Try again.
@@ -130,10 +130,10 @@
             if (sp) sp.style.display = 'none';
         }
 
-        // ── Auth Guard + Firestore fetch ────────────────────
+        // â”€â”€ Auth Guard + Firestore fetch â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         onAuthStateChanged(auth, async (user) => {
             if (!user || !user.emailVerified) {
-                // Not logged in → redirect to login
+                // Not logged in â†’ redirect to login
                 window.location.href = "login.html?redirect="+encodeURIComponent((location.pathname.split("/").pop()||"index").replace(/(\.html)?$/,".html"));
                 return;
             }
@@ -155,7 +155,7 @@
                 }
                 const { url, pass } = snap.data();
 
-                // Store in memory only — never in DOM or global JS
+                // Store in memory only â€” never in DOM or global JS
                 window.__driveURL  = url;
                 window.__drivePass = pass;
 

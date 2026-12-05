@@ -49,7 +49,7 @@
     padding: 6px 0;
     font-weight: 600;
     color: var(--lagoon);
-    min-height: 32px;
+    min-height: 44px;
 }
 .toc a:hover {
     color: var(--ink);
@@ -78,8 +78,8 @@
     font-size: .82rem;
     font-weight: 700;
     letter-spacing: .08em;
-    color: var(--on-marker);
-    background: var(--marker);
+    color: var(--on-accent);
+    background: var(--accent-fill);
     border-radius: 999px;
     padding: 3px 10px;
     flex-shrink: 0;

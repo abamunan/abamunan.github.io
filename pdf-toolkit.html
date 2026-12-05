@@ -26,8 +26,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="theme.js"></script>
     <script src="owner.js"></script>
-    <link rel="stylesheet" href="site.css?v=3">
-    <link rel="stylesheet" href="tool.css?v=3">
+    <link rel="stylesheet" href="site.css?v=7">
+    <link rel="stylesheet" href="tool.css?v=5">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
     <style>
         .pdftk-wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:20px 5% 60px;}
@@ -41,7 +41,7 @@
             display:flex;align-items:center;gap:8px;
         }
         .pdftk-rail-item:hover{border-color:var(--accent);color:var(--accent);}
-        .pdftk-rail-item.active{border-color:var(--accent);color:var(--on-accent);background:var(--accent);}
+        .pdftk-rail-item.active{border-color:transparent;color:var(--on-accent);background:var(--accent-fill);}
         .pdftk-rail-num{
             font-size:.62rem;font-weight:800;opacity:.65;
             background:color-mix(in srgb, var(--paper) 25%, transparent);border-radius:50%;
@@ -257,7 +257,7 @@
     
 /* Round 4 */
 .pdftk-rail-item.active{background:var(--ink);color:var(--bg);border-color:var(--ink);}
-:root[data-theme="dark"] .pdftk-rail-item.active{background:var(--marker);color:#11221D;border-color:var(--marker);}
+:root[data-theme="dark"] .pdftk-rail-item.active{background:var(--accent-fill);color:var(--on-accent);border-color:transparent;}
 .page-hero{display:none;}
 </style>
 </head>

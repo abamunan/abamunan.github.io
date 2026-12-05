@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="theme.js"></script>
     <script src="owner.js"></script>
-    <link rel="stylesheet" href="site.css?v=3">
+    <link rel="stylesheet" href="site.css?v=7">
 </head>
 <body class="v2">
 <a class="skip" href="#main">Skip to content</a>
@@ -25,7 +25,7 @@
         <div class="wrap">
             <ol class="crumbs"><li><a href="index.html">Home</a></li><li aria-hidden="true">/</li><li aria-current="page">Style guide</li></ol>
             <span class="kicker">Design system</span>
-            <h1 class="page-title">Field Notebook, in parts</h1>
+            <h1 class="page-title">Money-unified components</h1>
             <p class="page-lead">Every component in <code>site.css</code> on one page. Use it to check light and dark mode, and as a copy-paste reference for new pages.</p>
         </div>
     </header>
@@ -112,7 +112,7 @@
 
         <section class="panel prose">
             <h2>Reading text</h2>
-            <p>Long text uses the <code>.prose</code> class: a 720px column, muted body colour, and <a href="index.html">links with a lime underline</a>.</p>
+            <p>Long text uses the <code>.prose</code> class: a 70ch column, muted body colour, and <a href="index.html">links with a shared accent underline</a>.</p>
             <ul><li>Headings use Bricolage Grotesque.</li><li>Body text uses Figtree.</li><li>Bangla falls back to Hind Siliguri: আমি বাংলায় লিখছি।</li></ul>
             <pre><code>&lt;body class="v2"&gt;
   &lt;script src="nav.js"&gt;&lt;/script&gt;
@@ -134,7 +134,7 @@
 <script>
 /* swatches (read live from CSS variables so dark mode shows too) */
 (function () {
-    var names = ['--bg','--paper','--ink','--muted','--soft','--line','--lagoon','--lagoon-tint','--marker','--ok','--warn','--err'];
+    var names = ['--bg','--glass-dock','--glass-card','--ink','--muted','--soft','--line','--lagoon','--marker','--accent-fill','--on-accent','--ok-ink','--warn','--err-ink'];
     var box = document.getElementById('swatches');
     function draw() {
         var cs = getComputedStyle(document.documentElement);

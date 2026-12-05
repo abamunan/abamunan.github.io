@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="index, follow">
-    <meta name="description" content="Abdullah's personal toolbox — dev tools, AI assistants, browser extensions, and productivity apps.">
+    <meta name="description" content="Abdullah's personal toolbox â€” dev tools, AI assistants, browser extensions, and productivity apps.">
     <meta name="author" content="Abdullah All Munan">
     <meta name="theme-color" content="#0B7A50">
     <title>Tools & Extensions | Munan.hub</title>
@@ -14,11 +14,11 @@
     <meta property="og:url" content="https://munan.me/tools.html">
     <meta property="og:site_name" content="Munan.hub">
     <meta property="og:title" content="Tools & Extensions | Munan.hub">
-    <meta property="og:description" content="Abdullah's personal toolbox — dev tools, AI assistants, browser extensions, and productivity apps.">
+    <meta property="og:description" content="Abdullah's personal toolbox â€” dev tools, AI assistants, browser extensions, and productivity apps.">
     <meta property="og:image" content="https://munan.me/Image.jpeg">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Tools & Extensions | Munan.hub">
-    <meta name="twitter:description" content="Abdullah's personal toolbox — dev tools, AI assistants, browser extensions, and productivity apps.">
+    <meta name="twitter:description" content="Abdullah's personal toolbox â€” dev tools, AI assistants, browser extensions, and productivity apps.">
     <meta name="twitter:image" content="https://munan.me/Image.jpeg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,8 +27,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="theme.js"></script>
     <script src="owner.js"></script>
-    <link rel="stylesheet" href="site.css?v=3">
-    <link rel="stylesheet" href="tools-page.css?v=3">
+    <link rel="stylesheet" href="site.css?v=7">
+    <link rel="stylesheet" href="tools-page.css?v=4">
 </head>
 <body class="v2">
     <a class="skip" href="#main">Skip to content</a>
@@ -46,7 +46,7 @@
             <div class="list-tools">
                 <div class="searchbar">
                     <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                    <input id="q" type="search" placeholder="Search tools…" autocomplete="off" aria-label="Search tools">
+                    <input id="q" type="search" placeholder="Search toolsâ€¦" autocomplete="off" aria-label="Search tools">
                     <span class="count" id="cnt" aria-live="polite"></span>
                 </div>
                 <div class="fchips" id="filters" role="group" aria-label="Filter tools by category"></div>
@@ -56,82 +56,82 @@
         </section>
     </main>
 
-<!-- ╔══════════════════════════════════════════════════════╗ -->
-<!-- ║  ✏️  YOUR TOOLS LIST — ONLY EDIT THIS SECTION        ║ -->
-<!-- ║  ADD  → copy one line and fill it in                 ║ -->
-<!-- ║  REMOVE → delete the whole { ... } line              ║ -->
-<!-- ╚══════════════════════════════════════════════════════╝ -->
+<!-- â•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•— -->
+<!-- â•‘  âœï¸  YOUR TOOLS LIST â€” ONLY EDIT THIS SECTION        â•‘ -->
+<!-- â•‘  ADD  â†’ copy one line and fill it in                 â•‘ -->
+<!-- â•‘  REMOVE â†’ delete the whole { ... } line              â•‘ -->
+<!-- â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 <script>
 const MY_TOOLS = [
 
-  /* ── Dev ───────────────────────────────────────────────── */
+  /* â”€â”€ Dev â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   { name: "GitHub",     desc: "Host and review code, manage projects, and build software alongside millions of developers.",                                                               icon: "fa-brands fa-github",             tag: "Dev", url: "https://github.com"                  },
-  { name: "VS Code",    desc: "Free, open-source code editor by Microsoft — powerful, fast, and endlessly extensible.",                                                                   icon: "fa-solid fa-code",                tag: "Dev", url: "https://code.visualstudio.com"       },
-  { name: "v0",         desc: "Vercel's AI that generates clean React and Tailwind UI components from a text prompt — ideal for quickly prototyping real dev projects.",                  icon: "fa-solid fa-wand-magic-sparkles", tag: "Dev", url: "https://v0.dev"                   },
-  { name: "Bolt",       desc: "Prompt-to-full-stack app builder powered by StackBlitz — generates, runs, and deploys complete web apps directly in the browser.",                         icon: "fa-solid fa-bolt-lightning",      tag: "Dev", url: "https://bolt.new"                 },
-  { name: "Lovable",    desc: "Turn a plain English prompt into a fully functional web app with backend, auth, and database — syncs directly to GitHub.",                                 icon: "fa-solid fa-heart-pulse",         tag: "Dev", url: "https://lovable.dev"               },
-  { name: "Framer AI",  desc: "Design-first AI website builder that generates stunning, animation-rich sites from a prompt — best for portfolios and landing pages.",                     icon: "fa-solid fa-paintbrush",          tag: "Dev", url: "https://framer.com"                 },
-  { name: "Durable",    desc: "Generates a complete business website with copy, images, and contact forms in under a minute — no design or coding skills needed.",                        icon: "fa-solid fa-globe",               tag: "Dev", url: "https://durable.co"                },
+  { name: "VS Code",    desc: "Free, open-source code editor by Microsoft â€” powerful, fast, and endlessly extensible.",                                                                   icon: "fa-solid fa-code",                tag: "Dev", url: "https://code.visualstudio.com"       },
+  { name: "v0",         desc: "Vercel's AI that generates clean React and Tailwind UI components from a text prompt â€” ideal for quickly prototyping real dev projects.",                  icon: "fa-solid fa-wand-magic-sparkles", tag: "Dev", url: "https://v0.dev"                   },
+  { name: "Bolt",       desc: "Prompt-to-full-stack app builder powered by StackBlitz â€” generates, runs, and deploys complete web apps directly in the browser.",                         icon: "fa-solid fa-bolt-lightning",      tag: "Dev", url: "https://bolt.new"                 },
+  { name: "Lovable",    desc: "Turn a plain English prompt into a fully functional web app with backend, auth, and database â€” syncs directly to GitHub.",                                 icon: "fa-solid fa-heart-pulse",         tag: "Dev", url: "https://lovable.dev"               },
+  { name: "Framer AI",  desc: "Design-first AI website builder that generates stunning, animation-rich sites from a prompt â€” best for portfolios and landing pages.",                     icon: "fa-solid fa-paintbrush",          tag: "Dev", url: "https://framer.com"                 },
+  { name: "Durable",    desc: "Generates a complete business website with copy, images, and contact forms in under a minute â€” no design or coding skills needed.",                        icon: "fa-solid fa-globe",               tag: "Dev", url: "https://durable.co"                },
 
-  /* ── AI ────────────────────────────────────────────────── */
+  /* â”€â”€ AI â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   { name: "Claude",     desc: "Anthropic's AI assistant known for nuanced reasoning, long-context understanding, and safe, thoughtful responses across writing, coding, and analysis.",   icon: "fa-solid fa-brain",                  tag: "AI", url: "https://claude.ai"               },
   { name: "ChatGPT",    desc: "OpenAI's conversational AI for writing, coding, brainstorming, and answering complex questions.",                                                           icon: "fa-solid fa-robot",                  tag: "AI", url: "https://chat.openai.com"          },
   { name: "Whisper",    desc: "OpenAI's speech-to-text AI that transcribes and translates audio in 99 languages with remarkable accuracy.",                                               icon: "fa-solid fa-microphone-lines",       tag: "AI", url: "https://openai.com/index/whisper"  },
   { name: "Gemini",     desc: "Google's multimodal AI assistant with deep Google Workspace integration, strong image generation, and real-time search grounding.",                        icon: "fa-solid fa-gem",                    tag: "AI", url: "https://gemini.google.com"          },
   { name: "Grok",       desc: "xAI's real-time AI assistant focused on trending topics, unfiltered answers, and image and video generation.",                                             icon: "fa-solid fa-bolt",                   tag: "AI", url: "https://grok.com"                    },
-  { name: "Perplexity", desc: "AI-powered answer engine that searches the web and cites sources in real time — ideal for research and fact-finding.",                                     icon: "fa-solid fa-magnifying-glass-chart", tag: "AI", url: "https://www.perplexity.ai"          },
+  { name: "Perplexity", desc: "AI-powered answer engine that searches the web and cites sources in real time â€” ideal for research and fact-finding.",                                     icon: "fa-solid fa-magnifying-glass-chart", tag: "AI", url: "https://www.perplexity.ai"          },
   { name: "Copilot",    desc: "Microsoft's AI assistant deeply embedded in Office 365, Windows, and Edge for productivity, writing, and coding help.",                                    icon: "fa-solid fa-microchip",              tag: "AI", url: "https://copilot.microsoft.com"      },
   { name: "Mistral",    desc: "Open-weight European AI models known for efficiency and strong performance, available via API and self-hosting.",                                           icon: "fa-solid fa-wind",                   tag: "AI", url: "https://mistral.ai"                  },
   { name: "DeepSeek",   desc: "High-performance open-source AI models rivaling top frontier models, with strong coding and reasoning capabilities.",                                      icon: "fa-solid fa-flask",                  tag: "AI", url: "https://www.deepseek.com"             },
   { name: "NotebookLM", desc: "Google's document-grounded AI that answers questions solely from your uploaded sources, with podcast-style Audio Overviews.",                              icon: "fa-solid fa-book-open",              tag: "AI", url: "https://notebooklm.google.com"       },
 
-  /* ── Extension ─────────────────────────────────────────── */
+  /* â”€â”€ Extension â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   { name: "Grammarly",              desc: "AI writing assistant that checks grammar, tone, clarity, and style as you type anywhere on the web.",                                           icon: "fa-solid fa-spell-check",  tag: "Extension", url: "https://grammarly.com"                                                                                     },
   { name: "SBlock",                 desc: "Blocks ads and pop-ups on YouTube, Twitch, LinkedIn, Reddit, and 100+ other websites using exclusive, regularly updated scripts.",              icon: "fa-solid fa-shield-halved",tag: "Extension", url: "https://sblock.ch"                                                                                        },
-  { name: "News Feed Eradicator",   desc: "Replaces addictive social media feeds with a single inspirational quote — curbs mindless scrolling on Facebook, YouTube, LinkedIn, and more.", icon: "fa-solid fa-ban",          tag: "Extension", url: "https://chromewebstore.google.com/detail/news-feed-eradicator/fjcldmjmjhkklehbacihaiopjklihlgg"},
-  { name: "Forest",                 desc: "Grow a virtual tree during focus sessions — open a distracting site and the tree dies, making procrastination feel personal.",                  icon: "fa-solid fa-tree",         tag: "Extension", url: "https://forestapp.cc"                                                                                      },
-  { name: "Scholarcy",              desc: "Summarizes research papers into interactive flashcards with key points, highlights, and linked references — saves hours of reading.",           icon: "fa-solid fa-file-lines",   tag: "Extension", url: "https://www.scholarcy.com"                                                                                },
-  { name: "Dark Reader",            desc: "Applies a customizable dark mode to every website — reduces eye strain during long study or coding sessions at night.",                         icon: "fa-solid fa-moon",         tag: "Extension", url: "https://darkreader.org"                                                                                   },
-  { name: "Video Speed Controller", desc: "Control playback speed of any HTML5 video on any site — watch lectures at 1.5x or 2x and save hours every week.",                             icon: "fa-solid fa-gauge-high",   tag: "Extension", url: "https://chromewebstore.google.com/detail/video-speed-controller/nffaoalbilbmmfgbnbgppjihopabppdk" },
+  { name: "News Feed Eradicator",   desc: "Replaces addictive social media feeds with a single inspirational quote â€” curbs mindless scrolling on Facebook, YouTube, LinkedIn, and more.", icon: "fa-solid fa-ban",          tag: "Extension", url: "https://chromewebstore.google.com/detail/news-feed-eradicator/fjcldmjmjhkklehbacihaiopjklihlgg"},
+  { name: "Forest",                 desc: "Grow a virtual tree during focus sessions â€” open a distracting site and the tree dies, making procrastination feel personal.",                  icon: "fa-solid fa-tree",         tag: "Extension", url: "https://forestapp.cc"                                                                                      },
+  { name: "Scholarcy",              desc: "Summarizes research papers into interactive flashcards with key points, highlights, and linked references â€” saves hours of reading.",           icon: "fa-solid fa-file-lines",   tag: "Extension", url: "https://www.scholarcy.com"                                                                                },
+  { name: "Dark Reader",            desc: "Applies a customizable dark mode to every website â€” reduces eye strain during long study or coding sessions at night.",                         icon: "fa-solid fa-moon",         tag: "Extension", url: "https://darkreader.org"                                                                                   },
+  { name: "Video Speed Controller", desc: "Control playback speed of any HTML5 video on any site â€” watch lectures at 1.5x or 2x and save hours every week.",                             icon: "fa-solid fa-gauge-high",   tag: "Extension", url: "https://chromewebstore.google.com/detail/video-speed-controller/nffaoalbilbmmfgbnbgppjihopabppdk" },
 
-  /* ── Productivity ──────────────────────────────────────── */
+  /* â”€â”€ Productivity â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   { name: "Notion",          desc: "All-in-one workspace for notes, wikis, databases, tasks, and project planning.",                                                                      icon: "fa-solid fa-layer-group",         tag: "Productivity", url: "https://notion.so"             },
-  { name: "Canva",           desc: "Easy-to-use online design platform for creating stunning graphics, presentations, and social media posts — no design skills needed.",                  icon: "fa-solid fa-pen-nib",             tag: "Productivity", url: "https://www.canva.com"          },
+  { name: "Canva",           desc: "Easy-to-use online design platform for creating stunning graphics, presentations, and social media posts â€” no design skills needed.",                  icon: "fa-solid fa-pen-nib",             tag: "Productivity", url: "https://www.canva.com"          },
   { name: "Google Drive",    desc: "Store, sync, and share documents, spreadsheets, and files securely in Google's cloud.",                                                               icon: "fa-brands fa-google-drive",       tag: "Productivity", url: "https://drive.google.com"       },
-  { name: "Google Docs",     desc: "Create, edit, and collaborate on documents in real time — works seamlessly with Drive and accessible from any device.",                               icon: "fa-solid fa-file-word",           tag: "Productivity", url: "https://docs.google.com"        },
-  { name: "Google Translate",desc: "Instant translation across 100+ languages — text, images, voice, and full web pages.",                                                                icon: "fa-solid fa-language",            tag: "Productivity", url: "https://translate.google.com"   },
+  { name: "Google Docs",     desc: "Create, edit, and collaborate on documents in real time â€” works seamlessly with Drive and accessible from any device.",                               icon: "fa-solid fa-file-word",           tag: "Productivity", url: "https://docs.google.com"        },
+  { name: "Google Translate",desc: "Instant translation across 100+ languages â€” text, images, voice, and full web pages.",                                                                icon: "fa-solid fa-language",            tag: "Productivity", url: "https://translate.google.com"   },
   { name: "Google Calendar", desc: "Manage your class schedule, assignment deadlines, and daily routine in one clean, shareable calendar.",                                               icon: "fa-solid fa-calendar-days",       tag: "Productivity", url: "https://calendar.google.com"    },
-  { name: "Google Meet",     desc: "Google's free video conferencing tool — instantly join or host HD meetings with screen sharing, right from your browser.",                            icon: "fa-solid fa-video",               tag: "Productivity", url: "https://meet.google.com"         },
-  { name: "Gmail",           desc: "Google's fast, secure email — smart labels and powerful search keep your inbox tidy.",                                                                icon: "fa-solid fa-envelope",            tag: "Productivity", url: "https://mail.google.com"         },
+  { name: "Google Meet",     desc: "Google's free video conferencing tool â€” instantly join or host HD meetings with screen sharing, right from your browser.",                            icon: "fa-solid fa-video",               tag: "Productivity", url: "https://meet.google.com"         },
+  { name: "Gmail",           desc: "Google's fast, secure email â€” smart labels and powerful search keep your inbox tidy.",                                                                icon: "fa-solid fa-envelope",            tag: "Productivity", url: "https://mail.google.com"         },
   { name: "Zoom",            desc: "Industry-standard video meetings platform with breakout rooms, webinars, and reliable HD calls for teams and students alike.",                        icon: "fa-solid fa-users-rectangle",     tag: "Productivity", url: "https://zoom.us"                },
   { name: "Todoist",         desc: "Minimal yet powerful task manager with priorities, due dates, and project views to keep assignments and goals on track.",                             icon: "fa-solid fa-circle-check",        tag: "Productivity", url: "https://todoist.com"             },
   { name: "WolframAlpha",    desc: "Computational knowledge engine that solves math, physics, chemistry, and complex queries with step-by-step explanations.",                           icon: "fa-solid fa-square-root-variable",tag: "Productivity", url: "https://wolframalpha.com"       },
-  { name: "Dropbox",         desc: "Cloud storage for backing up and syncing files across all your devices — a reliable fallback alongside Google Drive.",                                icon: "fa-brands fa-dropbox",            tag: "Productivity", url: "https://dropbox.com"            },
+  { name: "Dropbox",         desc: "Cloud storage for backing up and syncing files across all your devices â€” a reliable fallback alongside Google Drive.",                                icon: "fa-brands fa-dropbox",            tag: "Productivity", url: "https://dropbox.com"            },
 
-  /* ── Social ────────────────────────────────────────────── */
+  /* â”€â”€ Social â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   { name: "Facebook",  desc: "Connect with friends, family, and communities through posts, groups, reels, and messaging on the world's largest social network.",                          icon: "fa-brands fa-facebook",  tag: "Social", url: "https://facebook.com"  },
   { name: "Instagram", desc: "Share photos, reels, and stories with followers and explore visual content from creators around the world.",                                                icon: "fa-brands fa-instagram", tag: "Social", url: "https://instagram.com"  },
   { name: "X",         desc: "Real-time microblogging platform for news, hot takes, tech discussions, and following people who actually matter to you.",                                  icon: "fa-brands fa-x-twitter", tag: "Social", url: "https://x.com"           },
-  { name: "Discord",   desc: "Voice, video, and text platform built for communities — from gaming servers to study groups and developer hangouts.",                                       icon: "fa-brands fa-discord",   tag: "Social", url: "https://discord.com"      },
+  { name: "Discord",   desc: "Voice, video, and text platform built for communities â€” from gaming servers to study groups and developer hangouts.",                                       icon: "fa-brands fa-discord",   tag: "Social", url: "https://discord.com"      },
   { name: "Telegram",  desc: "Fast, secure messaging app with channels, bots, file sharing up to 2GB, and group chats of up to 200,000 members.",                                        icon: "fa-brands fa-telegram",  tag: "Social", url: "https://telegram.org"     },
 
-  /* ── Media ─────────────────────────────────────────────── */
+  /* â”€â”€ Media â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   { name: "YouTube", desc: "Watch, upload, and discover videos across every topic on the world's largest video platform.",                                                                icon: "fa-brands fa-youtube", tag: "Media", url: "https://youtube.com"  },
-  { name: "Spotify", desc: "Stream millions of songs, podcasts, and audiobooks — create playlists and discover new music tailored to your taste.",                                        icon: "fa-brands fa-spotify", tag: "Media", url: "https://spotify.com"  },
+  { name: "Spotify", desc: "Stream millions of songs, podcasts, and audiobooks â€” create playlists and discover new music tailored to your taste.",                                        icon: "fa-brands fa-spotify", tag: "Media", url: "https://spotify.com"  },
 
   /*
-  ┌──────────────────────────────────────────────────────┐
-  │  ADD A NEW TOOL → copy this line and fill it in:     │
-  │  { name: "", desc: "", icon: "", tag: "", url: "" }, │
-  └──────────────────────────────────────────────────────┘
+  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+  â”‚  ADD A NEW TOOL â†’ copy this line and fill it in:     â”‚
+  â”‚  { name: "", desc: "", icon: "", tag: "", url: "" }, â”‚
+  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
   */
 
-]; // ← do not delete
+]; // â† do not delete
 </script>
-<!-- ══════════════════════════════════════════════════════ -->
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 
     <script>
-/* ── RENDER ENGINE — no need to edit ─────────────── */
+/* â”€â”€ RENDER ENGINE â€” no need to edit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 const grid      = document.getElementById('grid');
 const input     = document.getElementById('q');
 const cnt       = document.getElementById('cnt');
@@ -192,7 +192,7 @@ function render(q) {
     const safeQ = escapeHtml(q || activeFilter);
     grid.innerHTML = `<div class="empty">
       <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-      No tools found for "<strong>${safeQ}</strong>" — try a different keyword.
+      No tools found for "<strong>${safeQ}</strong>" â€” try a different keyword.
     </div>`;
     return;
   }

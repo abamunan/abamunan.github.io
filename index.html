@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="index, follow">
-    <meta name="description" content="Abdullah All Munan (Munan) — developer, student &amp; builder from Bangladesh. Explore my projects, blog posts and webcomics, all built with HTML, JS and curiosity.">
+    <meta name="description" content="Abdullah All Munan (Munan) â€” developer, student &amp; builder from Bangladesh. Explore my projects, blog posts and webcomics, all built with HTML, JS and curiosity.">
     <meta name="author" content="Abdullah All Munan">
     <meta name="theme-color" content="#0B7A50">
     <title>Munan | Developer Portfolio, Projects, Blog &amp; WebComics</title>
@@ -16,13 +16,13 @@
     <meta property="og:url" content="https://munan.me/">
     <meta property="og:site_name" content="Munan.hub">
     <meta property="og:title" content="Munan | Developer Portfolio, Projects, Blog &amp; WebComics">
-    <meta property="og:description" content="Abdullah All Munan (Munan) — developer, student &amp; builder from Bangladesh. Explore my projects, blog posts and webcomics.">
+    <meta property="og:description" content="Abdullah All Munan (Munan) â€” developer, student &amp; builder from Bangladesh. Explore my projects, blog posts and webcomics.">
     <meta property="og:image" content="https://munan.me/Image.jpeg">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Munan | Developer Portfolio, Projects, Blog &amp; WebComics">
-    <meta name="twitter:description" content="Abdullah All Munan (Munan) — developer, student &amp; builder from Bangladesh. Explore my projects, blog posts and webcomics.">
+    <meta name="twitter:description" content="Abdullah All Munan (Munan) â€” developer, student &amp; builder from Bangladesh. Explore my projects, blog posts and webcomics.">
     <meta name="twitter:image" content="https://munan.me/Image.jpeg">
 
     <!-- Performance: warm up connections to third-party origins -->
@@ -32,35 +32,29 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Shared theme logic — blocking, must run before first paint -->
+    <!-- Shared theme logic â€” blocking, must run before first paint -->
     <script src="theme.js"></script>
     <script src="owner.js"></script>
-    <link rel="stylesheet" href="site.css?v=3">
+    <link rel="stylesheet" href="site.css?v=7">
     <style>
         /* Home page glass dashboard layer */
         :root {
-            --home-glass: rgba(255, 255, 255, .58);
-            --home-glass-strong: rgba(255, 255, 255, .78);
-            --home-glass-line: rgba(255, 255, 255, .78);
-            --home-glass-shadow: 0 22px 70px rgba(29, 64, 48, .10), 0 3px 12px rgba(29, 64, 48, .04);
+            --home-glass: var(--glass-surface);
+            --home-glass-strong: var(--glass-card);
+            --home-glass-line: var(--glass-border-subtle);
+            --home-glass-shadow: var(--glass-shadow);
         }
         :root[data-theme="dark"] {
-            --home-glass: rgba(20, 35, 29, .68);
-            --home-glass-strong: rgba(25, 43, 35, .86);
-            --home-glass-line: rgba(231, 239, 234, .11);
-            --home-glass-shadow: 0 24px 70px rgba(0, 0, 0, .25), 0 3px 12px rgba(0, 0, 0, .16);
+            --home-glass: var(--glass-surface);
+            --home-glass-strong: var(--glass-card);
+            --home-glass-line: var(--glass-border);
+            --home-glass-shadow: var(--glass-shadow);
         }
         body.home-glass {
-            background:
-                radial-gradient(ellipse at 86% 3%, rgba(91, 207, 161, .20), transparent 34rem),
-                radial-gradient(ellipse at 5% 42%, rgba(103, 167, 224, .14), transparent 36rem),
-                var(--bg);
+            background:var(--bg-gradient);
         }
         :root[data-theme="dark"] body.home-glass {
-            background:
-                radial-gradient(ellipse at 86% 3%, rgba(28, 137, 94, .18), transparent 34rem),
-                radial-gradient(ellipse at 5% 42%, rgba(42, 84, 122, .16), transparent 36rem),
-                var(--bg);
+            background:var(--bg-gradient);
         }
         body.home-glass .navbar {
             width: min(calc(100% - 32px), 1160px);
@@ -70,12 +64,12 @@
             top: 14px;
             height: 66px;
             padding: 0 18px;
-            border: 1px solid var(--home-glass-line);
-            border-radius: 22px;
-            background: var(--home-glass);
-            box-shadow: 0 12px 40px rgba(29, 64, 48, .08);
-            -webkit-backdrop-filter: blur(24px) saturate(145%);
-            backdrop-filter: blur(24px) saturate(145%);
+            border: 1.5px solid var(--glass-border);
+            border-radius: var(--box-radius);
+            background: var(--glass-dock);
+            box-shadow: var(--glass-shadow);
+            -webkit-backdrop-filter: blur(24px) saturate(160%);
+            backdrop-filter: blur(24px) saturate(160%);
         }
         body.home-glass .navbar.navbar-hidden {
             transform: translate(-50%, calc(-100% - 20px));
@@ -178,10 +172,10 @@
             inset: -1px;
             border-radius: inherit;
             padding: 1px;
-            background: linear-gradient(120deg, transparent 15%, color-mix(in srgb, var(--marker) 80%, transparent), transparent 48%, color-mix(in srgb, #7bdab0 75%, transparent), transparent 82%);
+            background: linear-gradient(120deg, transparent 15%, var(--marker), transparent 48%, var(--lagoon), transparent 82%);
             background-size: 240% 100%;
-            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask: linear-gradient(var(--ink) 0 0) content-box, linear-gradient(var(--ink) 0 0);
+            mask: linear-gradient(var(--ink) 0 0) content-box, linear-gradient(var(--ink) 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
             pointer-events: none;
@@ -190,7 +184,7 @@
         body.home-glass .tag-card:hover {
             animation-play-state: paused;
             transform: rotate(0) translateY(-8px) rotateX(2deg) rotateY(-3deg);
-            box-shadow: 0 30px 80px rgba(29, 64, 48, .17), 12px 12px 0 color-mix(in srgb, var(--marker) 72%, transparent);
+            box-shadow: var(--glass-shadow-hover), 12px 12px 0 var(--border-inner);
         }
         body.home-glass .tag-card::before {
             background: color-mix(in srgb, var(--ink) 70%, transparent);
@@ -222,7 +216,7 @@
             }
             50% {
                 transform: rotate(1deg) translate3d(0, -23px, 0) rotateX(-2deg) rotateY(3deg) scale(1.025);
-                box-shadow: 0 34px 82px rgba(29, 64, 48, .18), 13px 13px 0 color-mix(in srgb, var(--marker) 72%, transparent);
+                box-shadow: var(--glass-shadow-hover), 13px 13px 0 var(--border-inner);
             }
             75% {
                 transform: rotate(-1deg) translate3d(-7px, -10px, 0) rotateX(1deg) rotateY(-2deg) scale(1.012);
@@ -263,7 +257,7 @@
         }
         body.home-glass .tracker:hover {
             border-color: color-mix(in srgb, var(--lagoon) 35%, var(--home-glass-line));
-            box-shadow: 0 28px 75px rgba(29, 64, 48, .14);
+            box-shadow: var(--glass-shadow);
             transform: translateY(-6px);
         }
         body.home-glass .tracker .tile,
@@ -311,7 +305,7 @@
         body.home-glass .post:hover,
         body.home-glass .comic:hover {
             border-color: color-mix(in srgb, var(--lagoon) 30%, var(--home-glass-line));
-            box-shadow: 0 26px 70px rgba(29, 64, 48, .13);
+            box-shadow: var(--glass-shadow);
             transform: translateY(-5px);
         }
         body.home-glass .notes-band,
@@ -482,14 +476,14 @@
 <body class="v2 home-glass">
     <a class="skip" href="#main">Skip to content</a>
 
-    <noscript><p style="padding:20px 24px"><a href="index.html"><b>Munan.hub</b></a> &nbsp;·&nbsp; <a href="projects.html">Projects</a> &nbsp;·&nbsp; <a href="blog.html">Blog</a> &nbsp;·&nbsp; <a href="about.html">About</a> &nbsp;·&nbsp; <a href="contact.html">Contact</a></p></noscript>
+    <noscript><p style="padding:20px 24px"><a href="index.html"><b>Munan.hub</b></a> &nbsp;Â·&nbsp; <a href="projects.html">Projects</a> &nbsp;Â·&nbsp; <a href="blog.html">Blog</a> &nbsp;Â·&nbsp; <a href="about.html">About</a> &nbsp;Â·&nbsp; <a href="contact.html">Contact</a></p></noscript>
 
     <main id="main">
     <header class="hero">
         <div class="wrap hero-grid">
             <div class="hero-copy">
                 <h1 class="hero-title">Knowledge &amp; Creation Zone</h1>
-                <p class="hero-lead">Hi, I'm <strong>Munan</strong> — a developer and thinker from Bangladesh. I solve problems with code and learn something new every day. This is where I keep what I build, write and study.</p>
+                <p class="hero-lead">Hi, I'm <strong>Munan</strong> â€” a developer and thinker from Bangladesh. I solve problems with code and learn something new every day. This is where I keep what I build, write and study.</p>
                 <div class="hero-cta">
                     <a href="#tools" class="btn-solid">See what I've built <i class="fas fa-arrow-down" style="font-size:.8rem;"></i></a>
                     <a href="about.html" class="btn-line">About me</a>
@@ -501,7 +495,7 @@
                 <div class="tag-card">
                     <span class="tag-hole" aria-hidden="true"></span>
                     <div class="tag-head">
-                        <img src="Image.jpeg" alt="Abdullah All Munan — developer and builder from Bangladesh" class="profile-photo" width="68" height="68" fetchpriority="high">
+                        <img src="Image.jpeg" alt="Abdullah All Munan â€” developer and builder from Bangladesh" class="profile-photo" width="68" height="68" fetchpriority="high">
                         <div>
                             <div class="tag-name">Munan</div>
                             <div class="tag-full">Abdullah All Munan</div>
@@ -659,7 +653,7 @@
     <script src="posts.js"></script>
     <script src="webcomic.js"></script>
     <script>
-        /* ── RENDER BLOG PREVIEW ─── */
+        /* â”€â”€ RENDER BLOG PREVIEW â”€â”€â”€ */
         function renderBlogPreview() {
             const grid = document.getElementById('blogPreviewGrid');
             if (typeof BLOG_POSTS === 'undefined' || !Array.isArray(BLOG_POSTS)) {
@@ -685,7 +679,7 @@
         }
         renderBlogPreview();
 
-        /* ── RENDER WEBCOMIC PREVIEW ─── */
+        /* â”€â”€ RENDER WEBCOMIC PREVIEW â”€â”€â”€ */
         function renderWebcomicPreview() {
             const grid = document.getElementById('webcomicPreviewGrid');
             if (typeof WEBCOMICS === 'undefined' || !Array.isArray(WEBCOMICS) || !WEBCOMICS.length) {
@@ -707,7 +701,7 @@
         }
         renderWebcomicPreview();
 
-        /* ── SCROLL REVEALS ─── */
+        /* â”€â”€ SCROLL REVEALS â”€â”€â”€ */
         function initHomeMotion() {
             const revealTargets = document.querySelectorAll(
                 '.section-head, .tracker, .sub-title, .util, .post, .comic, .notes-band, .connect'
@@ -738,7 +732,7 @@
         }
         initHomeMotion();
 
-        /* ── TYPING ANIMATION ─── */
+        /* â”€â”€ TYPING ANIMATION â”€â”€â”€ */
         const words = ['Developer', 'Student', 'Builder', 'Learner', 'Creator'];
         const typedEl = document.getElementById('typed');
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

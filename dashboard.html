@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="theme.js"></script>
     <script src="owner.js"></script>
-    <link rel="stylesheet" href="site.css?v=3">
+    <link rel="stylesheet" href="site.css?v=7">
     <style>
         .loading-overlay { position:fixed; inset:0; z-index:1500; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:var(--muted); font-weight:600; }
         .spin-icon { font-size:1.8rem; color:var(--lagoon); animation:spin .9s linear infinite; }
@@ -79,14 +79,14 @@
 <!-- Loading overlay -->
 <div class="loading-overlay" id="loadingOverlay" role="status">
     <i class="fas fa-circle-notch spin-icon" aria-hidden="true"></i>
-    <p>Loading your dashboard…</p>
+    <p>Loading your dashboardâ€¦</p>
 </div>
 
 <main id="main">
 <div class="wrap dash" id="pageWrap" style="display:none;">
 
     <header class="dash-head">
-        <h1 class="greeting" id="greetMsg">Good morning, <span id="greetName">—</span> 👋</h1>
+        <h1 class="greeting" id="greetMsg">Good morning, <span id="greetName">â€”</span> ðŸ‘‹</h1>
         <p class="dash-lead">Your apps and tools in one place.</p>
     </header>
 
@@ -105,8 +105,8 @@
                 </div>
 
                 <div>
-                    <div class="user-name" id="displayName">—</div>
-                    <div class="user-email" id="displayEmail">—</div>
+                    <div class="user-name" id="displayName">â€”</div>
+                    <div class="user-email" id="displayEmail">â€”</div>
                 </div>
 
                 <div class="user-provider" id="providerBadge">
@@ -118,11 +118,11 @@
                 <div class="stats-row">
                     <div class="stat-box">
                         <div class="sb-label">Member since</div>
-                        <div class="sb-val" id="memberSince">—</div>
+                        <div class="sb-val" id="memberSince">â€”</div>
                     </div>
                     <div class="stat-box">
                         <div class="sb-label">Last sign-in</div>
-                        <div class="sb-val" id="lastSignIn">—</div>
+                        <div class="sb-val" id="lastSignIn">â€”</div>
                     </div>
                 </div>
 
@@ -227,7 +227,7 @@ import { onAuthStateChanged, signOut }
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 
-// ── AUTH STATE ───────────────────────────────────────────────
+// â”€â”€ AUTH STATE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 onAuthStateChanged(auth, (user) => {
     if (!user) {
         window.location.href = "login.html";
@@ -239,7 +239,7 @@ onAuthStateChanged(auth, (user) => {
     document.getElementById('pageWrap').style.display       = 'flex';
 });
 
-// ── POPULATE ─────────────────────────────────────────────────
+// â”€â”€ POPULATE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function populateDashboard(user) {
     const name     = user.displayName || user.email.split('@')[0];
     const email    = user.email;
@@ -255,7 +255,7 @@ function populateDashboard(user) {
     nameSpan.style.color = 'var(--lagoon)';
     nameSpan.textContent = name.split(' ')[0];
     greetEl.appendChild(nameSpan);
-    greetEl.appendChild(document.createTextNode(' 👋'));
+    greetEl.appendChild(document.createTextNode(' ðŸ‘‹'));
 
     // Name & email
     document.getElementById('displayName').textContent  = user.displayName || name;
@@ -292,7 +292,7 @@ function populateDashboard(user) {
 
     // Stats
     const fmt = (ms) => {
-        if (!ms) return '—';
+        if (!ms) return 'â€”';
         return new Date(ms).toLocaleDateString('en-US', { day:'numeric', month:'short', year:'numeric' });
     };
     document.getElementById('memberSince').textContent = fmt(user.metadata?.creationTime ? new Date(user.metadata.creationTime).getTime() : null);
@@ -300,7 +300,7 @@ function populateDashboard(user) {
 }
 window.populateDashboard = populateDashboard;
 
-// ── LOGOUT ───────────────────────────────────────────────────
+// â”€â”€ LOGOUT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 window.handleLogout = async () => {
     await signOut(auth);
     localStorage.removeItem('munan_auth');

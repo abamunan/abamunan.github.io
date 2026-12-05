@@ -32,10 +32,10 @@
   width: 54px; height: 54px; padding: 0;
   display: flex; align-items: center; justify-content: center;
   border-radius: 50%;
-  border: 2px solid rgba(255,255,255,0.92);
+  border: 2px solid var(--glass-border);
   background: var(--accent);
-  color: var(--on-accent, #fff); font-size: 1.3rem;
-  box-shadow: 0 8px 22px rgba(0,0,0,0.28), 0 2px 6px rgba(0,0,0,0.18);
+  color: var(--on-accent); font-size: 1.3rem;
+  box-shadow: var(--glass-shadow);
   cursor: grab;
   /* Position comes from JS via the `translate` property; `scale` / opacity animate separately. */
   will-change: translate;
@@ -45,7 +45,7 @@
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
-[data-theme="dark"] .mtc-fab { border-color: rgba(255,255,255,0.24); }
+[data-theme="dark"] .mtc-fab { border-color: var(--glass-border-subtle); }
 /* dark: the header bar follows the page's dark header (paper surface, light text) instead of a near-white bar */
 [data-theme="dark"] .mtc-head { background: var(--surface2); color: var(--text-main); border-bottom: 1px solid var(--card-border); }
 [data-theme="dark"] .mtc-x, [data-theme="dark"] .mtc-sz { color: var(--text-main); }
@@ -54,7 +54,7 @@
 .mtc-fab:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .mtc-fab.mtc-dragging {
   cursor: grabbing; scale: 1.12;
-  box-shadow: 0 16px 34px rgba(0,0,0,0.38), 0 4px 10px rgba(0,0,0,0.22);
+  box-shadow: var(--glass-shadow-hover);
 }
 /* Over the ✕: the icon melts into it so the red ✕ stays clearly visible. */
 .mtc-fab.mtc-over { scale: 0.6; opacity: 0; }
@@ -77,7 +77,7 @@
 .mtc-drop {
   position: fixed; left: 0; right: 0; bottom: 0; height: 230px;
   z-index: 390; pointer-events: none;
-  background: linear-gradient(to top, rgba(0,0,0,0.42), rgba(0,0,0,0));
+  background: linear-gradient(to top, var(--glass-card-hover), transparent);
   opacity: 0; transition: opacity 160ms ease;
 }
 .mtc-drop.mtc-show { opacity: 1; }
@@ -87,19 +87,19 @@
   bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   width: 64px; height: 64px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(20,20,20,0.74); color: #fff; font-size: 1.5rem;
-  border: 2px solid rgba(255,255,255,0.55);
+  background: var(--glass-dock); color: var(--ink); font-size: 1.5rem;
+  border: 2px solid var(--glass-border);
   translate: 0 16px;
   transition: scale 140ms ease, background 140ms ease, border-color 140ms ease, translate 180ms ease;
 }
 .mtc-drop.mtc-show .mtc-drop-x { translate: 0 0; }
-.mtc-drop.mtc-over .mtc-drop-x { scale: 1.28; background: var(--danger); border-color: #fff; }
+.mtc-drop.mtc-over .mtc-drop-x { scale: 1.28; background: var(--danger); border-color: var(--glass-border-subtle); }
 
 .mtc-drop-label {
   position: absolute; left: 50%; transform: translateX(-50%);
   bottom: calc(96px + 64px + 12px + env(safe-area-inset-bottom, 0px));
   padding: 4px 11px; border-radius: 999px;
-  background: rgba(20,20,20,0.74); color: #fff;
+  background: var(--glass-dock); color: var(--ink);
   font: 600 0.7rem/1.3 var(--font, sans-serif); white-space: nowrap;
 }
 
@@ -112,10 +112,10 @@
 }
 .mtc-win-in {
   zoom: var(--mtc-s, 1);   /* scales everything inside the window */
-  background: var(--card-bg-solid, #fff);
+  background: var(--card-bg-solid);
   border: 1px solid var(--card-border);
-  border-radius: 18px;
-  box-shadow: 0 18px 50px rgba(0,0,0,0.32), 0 2px 10px rgba(0,0,0,0.12);
+  border-radius: var(--box-radius);
+  box-shadow: var(--glass-shadow);
   overflow: hidden;
   font-family: var(--font, 'Figtree', sans-serif);
   color: var(--text-main);
@@ -125,7 +125,7 @@
   from { transform: scale(0.55); opacity: 0; }
   to   { transform: scale(1);    opacity: 1; }
 }
-.mtc-win.mtc-moving .mtc-win-in { box-shadow: 0 26px 60px rgba(0,0,0,0.42), 0 4px 14px rgba(0,0,0,0.16); }
+.mtc-win.mtc-moving .mtc-win-in { box-shadow: var(--glass-shadow-hover); }
 
 /* Header = drag handle + close button */
 .mtc-head {
@@ -214,7 +214,7 @@
   height: 48px; padding: 0;
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg, 12px);
-  background: var(--card-bg-solid, #fff); color: var(--text-main);
+  background: var(--card-bg-solid); color: var(--text-main);
   font: 600 1.05rem/1 var(--font, sans-serif);
   cursor: pointer;
   transition: transform 80ms ease, background 120ms ease, filter 120ms ease;
@@ -236,7 +236,7 @@
 .mtc-hist {
   position: absolute; inset: 0; z-index: 2;
   display: flex; flex-direction: column; gap: 10px; padding: 10px;
-  background: var(--card-bg-solid, #fff);
+  background: var(--card-bg-solid);
 }
 .mtc-hist[hidden] { display: none; }
 .mtc-h-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

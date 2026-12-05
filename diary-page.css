@@ -46,7 +46,7 @@ header { text-align: center; padding: 14px 0 6px; }
     background: none; border: none;
     color: var(--soft); font-size: .78rem; font-weight: 700;
     letter-spacing: .09em; text-transform: uppercase;
-    cursor: pointer; position: relative; transition: color .25s ease;
+    cursor: pointer; position: relative; transition: color .25s ease; min-height:44px;
 }
 .diary-tab::after {
     content: ""; position: absolute; left: 0; right: 100%; bottom: -1px;
@@ -59,8 +59,8 @@ header { text-align: center; padding: 14px 0 6px; }
 
 .diary-view {
     display: none; animation: fadeUp .45s ease both;
-    background: var(--paper); border: 1.5px solid var(--line);
-    border-radius: var(--r-panel); padding: 34px 34px 38px;
+    background: var(--glass-card); border: 1.5px solid var(--glass-border);
+    border-radius: var(--box-radius); padding: 34px 34px 38px;
 }
 .diary-view.active { display: block; }
 
@@ -116,7 +116,7 @@ header { text-align: center; padding: 14px 0 6px; }
     outline: none; border-bottom-color: var(--lagoon); box-shadow: none; background: transparent;
 }
 .diary-section-remove {
-    width: 24px; height: 24px; flex-shrink: 0;
+    width: 44px; height: 44px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
     background: none; border: none;
     border-radius: 50%; color: var(--soft); font-size: .7rem; cursor: pointer;
@@ -155,7 +155,7 @@ header { text-align: center; padding: 14px 0 6px; }
     cursor: pointer; transition: var(--trans);
     font-family: inherit;
 }
-.diary-btn-primary { background: var(--lagoon); color: var(--on-accent); }
+.diary-btn-primary { background: var(--accent-fill); color: var(--on-accent); }
 .diary-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .diary-btn-ghost {
     background: none; border-color: transparent; color: var(--soft);

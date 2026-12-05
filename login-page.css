@@ -4,10 +4,10 @@
    ============================================================ */
 
 :root {
-    --pwd-fair: #f97316;
+    --pwd-fair: var(--warn);
 }
 :root[data-theme="dark"] {
-    --pwd-fair: #fb923c;
+    --pwd-fair: var(--warn);
 }
 
 .auth-wrap {
@@ -20,14 +20,15 @@
 .auth-card {
     width: 100%;
     max-width: 480px;
-    background: var(--paper);
-    border: 1.5px solid var(--line);
-    border-radius: var(--r-panel);
+    background: var(--glass-card);
+    border: 1.5px solid var(--glass-border);
+    border-radius: var(--box-radius);
+    box-shadow: var(--glass-shadow);
     overflow: hidden;
 }
 .auth-strip {
     height: 8px;
-    background: linear-gradient(90deg, var(--lagoon), var(--marker));
+    background: var(--accent-fill);
 }
 .auth-inner {
     padding: 30px 30px 24px;
@@ -83,12 +84,12 @@
     color: var(--ink);
 }
 .tab-btn.active {
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--accent-fill);
+    color: var(--on-accent);
 }
 :root[data-theme="dark"] .tab-btn.active {
-    background: var(--marker);
-    color: var(--on-marker);
+    background: var(--accent-fill);
+    color: var(--on-accent);
 }
 
 .auth-form {
@@ -154,8 +155,8 @@
     right: 4px;
     top: 50%;
     transform: translateY(-50%);
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     color: var(--soft);
     display: flex;
@@ -199,21 +200,21 @@
     border-radius: 999px;
     font-weight: 700;
     font-size: 1rem;
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--accent-fill);
+    color: var(--on-accent);
     transition: background var(--trans), color var(--trans);
 }
 .submit-btn:hover {
-    background: var(--lagoon);
-    color: var(--on-ink);
+    background: var(--accent-fill);
+    color: var(--on-accent);
 }
 :root[data-theme="dark"] .submit-btn {
-    background: var(--marker);
-    color: var(--on-marker);
+    background: var(--accent-fill);
+    color: var(--on-accent);
 }
 :root[data-theme="dark"] .submit-btn:hover {
-    background: var(--on-ink);
-    color: var(--ink);
+    background: var(--accent-fill);
+    color: var(--on-accent);
 }
 .google-btn {
     width: 100%;
@@ -224,14 +225,14 @@
     gap: 10px;
     border-radius: 999px;
     font-weight: 700;
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--glass-border);
     color: var(--ink);
     background: transparent;
     transition: background var(--trans), color var(--trans);
 }
 .google-btn:hover {
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--surface-inner-hover);
+    color: var(--ink);
 }
 :root[data-theme="dark"] .google-btn {
     border-color: var(--line);
@@ -242,7 +243,7 @@
 .google-btn img {
     width: 18px;
     height: 18px;
-    background: #ffffff;
+    background: var(--glass-card);
     border-radius: 50%;
     padding: 1px;
 }
