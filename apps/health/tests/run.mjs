@@ -334,6 +334,7 @@ await t('pwa files: manifest, icons, index.html links, and a precache list that 
   assert.deepEqual([png('icon-192.png'), png('icon-512.png'), png('icon-touch.png')], [[192, 192], [512, 512], [180, 180]]);
   const html = nodeFs.readFileSync(new URL('index.html', HEALTH), 'utf8');
   assert.match(html, /<link rel="manifest" href="\/apps\/health\/manifest\.json">/); assert.match(html, /rel="apple-touch-icon" href="\/apps\/health\/icon-touch\.png"/);
+  assert.match(html, /class="health-appbar-tools">[\s\S]*class="[^"]*health-home-btn"[\s\S]*id="healthThemeBtn"/, 'home link sits beside the theme toggle');
   // every same-origin file the page loads, written EXACTLY as the page writes it (the Cache API treats ?v=3 as a different file from no query)
   const pageAssets = [...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map(m => m[1]).filter(u => !u.startsWith('//') && !/manifest|icon-|touch/.test(u));
   const list = precacheList(); assert.equal(new Set(list).size, list.length, 'no duplicates');

@@ -209,6 +209,12 @@ body.money-app-body {
   gap: 10px;
 }
 
+.sidebar-utility-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Sync chip */
 .sync {
   font-size: 0.8rem;
@@ -247,7 +253,7 @@ body.money-app-body {
 }
 
 /* Theme toggle button */
-.theme-icon-btn, .mobile-theme-btn {
+.theme-icon-btn, .mobile-theme-btn, .home-icon-btn {
   width: 44px;
   height: 44px;
   border-radius: 13px;
@@ -263,11 +269,16 @@ body.money-app-body {
   transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
-.theme-icon-btn:hover, .mobile-theme-btn:hover {
+.theme-icon-btn:hover, .mobile-theme-btn:hover, .home-icon-btn:hover {
   background: var(--glass-card-hover);
   border-color: var(--lagoon);
   transform: translateY(-2px);
   color: var(--lagoon);
+}
+
+.home-icon-btn {
+  text-decoration: none;
+  flex: none;
 }
 
 .icon-sun { display: none; }

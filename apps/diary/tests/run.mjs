@@ -414,9 +414,13 @@ const clock = { t: 1_000_000 };
   ok(!/\.appbar\s*\{/.test(css), 'Diary has no top app bar');
   ok(/background-color:\s*var\(--bg\)/.test(rule('.ui-tabbar')), 'tab bar is opaque (the shared default is translucent glass)');
   const wide = css.slice(css.indexOf('@media (min-width: 900px) {\n  :root { --side-w'));
-  const side = (wide.match(/\n\s*\.ui-tabbar\s*\{([^}]*)\}/) || [])[1] || '';
-  ok(/grid-auto-flow:\s*row/.test(side) && /left:\s*0/.test(side) && /top:\s*0/.test(side) && /bottom:\s*0/.test(side) && /width:\s*var\(--side-w\)/.test(side), 'PC: tab bar becomes a vertical left sidebar');
-  ok(/#app\s*\{[^}]*padding:[^}]*calc\(var\(--side-w\)/.test(wide) && /#main\s*\{[^}]*max-width:\s*1080px/.test(wide), 'PC: content makes room for the sidebar and is wider (1080px, was 760px)');
+  const side = (wide.match(/\n\s*\.diary-sidebar\s*\{([^}]*)\}/) || [])[1] || '';
+  const tabs = (wide.match(/\n\s*\.ui-tabbar\s*\{([^}]*)\}/) || [])[1] || '';
+  ok(/position:\s*fixed/.test(side) && /top:\s*24px/.test(side) && /bottom:\s*24px/.test(side) && /width:\s*var\(--side-w\)/.test(side) && /border-radius:\s*30px/.test(side), 'PC: sidebar matches the inset glass panel layout');
+  ok(/position:\s*static/.test(tabs) && /display:\s*flex/.test(tabs) && /flex-direction:\s*column/.test(tabs), 'PC: tab bar stacks inside the sidebar panel');
+  const html = (await import('fs')).readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  ok(/class="home-icon-btn" href="\.\.\/\.\.\/index\.html"/.test(html) && /class="diary-sidebar__controls">[\s\S]*class="home-icon-btn"[\s\S]*id="mobileThemeBtn"/.test(html), 'home link sits beside the theme toggle');
+  ok(/#app\s*\{[^}]*max-width:\s*1440px[^}]*padding:[^}]*calc\(var\(--side-w\)/.test(wide) && /#main\s*\{[^}]*max-width:\s*1080px/.test(wide), 'PC: centered content makes room for the sidebar and stays wider (1080px)');
   ok(!/min-width:\s*900px\)\s*\{\s*\.ui-tabbar\s*\{\s*left:\s*50%/.test(css), 'old floating-pill tab bar is gone');
   ok(/\.dt-month\s*\{[^}]*top:\s*0/.test(css), 'month headers stick to the very top (under the app bar)');
 }
