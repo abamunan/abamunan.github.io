@@ -154,7 +154,6 @@
             -webkit-backdrop-filter: blur(22px) saturate(145%);
             backdrop-filter: blur(22px) saturate(145%);
             transform-style: preserve-3d;
-            will-change: transform;
             animation: home-card-float 7s .9s ease-in-out infinite;
         }
         body.home-glass .tag-card > * {
@@ -179,12 +178,13 @@
             -webkit-mask-composite: xor;
             mask-composite: exclude;
             pointer-events: none;
-            animation: home-border-sweep 5s linear infinite;
+            animation: home-border-pulse 5s ease-in-out infinite;
         }
-        body.home-glass .tag-card:hover {
-            animation-play-state: paused;
-            transform: rotate(0) translateY(-8px) rotateX(2deg) rotateY(-3deg);
-            box-shadow: var(--glass-shadow-hover), 12px 12px 0 var(--border-inner);
+        @media (hover: hover) and (pointer: fine) {
+            body.home-glass .tag-card:hover {
+                animation-play-state: paused;
+                transform: rotate(0) translateY(-8px) rotateX(2deg) rotateY(-3deg);
+            }
         }
         body.home-glass .tag-card::before {
             background: color-mix(in srgb, var(--ink) 70%, transparent);
@@ -192,7 +192,6 @@
         body.home-glass .profile-photo {
             border-color: var(--home-glass-line);
             border-radius: 17px;
-            animation: home-photo-pulse 4s ease-in-out infinite;
         }
         @keyframes home-copy-in {
             from { opacity: 0; transform: translateX(-34px); }
@@ -207,32 +206,18 @@
             to { opacity: 1; transform: translateY(0) rotate(0); }
         }
         @keyframes home-card-float {
-            0%, 100% {
-                transform: rotate(-2deg) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
-                box-shadow: var(--home-glass-shadow), 10px 10px 0 color-mix(in srgb, var(--marker) 72%, transparent);
-            }
-            25% {
-                transform: rotate(-1deg) translate3d(7px, -10px, 0) rotateX(1deg) rotateY(-2deg) scale(1.012);
-            }
-            50% {
-                transform: rotate(1deg) translate3d(0, -23px, 0) rotateX(-2deg) rotateY(3deg) scale(1.025);
-                box-shadow: var(--glass-shadow-hover), 13px 13px 0 var(--border-inner);
-            }
-            75% {
-                transform: rotate(-1deg) translate3d(-7px, -10px, 0) rotateX(1deg) rotateY(-2deg) scale(1.012);
-            }
+            0%, 100% { translate: 0 0; }
+            25% { translate: 7px -10px; }
+            50% { translate: 0 -20px; }
+            75% { translate: -7px -10px; }
         }
         @keyframes home-card-content-in {
             from { opacity: 0; transform: translate3d(0, 16px, 25px); }
             to { opacity: 1; transform: translate3d(0, 0, 0); }
         }
-        @keyframes home-border-sweep {
-            from { background-position: 220% 0; }
-            to { background-position: -40% 0; }
-        }
-        @keyframes home-photo-pulse {
-            0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lagoon) 0%, transparent); }
-            50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--lagoon) 10%, transparent); }
+        @keyframes home-border-pulse {
+            0%, 100% { opacity: .35; }
+            50% { opacity: .8; }
         }
         body.home-glass .section {
             padding: 88px 0 10px;
@@ -357,7 +342,6 @@
         body.home-glass .connect {
             position: relative;
             overflow: hidden;
-            will-change: transform;
         }
         body.home-glass .tracker::after,
         body.home-glass .post::after,

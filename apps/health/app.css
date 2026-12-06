@@ -2,10 +2,22 @@
 body.v2{background:var(--bg-gradient);background-attachment:fixed;color:var(--ink);font-family:var(--body);letter-spacing:-.01em}
 #app{width:min(100%,1200px);margin:0 auto;padding:calc(var(--sat) + 18px) 16px calc(var(--tabbar-h) + var(--sab) + 28px)}
 #main{outline:none;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
-.appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 18px}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 18px;flex-wrap:wrap}
 .appbar h1{font:800 1.5rem var(--display);letter-spacing:-.02em;white-space:nowrap}
+.health-appbar-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.health-icon-btn{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid var(--glass-border);border-radius:13px;background:var(--glass-surface);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);color:var(--ink);box-shadow:var(--glass-shadow);cursor:pointer;transition:transform .18s ease,border-color .18s ease,color .18s ease}
+.health-icon-btn:hover{transform:translateY(-2px);border-color:var(--lagoon);color:var(--lagoon)}
+.health-home-btn{text-decoration:none}
+.health-theme-btn .icon-sun{display:none}.health-theme-btn .icon-moon{display:block}
+:root[data-theme="dark"] .health-theme-btn .icon-sun{display:block}
+:root[data-theme="dark"] .health-theme-btn .icon-moon{display:none}
 .sync{font-size:.8rem;font-weight:600;color:var(--soft);border:var(--bw) solid var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}
 .sync--wait{color:var(--warn);border-color:var(--warn)}
+.health-sidebar-head{display:none}
+.health-sidebar-mark{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:15px;background:var(--accent-fill);color:var(--on-accent);box-shadow:var(--glass-shadow)}
+.health-sidebar-mark svg{width:23px;height:23px}
+.health-sidebar-kicker{margin:0;color:var(--lagoon);font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.health-sidebar-head h2{margin:0;font:800 1.4rem/1.1 var(--display);letter-spacing:-.03em}
 .card{background:var(--glass-card);border:1px solid var(--glass-border);border-radius:var(--box-radius);padding:22px 24px;display:grid;gap:10px;box-shadow:var(--glass-shadow);position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0 12% auto;height:1px;background:var(--glass-border-subtle);opacity:.7}
 .card--row{grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
@@ -105,14 +117,17 @@ body.v2{background:var(--bg-gradient);background-attachment:fixed;color:var(--in
   #main{gap:18px}
 }
 @media (min-width:1100px){
-  #app{width:100%;max-width:none;margin:0;padding:28px 56px 40px 292px}
+  #app{width:100%;max-width:1440px;margin:0 auto;padding:24px 56px 40px 342px}
   .appbar,#main{max-width:1120px;margin-inline:auto}
   .appbar{padding-top:0}
-  #tabbar.ui-tabbar{position:fixed;left:20px;top:20px;right:auto;bottom:20px;width:236px;height:auto;display:grid;grid-auto-flow:row;grid-auto-rows:minmax(48px,auto);grid-auto-columns:none;align-content:start;justify-items:stretch;padding:18px 12px;border:1px solid var(--glass-border);border-radius:24px;box-shadow:var(--glass-shadow);gap:4px}
-  #tabbar .ui-tab{min-height:48px;flex-direction:row;justify-content:flex-start;padding:0 16px;gap:12px;border-radius:14px;font-size:.82rem}
-  #tabbar .ui-tab.is-active{background:var(--lagoon-tint)}
-  #tabbar .ui-tab.is-active::before{top:10px;bottom:10px;left:-12px;right:auto;width:3px;height:auto;border-radius:0 3px 3px 0}
-  #tabbar .ui-tab__icon svg{width:21px;height:21px}
+  #tabbar.ui-tabbar{position:fixed;left:max(28px,calc((100vw - 1440px)/2 + 28px));top:24px;right:auto;bottom:24px;width:286px;height:auto;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:28px 20px 20px;background:var(--glass-card);border:1px solid var(--glass-border);border-radius:30px;box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);overflow-y:auto}
+  .health-sidebar-head{display:flex;align-items:center;gap:12px;padding:6px 8px 20px;border-bottom:1px solid var(--line)}
+  #tabbar .ui-tab{min-height:48px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:0 16px;border:1px solid transparent;border-radius:14px;font-size:.94rem;text-align:left}
+  #tabbar .ui-tab:hover{background:var(--lagoon-tint);color:var(--ink);transform:translateX(4px);border-color:var(--line)}
+  #tabbar .ui-tab.is-active{background:var(--tab-active-bg);color:var(--tab-active-text);border-color:var(--glass-border);font-weight:800;box-shadow:var(--tab-active-shadow)}
+  #tabbar .ui-tab.is-active:hover{transform:none}
+  #tabbar .ui-tab.is-active::before{top:10px;bottom:10px;left:0;right:auto;width:4px;height:auto;border-radius:0 4px 4px 0;background:var(--lagoon)}
+  #tabbar .ui-tab__icon svg{width:22px;height:22px;flex:none}
 }
 @media (hover:hover) and (min-width:700px){
   .card,.mrow,.mrow2,.chip,.ui-btn,.ui-icon-btn{transition:box-shadow .2s ease,background-color .2s ease,border-color .2s ease}

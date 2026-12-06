@@ -18,12 +18,14 @@ body.diary-app-body { margin: 0; background: var(--bg-gradient); background-atta
 .brand-kicker { margin: 0; color: var(--lagoon); font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .diary-sidebar h1 { margin: 0; font: 800 1.45rem var(--display); letter-spacing: -0.03em; line-height: 1.1; }
 .diary-sidebar__bottom { position: fixed; right: 16px; bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom, 0px)); z-index: 55; display: flex; align-items: center; gap: 10px; }
-.sync { font-size: .8rem; font-weight: 600; color: var(--soft); background: var(--glass-surface, var(--paper)); border: 1px solid var(--glass-border, var(--line)); backdrop-filter: var(--glass-blur, blur(12px)); -webkit-backdrop-filter: var(--glass-blur, blur(12px)); border-radius: 99px; padding: 5px 12px; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.diary-sidebar__controls { display: flex; align-items: center; gap: 8px; }
+.sync { font-size: .8rem; font-weight: 600; color: var(--soft); background: var(--glass-surface, var(--paper)); border: 1px solid var(--glass-border, var(--line)); backdrop-filter: var(--glass-blur, blur(12px)); -webkit-backdrop-filter: var(--glass-blur, blur(12px)); border-radius: 99px; padding: 5px 12px; max-width: min(190px, calc(100vw - 152px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .sync::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); flex: none; }
 .sync--wait { color: var(--warn); }
 .sync--wait::before { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
-.theme-icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--glass-border, var(--line)); background: var(--glass-surface, var(--paper)); backdrop-filter: var(--glass-blur, blur(12px)); -webkit-backdrop-filter: var(--glass-blur, blur(12px)); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: var(--glass-shadow, none); transition: all .2s ease; }
-.theme-icon-btn:hover { background: var(--glass-card-hover, var(--paper)); border-color: var(--lagoon); transform: translateY(-2px); color: var(--lagoon); }
+.theme-icon-btn, .home-icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--glass-border, var(--line)); background: var(--glass-surface, var(--paper)); backdrop-filter: var(--glass-blur, blur(12px)); -webkit-backdrop-filter: var(--glass-blur, blur(12px)); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: var(--glass-shadow, none); transition: all .2s ease; }
+.home-icon-btn { text-decoration: none; flex: none; }
+.theme-icon-btn:hover, .home-icon-btn:hover { background: var(--glass-card-hover, var(--paper)); border-color: var(--lagoon); transform: translateY(-2px); color: var(--lagoon); }
 .theme-icon-btn .icon-moon { display: none; } .theme-icon-btn.is-dark .icon-sun { display: none; } .theme-icon-btn.is-dark .icon-moon { display: block; }
 
 /* ---- tab bar (shared ui-tabbar): bottom bar on phones, left sidebar on PC (see the Layout block at the end) ---- */
@@ -271,21 +273,21 @@ body.diary-locked > *:not(.dl) { visibility: hidden !important; }
 .mm-list { display: grid; gap: 12px; align-items: start; }
 
 @media (min-width: 900px) {
-  :root { --side-w: 232px; }
-  #app { max-width: none; margin: 0; padding: 0 40px 56px calc(var(--side-w) + 40px); }
-  .diary-sidebar__head { display: flex; position: fixed; top: 30px; left: 30px; z-index: 51; }
-  .diary-sidebar__bottom { left: 30px; right: auto; bottom: 28px; }
+  :root { --side-w: 286px; }
+  #app { width: 100%; max-width: 1440px; margin: 0 auto; padding: 24px 40px 56px calc(var(--side-w) + 56px); }
+  .diary-sidebar { position: fixed; left: max(28px, calc((100vw - 1440px) / 2 + 28px)); top: 24px; bottom: 24px; z-index: 85; width: var(--side-w); display: flex; flex-direction: column; gap: 16px; overflow-y: auto; padding: 28px 20px 20px; background: var(--glass-card); border: 1px solid var(--glass-border); border-radius: 30px; box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  .diary-sidebar__head { display: flex; position: static; padding: 6px 8px 20px; border-bottom: 1px solid var(--line); }
+  .diary-sidebar__bottom { position: static; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); justify-content: space-between; }
+  .diary-sidebar__bottom .sync { max-width: 126px; }
   #main { max-width: 1080px; margin: 0 auto; }
 
-  /* the shared bottom tab bar becomes a vertical sidebar */
-  .ui-tabbar { top: 0; bottom: 0; left: 0; right: auto; width: var(--side-w); grid-auto-flow: row; grid-auto-columns: auto; align-content: start; gap: 6px;
-    padding: 96px 14px 24px; border-top: 0; border-right: var(--bw, 1.5px) solid var(--line); overflow-y: auto; }
+  .ui-tabbar { position: static; width: 100%; height: auto; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 6px 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; }
   .ui-tabbar::before { content: none; }
-  .ui-tab { flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 48px; padding: 0 16px; border-radius: 14px; font-size: .95rem; text-align: left; }
+  .ui-tab { flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 48px; padding: 0 16px; border: 1px solid transparent; border-radius: 14px; font-size: .95rem; text-align: left; }
   .ui-tab__icon svg { width: 22px; height: 22px; }
-  .ui-tab:hover { background: color-mix(in srgb, var(--lagoon) 8%, transparent); }
-  .ui-tab.is-active { background: color-mix(in srgb, var(--lagoon) 13%, transparent); }
-  .ui-tab.is-active::before { top: 12px; bottom: 12px; left: 0; right: auto; width: 4px; height: auto; border-radius: 0 4px 4px 0; }
+  .ui-tab:hover { background: var(--lagoon-tint); border-color: var(--line); }
+  .ui-tab.is-active { background: var(--tab-active-bg); color: var(--tab-active-text); border-color: var(--glass-border); box-shadow: var(--tab-active-shadow); }
+  .ui-tab.is-active::before { top: 10px; bottom: 10px; left: 0; right: auto; width: 4px; height: auto; border-radius: 0 4px 4px 0; background: var(--lagoon); }
   .ui-toast-host { left: calc(var(--side-w) + 12px); bottom: 24px; }
   .dy-fab { right: 40px; bottom: 36px; }
 
