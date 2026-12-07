@@ -30,11 +30,11 @@ function paintNav() {
 
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
-  if (g) { goTab(g.dataset.go, g.dataset.subtabGo); return; }
+  if (g) { window.goTab(g.dataset.go, g.dataset.subtabGo); return; }
   const s = e.target.closest('.subnav button');
   if (s) { subs[curPane] = s.dataset.subtab; paintNav(); return; }
-  if (e.target.closest('#backBtn')) goTab(prevPane === 'settings' ? 'home' : prevPane);
-  if (e.target.closest('#syncStatusBtn')) goTab('settings');
+  if (e.target.closest('#backBtn')) window.goTab(prevPane === 'settings' ? 'home' : prevPane);
+  if (e.target.closest('#syncStatusBtn')) window.goTab('settings');
 });
 
 // Toast Notifications

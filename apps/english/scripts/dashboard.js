@@ -18,7 +18,7 @@ function coachPlan() {
 function coachUI() {
   const c = coachPlan();
   $('coach').innerHTML = `<b>${esc(c.title)}</b><br>${esc(c.text)}`;
-  $('coachGo').onclick = () => goTab(c.action[0], c.action[1]);
+  $('coachGo').onclick = () => window.goTab(c.action[0], c.action[1]);
 }
 
 function skillInsightUI() {
@@ -190,7 +190,7 @@ function render() {
   cells.forEach(c => {
     c.onclick = () => {
       load(c.dataset.d);
-      goTab('today', 'log');
+      window.goTab('today', 'log');
     };
     c.onkeydown = ev => {
       let targetDate = null;
@@ -201,7 +201,7 @@ function render() {
       else if (ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();
         load(c.dataset.d);
-        goTab('today', 'log');
+        window.goTab('today', 'log');
         return;
       }
       if (targetDate) {
