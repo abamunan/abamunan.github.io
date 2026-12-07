@@ -5,6 +5,7 @@
   const OTHER = ['days', 'vocab', 'mist', 'cards', 'reviews'];
   // Use incremental reads between periodic full pulls to catch clock-skewed updates.
   const SKEW_MS = 15 * 60 * 1000, FULL_PULL_EVERY_MS = 6 * 60 * 60 * 1000;
+  const SYNC_TIMEOUT_MS = 15000;
   const T = {
     ok: 'Synced',
     saving: 'Saving…',
@@ -15,8 +16,18 @@
   const ov = $('cloudOv');
   const dots = [$('syncDot'), $('syncDot2')];
 
-  let fs, am, auth, db, uid = null, ready = false, timer = null, pushing = false, again = false, lastPull = 0, retry = null, failed = false, authWatching = false, firebaseLoading = null;
+  let fs, am, auth, db, uid = null, ready = false, timer = null, pushing = false, again = false, lastPull = 0, retry = null, failed = false, authWatching = false, firebaseLoading = null, authStateReady = null;
   let lastDays = {}, lastG = {};
+
+  function withTimeout(promise, label) {
+    let timer;
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timed out after ${SYNC_TIMEOUT_MS / 1000}s`)), SYNC_TIMEOUT_MS);
+      })
+    ]).finally(() => clearTimeout(timer));
+  }
 
   const status = (k, t) => {
     dots.forEach(d => { if (d) d.className = 'sdot ' + k; });
@@ -131,10 +142,10 @@
     const full = last === null || started - last >= 24 * 60 * 60 * 1000 || started - lastFull >= FULL_PULL_EVERY_MS;
     const days = fs.collection(db, 'users', uid, 'english_days');
     const daysQuery = full ? days : fs.query(days, fs.where('updated', '>', last - SKEW_MS));
-    const [ds, ...gs] = await Promise.all([
+    const [ds, ...gs] = await withTimeout(Promise.all([
       fs.getDocs(daysQuery),
       ...GROUPS.map(g => fs.getDoc(fs.doc(db, 'users', uid, 'english_meta', g)))
-    ]);
+    ]), 'Cloud data load');
     const rd = {};
     ds.docs.forEach(x => {
       const v = x.data();
@@ -257,33 +268,46 @@
         refreshUI(false);
         push();
       } catch (e) {
-        status('off', T.off);
+        console.error('Cloud pull retry failed', e);
+        status('err', navigator.onLine ? T.err : T.off);
         retryPull();
       }
     }, 20000);
   }
 
   async function loadFirebase() {
-    if (fs) return;
+    if (fs) {
+      await withTimeout(authStateReady, 'Firebase authentication');
+      return;
+    }
     if (!firebaseLoading) {
       firebaseLoading = (async () => {
-        const [a, b, c] = await Promise.all([
+        const [a, b, c] = await withTimeout(Promise.all([
           import('../../../firebase-config.js'),
           import(FB + 'firebase-auth.js'),
           import(FB + 'firebase-firestore.js')
-        ]);
+        ]), 'Firebase SDK load');
         auth = a.auth;
         db = a.db;
         fs = c;
         am = b;
         if (!authWatching) {
           authWatching = true;
-          am.onAuthStateChanged(auth, handleAuthState);
+          authStateReady = new Promise((resolve, reject) => {
+            am.onAuthStateChanged(auth, user => {
+              resolve();
+              void handleAuthState(user).catch(e => {
+                console.error('Auth state handling failed', e);
+                status('err', T.err);
+              });
+            }, reject);
+          });
         }
       })();
     }
     try {
-      await firebaseLoading;
+      await withTimeout(firebaseLoading, 'Firebase initialization');
+      await withTimeout(authStateReady, 'Firebase authentication');
     } finally {
       firebaseLoading = null;
     }
@@ -313,7 +337,7 @@
       if (changed) refreshUI(true);
     } catch (e) {
       console.error('First cloud pull failed', e);
-      status('off', T.off);
+      status('err', navigator.onLine ? T.err : T.off);
       retryPull();
     }
     if (ready) push();
@@ -343,7 +367,7 @@
       }
     } catch (e) {
       console.error('Manual sync failed', e);
-      status('err', T.err);
+      status('err', navigator.onLine ? T.err : T.off);
     }
   };
 
@@ -386,7 +410,7 @@
       await loadFirebase();
     } catch (e) {
       console.error('Firebase failed to load', e);
-      status('off', T.off);
+      status('err', navigator.onLine ? T.err : T.off);
       hideOv();
       return;
     }
