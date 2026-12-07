@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="/">
+<title>English Fluency Tracker | Munan.hub</title>
+<meta name="description" content="Track your daily English practice: reading, summarising, listening and speaking, with streaks, scores, spaced repetition and cloud sync.">
+<meta name="theme-color" content="#0A6F48">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="canonical" href="https://munan.me/apps/english/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://munan.me/apps/english/">
+<meta property="og:site_name" content="Munan.hub">
+<meta property="og:title" content="English Fluency Tracker | Munan.hub">
+<meta property="og:description" content="Track your daily English practice with streaks, scores, spaced repetition and cloud sync.">
+<meta property="og:image" content="https://munan.me/Image.jpeg">
+<meta name="twitter:card" content="summary">
+    <meta name="twitter:image" content="https://munan.me/Image.jpeg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<script src="theme.js"></script>
+<script src="owner.js"></script>
+<link rel="stylesheet" href="site.css?v=8">
+<link rel="stylesheet" href="app.css?v=4">
+
+<link rel="stylesheet" href="apps/english/style.css?v=4">
+</head>
+<body class="v2 app app-et">
+<a class="skip" href="/apps/english/index.html#main">Skip to content</a>
+
+<div class="shell">
+  <!-- Top App Bar -->
+  <header class="top">
+    <div class="in">
+      <h1>
+        <span>English Fluency Tracker</span>
+        <span class="badge-sub">365 Days</span>
+      </h1>
+      <button type="button" class="sync-badge" id="syncStatusBtn" title="Cloud Sync Status" aria-label="Cloud Sync Status">
+        <span class="sdot" id="syncDot"></span>
+        <span class="note" id="syncTxtShort">Synced</span>
+      </button>
+      <span class="pill flame" title="Current Day Streak">🔥 <b id="hStreak">0</b></span>
+      <button type="button" class="ghost ib" id="lg" title="Switch Language" aria-label="Switch Language">বাংলা</button>
+      <button type="button" class="ghost ib" id="th" title="Toggle Theme" aria-label="Toggle Theme">🌓</button>
+      <button type="button" class="ghost ib gear" data-go="settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- PANE: HOME -->
+    <section class="pane" data-pane="home" role="region" aria-label="Home Overview">
+      <div class="card hero">
+        <h2>Today's Mission</h2>
+        <div class="hero-title">30 Minutes to Fluency</div>
+        <div class="hero-desc">Read an article → Write a summary → Listen to AI critique → Speak about it out loud. Repeat daily for 365 sessions.</div>
+        <div class="actions">
+          <button type="button" data-go="today" data-subtab-go="log">
+            <span>Start Today's Session</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="ghost" data-go="practice" data-subtab-go="quiz">Daily Flashcard Quiz</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Journey Stats</h2>
+        <div class="stats">
+          <div class="stat"><b id="sDone">0</b><span>Sessions Done</span></div>
+          <div class="stat"><b id="sStreak">0</b><span>Day Streak</span></div>
+          <div class="stat"><b id="sMin">0</b><span>Total Minutes</span></div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar"><i id="prog" style="width: 0%"></i></div>
+        </div>
+        <div class="note" id="progTxt">Day 1 of 365 · 0/365 sessions · 365 to go</div>
+        <div id="dueTxt" style="font-weight: 600; margin-top: 6px"></div>
+        <div id="owed"></div>
+        <div id="plan"></div>
+      </div>
+
+      <div class="card coach-card">
+        <h2>Smart Daily Coach <span class="note" style="text-transform:none;font-weight:normal">Personalized next step</span></h2>
+        <div id="coach" class="note">Complete a session to get a recommendation.</div>
+        <button type="button" class="ghost sm" id="coachGo" style="margin-top:10px">Start recommendation</button>
+      </div>
+
+      <div class="card">
+        <h2>Level &amp; Target Milestone</h2>
+        <div id="lvl" style="font-weight: 700; font-size: 16px; margin-bottom: 6px">Level estimate: add AI scores to see it</div>
+        <div class="cefr-track" id="cefrLadder">
+          <div class="cefr-step" data-cefr="A1">A1</div>
+          <div class="cefr-step" data-cefr="A2">A2</div>
+          <div class="cefr-step" data-cefr="B1">B1</div>
+          <div class="cefr-step" data-cefr="B2">B2</div>
+          <div class="cefr-step active" data-cefr="C1">C1</div>
+          <div class="cefr-step" data-cefr="C2">C2</div>
+        </div>
+        <div class="row" style="margin-top: 10px; align-items: center">
+          <label class="note" style="margin: 0">Goal Level:
+            <select id="goal" style="width: auto; display: inline-block; margin-left: 6px">
+              <option>B1</option>
+              <option>B2</option>
+              <option selected>C1</option>
+              <option>C2</option>
+            </select>
+          </label>
+        </div>
+        <div id="badges" style="margin-top: 12px"></div>
+      </div>
+
+      <div class="card">
+        <h2>Journey Map <span class="note" style="text-transform: none; font-weight: normal">(365-day practice grid · tap a day)</span></h2>
+        <div class="grid" id="grid" role="grid" aria-label="365-day journey map"></div>
+        <div class="grid-legend">
+          <span><span class="legend-swatch" style="background: var(--ac)"></span> Done (4 steps)</span>
+          <span><span class="legend-swatch" style="background: var(--ac2); border: 1px solid var(--ac)"></span> In Progress</span>
+          <span><span class="legend-swatch" style="background: color-mix(in srgb, var(--warn) 35%, var(--line))"></span> Missed</span>
+          <span><span class="legend-swatch" style="background: #0284c7"></span> Frozen</span>
+          <span><span class="legend-swatch" style="border: 2px solid var(--ink); background: transparent"></span> Selected</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Streak Freeze <span class="note" style="text-transform: none; font-weight: normal">(Emergency Lifeline)</span></h2>
+        <div id="fz"></div>
+      </div>
+    </section>
+
+    <!-- PANE: TODAY -->
+    <section class="pane" data-pane="today" role="region" aria-label="Today's Practice" hidden>
+      <div class="subnav" role="tablist">
+        <button type="button" role="tab" data-subtab="log" class="on" aria-selected="true" aria-controls="sub-log">Session Log</button>
+        <button type="button" role="tab" data-subtab="timer" aria-selected="false" aria-controls="sub-timer">Study Timer</button>
+        <button type="button" role="tab" data-subtab="listen" aria-selected="false" aria-controls="sub-listen">Read Aloud</button>
+        <button type="button" role="tab" data-subtab="record" aria-selected="false" aria-controls="sub-record">Recorder</button>
+      </div>
+
+      <!-- Sub: Log -->
+      <div class="sub" data-sub="log" id="sub-log" role="tabpanel">
+        <div class="card">
+          <h2>Session Details</h2>
+          <div class="row" style="align-items: center">
+            <label class="note">Date
+              <input type="date" id="date">
+            </label>
+            <div class="flex" style="margin-top: 18px">
+              <button type="button" class="ghost sm" id="quickToday">Today</button>
+              <button type="button" class="ghost sm" id="quickYest">Yesterday</button>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px">
+            <label class="step"><input type="checkbox" id="read"> <span>1. Read an article</span></label>
+            <label class="step"><input type="checkbox" id="sum"> <span>2. Write a summary</span></label>
+            <label class="step"><input type="checkbox" id="listen"> <span>3. Listen to AI read it back</span></label>
+            <label class="step"><input type="checkbox" id="speak"> <span>4. Speak about the topic</span></label>
+          </div>
+
+          <div class="row" style="margin-top: 12px">
+            <label class="note">Minutes Practiced
+              <input type="number" id="mins" min="0" max="300" placeholder="30" aria-label="Minutes studied">
+            </label>
+            <label class="note">Topic
+              <input type="text" id="topic" placeholder="e.g. Climate policy, Artificial Intelligence" aria-label="Topic">
+            </label>
+          </div>
+
+          <label class="note" style="display: block; margin-top: 10px">Article Title / URL
+            <input type="text" id="title" placeholder="e.g. BBC News article title or link" aria-label="Article title">
+          </label>
+
+          <label class="note" style="display: block; margin-top: 12px">My Written Summary <span id="w1" style="font-weight: 700; color: var(--ac)"></span>
+            <textarea id="text" rows="6" placeholder="Write your own summary of the article here in English..." aria-label="Written summary"></textarea>
+            <button type="button" class="ghost sm" data-sayid="text" style="margin-top: 8px">🔊 Listen to Summary</button>
+          </label>
+
+          <label class="note" style="display: block; margin-top: 12px">What I Said (Speaking transcript / key points) <span id="w2" style="font-weight: 700; color: var(--ac)"></span>
+            <textarea id="talk" rows="5" placeholder="Type or paste what you spoke about the topic..." aria-label="Speaking transcript"></textarea>
+            <button type="button" class="ghost sm" data-sayid="talk" style="margin-top: 8px">🔊 Listen to Transcript</button>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>AI Evaluation &amp; Scores (1–100)</h2>
+          <div id="scores"></div>
+
+          <label class="note" style="display: block; margin-top: 12px">Paste AI Feedback (Scores Auto-fill)
+            <textarea id="fb" rows="3" placeholder="Paste response from Claude or ChatGPT (e.g. Grammar: 75/100, Vocabulary: 80/100...)" aria-label="Paste AI feedback"></textarea>
+          </label>
+          <div class="flex" style="margin-top: 8px">
+            <button type="button" class="ghost" id="fill">Auto-fill Scores</button>
+          </div>
+
+          <label class="note" style="display: block; margin-top: 14px">Or Upload the AI Report File (.json)
+            <input type="file" id="rf" accept=".json,.txt,application/json,text/plain" style="margin-top: 6px">
+          </label>
+
+          <label class="note" style="display: block; margin-top: 12px">Key Feedback &amp; Mistakes to Remember
+            <textarea id="notes" rows="3" placeholder="Write grammar rules, mispronounced words, or vocabulary to review..." aria-label="Feedback and notes"></textarea>
+          </label>
+
+          <div id="tgt" style="margin-top: 12px"></div>
+          <div id="ws" style="margin-top: 10px"></div>
+        </div>
+
+        <div class="card">
+          <div class="flex" style="align-items: center">
+            <button id="save">Save Session</button>
+            <button type="button" class="ghost" id="copyP">Copy AI Evaluation Prompt</button>
+          </div>
+          <div class="note" id="msg" style="margin-top: 8px; font-weight: 600" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- Sub: Timer -->
+      <div class="sub" data-sub="timer" id="sub-timer" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Practice Timer</h2>
+          <div class="tt" id="tt">30:00</div>
+          <div class="row" style="margin-top: 12px; align-items: center">
+            <select id="tsel" aria-label="Timer Duration Selection">
+              <option value="30">Full Session · 30 min</option>
+              <option value="10">Read Article · 10 min</option>
+              <option value="8">Write Summary · 8 min</option>
+              <option value="4">Listen Aloud · 4 min</option>
+              <option value="8">Speak Aloud · 8 min</option>
+              <option value="5">Quick Practice · 5 min</option>
+            </select>
+            <div class="flex">
+              <button id="tgo">Start</button>
+              <button class="ghost" id="trs">Reset</button>
+            </div>
+          </div>
+          <div class="note" style="margin-top: 10px">When time completes, minutes are automatically credited to today's log.</div>
+          <div class="note" id="tmMirror" style="margin-top: 8px; font-weight: 700; color: var(--ac)"></div>
+        </div>
+      </div>
+
+      <!-- Sub: Listen -->
+      <div class="sub" data-sub="listen" id="sub-listen" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Text-To-Speech Settings</h2>
+          <div class="row">
+            <label class="note">Voice
+              <select id="vsel" aria-label="Voice Selection"></select>
+            </label>
+            <label class="note">Speed
+              <select id="rsel" aria-label="Speech Speed">
+                <option value="0.7">0.7x (Slow)</option>
+                <option value="0.85">0.85x (Learner)</option>
+                <option value="1" selected>1.0x (Natural)</option>
+              </select>
+            </label>
+          </div>
+          <div class="flex" style="margin-top: 12px">
+            <button type="button" class="ghost" id="sstop">⏹ Stop Speech</button>
+          </div>
+          <div class="note" id="sayMsg" style="margin-top: 8px">Tap 🔊 Listen next to your summary, transcript, words or mistakes.</div>
+        </div>
+      </div>
+
+      <!-- Sub: Record -->
+      <div class="sub" data-sub="record" id="sub-record" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Speaking Recorder</h2>
+          <div class="flex">
+            <button id="rbtn">● Record</button>
+          </div>
+          <div class="note" id="rmsg" style="margin-top: 8px">Recordings stay in browser memory and are lost when you reload the page.</div>
+          <div id="rpl" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE: PRACTICE -->
+    <section class="pane" data-pane="practice" role="region" aria-label="Practice Hub" hidden>
+      <div class="subnav" role="tablist">
+        <button type="button" role="tab" data-subtab="quiz" class="on" aria-selected="true" aria-controls="sub-quiz">Spaced Quiz</button>
+        <button type="button" role="tab" data-subtab="dictation" aria-selected="false" aria-controls="sub-dictation">Dictation</button>
+        <button type="button" role="tab" data-subtab="cloze" aria-selected="false" aria-controls="sub-cloze">Cloze Test</button>
+        <button type="button" role="tab" data-subtab="shadowing" aria-selected="false" aria-controls="sub-shadowing">Shadowing</button>
+      </div>
+
+      <div class="sub" data-sub="quiz" id="sub-quiz" role="tabpanel">
+        <div class="card">
+          <h2>Daily Spaced Repetition Quiz</h2>
+          <div id="qz"></div>
+        </div>
+      </div>
+
+      <div class="sub" data-sub="dictation" id="sub-dictation" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Dictation Studio</h2>
+          <div class="note" style="margin-bottom: 8px">Listen carefully, type what you hear, and check for spelling and grammar precision.</div>
+          <div id="dc"><button id="dn">Start Dictation</button></div>
+        </div>
+      </div>
+
+      <div class="sub" data-sub="cloze" id="sub-cloze" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Cloze Vocabulary Test</h2>
+          <div class="note" style="margin-bottom: 8px">Fill in the missing word from your vocabulary notebook in real context.</div>
+          <div id="cc"><button id="cn">Start Cloze Test</button></div>
+        </div>
+      </div>
+
+      <div class="sub" data-sub="shadowing" id="sub-shadowing" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Shadowing Laboratory</h2>
+          <div class="note" style="margin-bottom: 8px">Listen to native model audio, mimic cadence and tone, and compare side-by-side.</div>
+          <div id="sh"><button class="ghost" id="sn">Start Shadowing</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE: PROGRESS -->
+    <section class="pane" data-pane="progress" role="region" aria-label="Progress & Analytics" hidden>
+      <div class="subnav" role="tablist">
+        <button type="button" role="tab" data-subtab="overview" class="on" aria-selected="true" aria-controls="sub-overview">Overview</button>
+        <button type="button" role="tab" data-subtab="goals" aria-selected="false" aria-controls="sub-goals">Targets</button>
+        <button type="button" role="tab" data-subtab="review" aria-selected="false" aria-controls="sub-review">Review &amp; Share</button>
+      </div>
+
+      <div class="sub" data-sub="overview" id="sub-overview" role="tabpanel">
+        <div class="card">
+          <h2>Score Trend <span class="note" style="text-transform: none; font-weight: normal">(Last 30 Sessions)</span></h2>
+          <svg id="chart" viewBox="0 0 300 120" preserveAspectRatio="none" style="width: 100%; height: 140px; margin: 10px 0"></svg>
+          <div id="avgs" class="note" style="font-weight: 600"></div>
+          <div id="skillInsights" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card">
+          <h2>Skill Radar <span class="note" style="text-transform: none; font-weight: normal">(5 Dimensions)</span></h2>
+          <div id="rd"></div>
+        </div>
+      </div>
+
+      <div class="sub" data-sub="goals" id="sub-goals" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Daily Target Configuration</h2>
+          <div id="tset"></div>
+        </div>
+
+        <div class="card">
+          <h2>Monthly Milestone Progress</h2>
+          <div id="ms"></div>
+        </div>
+      </div>
+
+      <div class="sub" data-sub="review" id="sub-review" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Monthly AI Coaching Review</h2>
+          <button class="ghost" id="mrCopy">Copy Monthly Review Prompt</button>
+          <label class="note" style="display: block; margin-top: 12px">Upload monthly_review.json
+            <input type="file" id="mrFile" accept=".json,.txt,application/json,text/plain" style="margin-top: 4px">
+          </label>
+          <textarea id="mrTxt" rows="3" placeholder="...or paste the monthly_review JSON here" style="margin-top: 8px" aria-label="Paste monthly review JSON"></textarea>
+          <button id="mrGo" style="margin-top: 8px">Save Review</button>
+          <div class="note" id="mrMsg" style="margin-top: 6px"></div>
+          <div id="mrView" style="margin-top: 10px"></div>
+        </div>
+
+        <div class="card">
+          <h2>Weekly Progress Card</h2>
+          <div class="note" style="margin-bottom: 8px">Create a shareable progress visual of your past 7 days.</div>
+          <div class="flex">
+            <button id="wkb">Generate Progress Card</button>
+            <button type="button" class="ghost" id="wkDownload" style="display: none">Download PNG</button>
+          </div>
+          <img id="wki" alt="Weekly progress card" style="width: 100%; margin-top: 12px; border-radius: 14px; display: none; border: 1.5px solid var(--line)">
+        </div>
+        <div class="card">
+          <h2>Weekly Review</h2>
+          <div id="weeklyReview" class="note">Your weekly learning summary will appear here.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE: LIBRARY -->
+    <section class="pane" data-pane="library" role="region" aria-label="Library & Notebooks" hidden>
+      <div class="subnav" role="tablist">
+        <button type="button" role="tab" data-subtab="reports" class="on" aria-selected="true" aria-controls="sub-reports">Summary</button>
+        <button type="button" role="tab" data-subtab="words" aria-selected="false" aria-controls="sub-words">Words</button>
+        <button type="button" role="tab" data-subtab="mistakes" aria-selected="false" aria-controls="sub-mistakes">Mistakes</button>
+        <button type="button" role="tab" data-subtab="compare" aria-selected="false" aria-controls="sub-compare">Compare</button>
+      </div>
+
+      <div class="sub" data-sub="reports" id="sub-reports" role="tabpanel">
+        <div class="card">
+          <h2>Practice Summaries</h2>
+          <div id="rep"></div>
+          <h2 style="margin-top: 18px">Recent Articles Read</h2>
+          <div id="art"></div>
+        </div>
+      </div>
+
+      <div class="sub" data-sub="words" id="sub-words" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Vocabulary Notebook</h2>
+          <div class="row">
+            <input type="text" id="vw" placeholder="Word or phrase" aria-label="New word">
+            <input type="text" id="vm" placeholder="Meaning in English" aria-label="Meaning">
+          </div>
+          <input type="text" id="vx" placeholder="Example sentence" style="margin: 8px 0" aria-label="Example sentence">
+          <input type="text" id="vb" placeholder="Bangla meaning (optional)" style="margin-bottom: 8px" aria-label="Bangla meaning">
+          <button id="va">Add Word</button>
+
+          <div class="flex" style="margin-top: 14px">
+            <button type="button" class="ghost sm" id="vp">Copy AI Prompt</button>
+            <button type="button" class="ghost sm" id="vex">Copy Word List (JSON)</button>
+          </div>
+
+          <label class="note" style="display: block; margin-top: 10px">Upload Vocabulary File (.json)
+            <input type="file" id="vf" accept=".json,.txt,application/json,text/plain" style="margin-top: 4px">
+          </label>
+          <div class="note" id="vmsg" style="margin-top: 6px"></div>
+          <input type="text" id="vs" placeholder="Search saved words..." style="margin-top: 10px" aria-label="Search words">
+          <div id="vl" style="margin-top: 10px"></div>
+        </div>
+      </div>
+
+      <div class="sub" data-sub="mistakes" id="sub-mistakes" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Mistake Notebook</h2>
+          <div class="row">
+            <input type="text" id="mw" placeholder="What I said (incorrect)" aria-label="Incorrect expression">
+            <input type="text" id="mc" placeholder="Correct version" aria-label="Correct version">
+          </div>
+          <button id="ma" style="margin-top: 8px">Save Mistake</button>
+
+          <div class="flex" style="margin-top: 14px">
+            <button type="button" class="ghost sm" id="mp">Copy AI Prompt</button>
+            <button type="button" class="ghost sm" id="mex">Copy Mistakes (JSON)</button>
+          </div>
+
+          <label class="note" style="display: block; margin-top: 10px">Upload Mistakes File (.json)
+            <input type="file" id="mf" accept=".json,.txt,application/json,text/plain" style="margin-top: 4px">
+          </label>
+          <div class="note" id="mmsg" style="margin-top: 6px"></div>
+          <input type="text" id="mqs" placeholder="Search mistakes..." style="margin-top: 10px" aria-label="Search mistakes">
+          <div id="ml" style="margin-top: 10px"></div>
+        </div>
+      </div>
+
+      <div class="sub" data-sub="compare" id="sub-compare" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Compare My Writing Over Time</h2>
+          <div class="row">
+            <label class="note">First Sample:
+              <select id="ca" aria-label="First writing sample"></select>
+            </label>
+            <label class="note">Second Sample:
+              <select id="cb" aria-label="Second writing sample"></select>
+            </label>
+          </div>
+          <div class="cmp" id="cmp"></div>
+          <div class="note" id="cnone" style="margin-top: 10px">Save written summaries or transcripts across different days to compare them here.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE: SETTINGS -->
+    <section class="pane" data-pane="settings" role="region" aria-label="Settings & Account" hidden>
+      <button type="button" class="ghost sm" id="backBtn" style="margin-bottom: 12px">← <span>Back to Tracker</span></button>
+
+      <div class="card" id="acct">
+        <h2>Account &amp; Cloud Sync</h2>
+        <div class="note">Cloud account (optional):</div>
+        <div id="acctEmail" style="font-weight: 700; font-size: 16px; margin: 2px 0 10px; word-break: break-all">—</div>
+        <div class="flex" style="align-items: center">
+          <span class="sdot" id="syncDot2"></span>
+          <span class="note" id="syncTxt" style="font-weight: 600">Waiting to sync…</span>
+        </div>
+        <div class="flex" style="margin-top: 14px">
+          <button type="button" class="ghost sm" id="syncNow">Sync Now</button>
+          <a class="ghost sm linkbtn" id="loginBtn" href="login.html?redirect=apps/english/index.html" style="text-decoration: none; border-radius: 999px; display: inline-flex; align-items: center">Login to sync</a>
+          <button type="button" class="ghost sm" id="signOut">Sign Out</button>
+          <a class="ghost sm linkbtn" href="dashboard.html" style="text-decoration: none; border-radius: 999px; display: inline-flex; align-items: center">Munan.hub Dashboard</a>
+        </div>
+        <div class="note" style="margin-top: 12px">Without login, everything stays in this browser. After login, your sessions, vocabulary, mistakes, settings and progress sync to your account across devices.</div>
+      </div>
+
+      <div class="card">
+        <h2>Journey Settings &amp; Backup</h2>
+        <label class="note">Journey Start Date:
+          <input type="date" id="start">
+        </label>
+        <div class="flex" style="margin-top: 14px">
+          <button type="button" class="ghost sm" id="expFile">Download Backup (.json)</button>
+          <button type="button" class="ghost sm" id="exp">Copy Backup (JSON)</button>
+          <button type="button" class="ghost sm" id="imp">Restore from Backup</button>
+        </div>
+        <textarea id="bk" rows="3" placeholder="Paste backup JSON here and tap Restore again..." style="display: none; margin-top: 10px" aria-label="Paste backup JSON"></textarea>
+        <div class="note" style="margin-top: 8px">Guest data stays local. When you log in, your local tracker data is merged with your cloud data and future changes sync automatically.</div>
+      </div>
+
+      <div class="card">
+        <h2>Daily Practice Reminder</h2>
+        <div class="note">A browser tab cannot ring in the background. Use this prompt to set a smart phone alarm:</div>
+        <label class="note" style="margin-top: 8px">Daily Reminder Time:
+          <input type="time" id="rt" value="20:00">
+        </label>
+        <div class="fc" id="rs"></div>
+        <div class="flex" style="margin-top: 10px">
+          <button type="button" class="ghost sm" id="rcp">Copy Prompt Sentence</button>
+        </div>
+        <div class="note" id="rm2" style="margin-top: 6px"></div>
+      </div>
+
+      <details class="adv" style="margin-top: 14px">
+        <summary style="cursor: pointer; color: var(--mut); font-weight: 600; padding: 6px 0">Manual Cross-Device Sync Code (Offline Transfer)</summary>
+        <div class="card" style="margin-top: 8px">
+          <div class="flex">
+            <button type="button" class="ghost sm" id="syOut">Generate Sync Code</button>
+            <button type="button" class="ghost sm" id="syIn">Merge Pasted Code</button>
+          </div>
+          <textarea id="sy" rows="3" placeholder="Sync code appears here, or paste a code from your other device..." style="margin-top: 10px" aria-label="Sync code"></textarea>
+          <div class="note" id="syMsg" style="margin-top: 6px"></div>
+        </div>
+      </details>
+    </section>
+  </main>
+</div>
+
+<!-- Bottom Navigation Bar (Mobile / Responsive) -->
+<nav class="nav" aria-label="Main Navigation">
+  <button type="button" data-go="home" class="on" aria-label="Home">
+    <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>
+    <span>Home</span>
+  </button>
+  <button type="button" data-go="today" aria-label="Today">
+    <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+    <span>Today</span>
+  </button>
+  <button type="button" data-go="practice" aria-label="Practice">
+    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+    <span>Practice</span>
+  </button>
+  <button type="button" data-go="progress" aria-label="Progress">
+    <span class="ic"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+    <span>Progress</span>
+  </button>
+  <button type="button" data-go="library" aria-label="Library">
+    <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg></span>
+    <span>Library</span>
+  </button>
+  <button type="button" data-go="settings" class="deskonly" aria-label="Settings">
+    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>
+    <span>Settings</span>
+  </button>
+</nav>
+
+<!-- Initial Cloud Load Spinner Overlay -->
+<div class="cov" id="cloudOv">
+  <div class="cbox">
+    <div class="spin"></div>
+    <div>Loading your fluency data…</div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- English tracker modules -->
+<script defer src="apps/english/scripts/state.js"></script>
+<script defer src="apps/english/scripts/dashboard.js"></script>
+<script defer src="apps/english/scripts/session.js"></script>
+<script defer src="apps/english/scripts/flashcards.js"></script>
+<script defer src="apps/english/scripts/reviews.js"></script>
+<script defer src="apps/english/scripts/recordings.js"></script>
+<script defer src="apps/english/scripts/reports.js"></script>
+<script defer src="apps/english/scripts/exercises.js"></script>
+<script defer src="apps/english/scripts/i18n.js"></script>
+<script defer src="apps/english/scripts/navigation.js"></script>
+<!-- Cloud sync -->
+<script defer src="apps/english/scripts/sync.js"></script>
+<script defer src="nav.js"></script>
+</body>
+</html>
