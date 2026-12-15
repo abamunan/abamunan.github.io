@@ -259,13 +259,14 @@ button:active{transform:translateY(0)}
 .ring .lbl{margin-top:4px;font-size:13px;font-weight:600;color:var(--p-muted)}
 .ringcard .scope{margin:0;text-align:center;font-size:14px;color:var(--p-muted)}
 .sumright{padding:20px 22px;display:flex;flex-direction:column;gap:16px;animation-delay:.08s}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.tile{padding:13px 15px;border-radius:14px;background:color-mix(in srgb,var(--p-tint) 55%,transparent);border:1px solid var(--p-border)}
-.tile small{display:block;font-size:13px;font-weight:600;color:var(--p-muted)}
-.tile strong{display:block;margin-top:3px;font:700 26px/1.15 var(--p-body);font-variant-numeric:proportional-nums;color:var(--p-ink)}
-.tile em{display:block;font-style:normal;font-size:13px;color:var(--p-muted);margin-top:2px}
-.meter{height:8px;margin-top:9px;border-radius:99px;background:color-mix(in srgb,var(--p-accent) 18%,transparent);overflow:hidden}
-.meter i{display:block;height:100%;width:var(--w,0%);border-radius:inherit;background:var(--p-accent);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.cgp-tiles,.cgp-tile{float:none;position:static;transform:none;min-width:0;max-width:none;height:auto;aspect-ratio:auto}
+.cgp-tiles{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.cgp-tile{display:block;width:auto;overflow:visible;text-align:left;padding:13px 15px;border-radius:14px;background:color-mix(in srgb,var(--p-tint) 55%,transparent);border:1px solid var(--p-border)}
+.cgp-tile small{display:block;font-size:13px;font-weight:600;color:var(--p-muted)}
+.cgp-tile strong{display:block;margin-top:3px;font:700 26px/1.15 var(--p-body);font-variant-numeric:proportional-nums;color:var(--p-ink)}
+.cgp-tile em{display:block;font-style:normal;font-size:13px;color:var(--p-muted);margin-top:2px}
+.cgp-meter{height:8px;margin-top:9px;border-radius:99px;background:color-mix(in srgb,var(--p-accent) 18%,transparent);overflow:hidden}
+.cgp-meter i{display:block;height:100%;width:var(--w,0%);border-radius:inherit;background:var(--p-accent);transition:width .6s cubic-bezier(.2,.8,.2,1)}
 .badges{display:flex;flex-wrap:wrap;gap:8px}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.25;border:1px solid transparent}
 .badge svg{flex:none;width:17px;height:17px}
@@ -431,7 +432,7 @@ button:active{transform:translateY(0)}
   .axis span:nth-child(5){display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .stick,.fill,.tipv,.ring .arc,.meter i{transition:none}
+  .stick,.fill,.tipv,.ring .arc,.cgp-meter i{transition:none}
   .hero2,.ringcard,.sumright,.charts{animation:none}
 }
 @media print{.stick,#tip,#shareDlg{display:none!important}}
@@ -461,11 +462,11 @@ button:active{transform:translateY(0)}
     <p class="scope" id="scope"></p>
   </div>
   <div class="sumright">
-    <div class="tiles">
-      <div class="tile"><small id="t1l">Year 1 GPA</small><strong id="yg">–</strong></div>
-      <div class="tile"><small>Total marks</small><strong id="tm">–</strong></div>
-      <div class="tile"><small>Credits earned</small><strong id="ce">–</strong><em id="cem"></em></div>
-      <div class="tile"><small>Degree progress</small><strong id="dc">–</strong><div class="meter" aria-hidden="true"><i id="dcm"></i></div></div>
+    <div class="cgp-tiles">
+      <div class="cgp-tile"><small id="t1l">Year 1 GPA</small><strong id="yg">–</strong></div>
+      <div class="cgp-tile"><small>Total marks</small><strong id="tm">–</strong></div>
+      <div class="cgp-tile"><small>Credits earned</small><strong id="ce">–</strong><em id="cem"></em></div>
+      <div class="cgp-tile"><small>Degree progress</small><strong id="dc">–</strong><div class="cgp-meter" aria-hidden="true"><i id="dcm"></i></div></div>
     </div>
     <div class="badges" id="badges" aria-live="polite"></div>
     <div class="sumact"><button type="button" class="btn-i" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span>Share result</span></button><span class="mu">Make an image or PDF of this year.</span></div>
@@ -823,13 +824,23 @@ function showTip(node,x,y,by){var d=node._tip;if(!d)return;tipEl=node;tipBy=by||
 
 /* ---- sticky summary bar ---- */
 var stick=$("stick");
-function navOffset(){var o=0,k=document.body.children;
- for(var i=0;i<k.length;i++){var e=k[i];if(e===root||e.tagName==="SCRIPT")continue;var cs=getComputedStyle(e);
-  if(cs.position==="fixed"||cs.position==="sticky"){var r=e.getBoundingClientRect();if(r.top<=2&&r.top>=-2&&r.height>0&&r.height<220)o=Math.max(o,r.bottom)}}return o}
+function navOffset(){var o=0,vw=window.innerWidth,all=document.body.querySelectorAll("*");
+ for(var i=0;i<all.length;i++){var e=all[i];
+  if(e===stick||stick.contains(e)||(typeof root!=="undefined"&&root&&root.contains(e)))continue;
+  var t=e.tagName;if(t==="SCRIPT"||t==="STYLE"||t==="LINK")continue;
+  var cs=getComputedStyle(e);
+  if(cs.position!=="fixed"&&cs.position!=="sticky")continue;
+  if(cs.display==="none"||cs.visibility==="hidden"||cs.opacity==="0")continue;
+  var r=e.getBoundingClientRect();
+  /* any wide fixed/sticky bar near the top (the portfolio nav, even a floating one with a top gap) */
+  if(r.height>0&&r.height<220&&r.width>vw*0.4&&r.top<140&&r.bottom>0)o=Math.max(o,r.bottom)}
+ return Math.round(o)}
 function setStick(on){if(on)stick.style.setProperty("--stick-top",navOffset()+"px");stick.classList.toggle("on",on)}
 (function(){if(!("IntersectionObserver" in window))return;
  new IntersectionObserver(function(es){var e=es[0];setStick(!e.isIntersecting&&e.boundingClientRect.top<0)},{threshold:0}).observe($("summary"));
- window.addEventListener("resize",function(){if(stick.classList.contains("on"))stick.style.setProperty("--stick-top",navOffset()+"px")})})();
+ var sync=function(){if(stick.classList.contains("on"))stick.style.setProperty("--stick-top",navOffset()+"px")},raf=0;
+ window.addEventListener("resize",sync);
+ window.addEventListener("scroll",function(){if(raf||!stick.classList.contains("on"))return;raf=requestAnimationFrame(function(){raf=0;sync()})},{passive:true})})();
 
 /* ---- theme: follow the site, with a planner-only override ---- */
 var themePref=null;try{themePref=localStorage.getItem("duzoo_theme")}catch(e){}
