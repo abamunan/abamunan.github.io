@@ -281,7 +281,7 @@ button:active{transform:translateY(0)}
 .btn-i svg{width:17px;height:17px;flex:none}
 
 /* ---------- Sticky summary bar ---------- */
-.stick{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));top:auto;z-index:40;display:flex;justify-content:center;padding:0 16px;transform:translateY(150%);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.stick{position:fixed;left:0;right:0;bottom:calc(16px + var(--stick-lift,0px) + env(safe-area-inset-bottom,0px));top:auto;z-index:40;display:flex;justify-content:center;padding:0 16px;transform:translateY(150%);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
 .stick.on{transform:none;opacity:1}
 .stick .in{width:fit-content;max-width:100%;margin:0 auto;padding:16px 34px;display:flex;align-items:center;justify-content:center;gap:8px 34px;flex-wrap:wrap;background:color-mix(in srgb,var(--p-paper) 96%,transparent);border:1.5px solid var(--p-border);border-radius:999px;box-shadow:0 10px 36px rgba(0,0,0,.16),0 2px 8px rgba(0,0,0,.08);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 .stick .sy{font:700 19px var(--p-disp);color:var(--p-ink);white-space:nowrap}
@@ -827,7 +827,27 @@ var stick=$("stick");
 function setStick(on){stick.classList.toggle("on",on)}
 (function(){if(!("IntersectionObserver" in window))return;
  new IntersectionObserver(function(es){var e=es[0];setStick(!e.isIntersecting&&e.boundingClientRect.top<0)},{threshold:0}).observe($("summary"));
- })();
+ 
+/* keep the bar above the site footer: once the footer scrolls into view, the bar rides up with it */
+function findFooter(){var f=document.querySelector("footer,#site-footer,.site-footer,#footer,.footer");
+ if(f&&!root.contains(f))return f;
+ var k=document.body.children;for(var i=k.length-1;i>=0;i--){var e=k[i],t=e.tagName;
+  if(e===root||e===stick||t==="SCRIPT"||t==="STYLE"||t==="LINK"||t==="NOSCRIPT")continue;
+  if(e.contains(root)||e.id==="tip"||e.id==="shareDlg")continue;
+  var cs=getComputedStyle(e);if(cs.position==="fixed"||cs.display==="none")continue;
+  var r=e.getBoundingClientRect();if(r.height>0&&e.compareDocumentPosition(root)&Node.DOCUMENT_POSITION_PRECEDING)return e}
+ return null}
+var liftRaf=0;
+function updateLift(){liftRaf=0;var f=findFooter(),lift=0;
+ if(f){var top=f.getBoundingClientRect().top;lift=Math.max(0,Math.round(window.innerHeight-top))}
+ stick.style.setProperty("--stick-lift",lift+"px")}
+function queueLift(){if(!liftRaf)liftRaf=requestAnimationFrame(updateLift)}
+window.addEventListener("scroll",queueLift,{passive:true});
+window.addEventListener("resize",queueLift);
+window.addEventListener("load",queueLift);
+if(window.ResizeObserver)new ResizeObserver(queueLift).observe(document.body);
+queueLift();
+})();
 
 /* ---- theme: follow the site, with a planner-only override ---- */
 var themePref=null;try{themePref=localStorage.getItem("duzoo_theme")}catch(e){}
