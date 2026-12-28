@@ -437,7 +437,32 @@ button:active{transform:translateY(0)}
 }
 @media print{.stick,#tip,#shareDlg{display:none!important}}
 
-</style></head><body class="v2 tool">
+</style><style id="ux-fixes">
+button,.tools select,.tools input,#all,#mp{min-height:44px}
+.tools input,.tools select{border:1.5px solid var(--line,#d6e2dc);border-radius:10px;padding:8px 12px;background:var(--paper,#fff);color:var(--ink,#12261e)}
+#incChk{width:22px;height:22px}
+summary{min-height:44px;align-content:center}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--lagoon,#0b7a50);outline-offset:2px}
+button{touch-action:manipulation}
+#tb tbody tr{animation:none!important}
+@media (max-width:1100px){
+ input,select{font-size:16px!important}
+ main#main #tb tbody tr,.ringcard,.sumright,.charts{-webkit-backdrop-filter:none;backdrop-filter:none}
+ main#main #tb td:nth-child(12) button{min-width:44px;min-height:44px}
+}
+@media (max-width:600px){
+ .cgp-tiles{grid-template-columns:1fr 1fr;gap:8px}
+ .cgp-tile strong{font-size:21px}
+ .ringcard{padding-top:14px;padding-bottom:12px}
+ .ring{width:148px;height:148px}.ring .num{font-size:40px}
+ .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+ .tools>*{min-width:0;width:100%;margin:0}
+ .tools label input,.tools label select{width:100%}
+ .tools #marksLock{grid-column:1/-1}
+ .tools #saveStatus{grid-column:1/-1;order:9}
+}
+</style>
+</head><body class="v2 tool">
 <a class="skip" href="#main">Skip to content</a>
 <main id="main" class="pl" data-mode="light"><div class="w">
 
@@ -1015,8 +1040,8 @@ document.addEventListener("input",function(e){var t=e.target,tr=t.closest&&t.clo
 document.addEventListener("change",function(e){var t=e.target;if(t.classList&&t.classList.contains("gs")){t.closest("tr").dataset.mode="grade";touch();calc();save()}});
 $("add").onclick=function(){row(["New course",2,2.5,17.5,30]);touch();calc();save()};
 $("apply").onclick=function(){var g=$("all").value;[].forEach.call(tb.rows,function(r){r.querySelector("select").value=g;r.dataset.mode="grade"});touch();calc();save()};
-$("clear").onclick=function(){[].forEach.call(tb.rows,function(r){r.querySelector(".ag").value=0;r.querySelector(".ig").value=0;r.querySelector(".fg").value=0;r.querySelector("select").value="8";r.dataset.mode="grade"});calc();save()};
-$("reset").onclick=function(){touched[active]=false;st[active]=null;tb.innerHTML="";defRows(active).forEach(function(d){row(d)});$("mp").value=0;refreshInactive();calc();save()};
+$("clear").onclick=function(){if(!confirm("Clear all marks for this year?"))return;[].forEach.call(tb.rows,function(r){r.querySelector(".ag").value=0;r.querySelector(".ig").value=0;r.querySelector(".fg").value=0;r.querySelector("select").value="8";r.dataset.mode="grade"});calc();save()};
+$("reset").onclick=function(){if(!confirm("Reset this year to the default table? Your changes will be lost."))return;touched[active]=false;st[active]=null;tb.innerHTML="";defRows(active).forEach(function(d){row(d)});$("mp").value=0;refreshInactive();calc();save()};
 $("savePlanner").onclick=function(){var button=this;button.disabled=true;savePlanner().finally(function(){button.disabled=false})};
 document.addEventListener("focusin",function(e){if(e.target.tagName==="INPUT"&&e.target.type==="number")e.target.select()});
 document.addEventListener("keydown",function(e){if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;var td=e.target.closest("td"),tr=td&&td.parentNode;if(!tr||tr.parentNode!==tb)return;
