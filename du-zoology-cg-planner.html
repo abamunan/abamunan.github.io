@@ -694,13 +694,48 @@ function loadSaved(){
  try{var sy=JSON.parse(localStorage.getItem("duzoo_y")||"null");if(sy)[2,3,4].forEach(function(y){if(okRows(sy[y]))st[y]=sy[y]})}catch(e){}
  try{var sm=JSON.parse(localStorage.getItem("duzoo_meta")||"null");if(sm){inc=sm.inc||{};touched=sm.touched||{};if(sm.active>=1&&sm.active<=4)active=+sm.active}}catch(e){}}
 function setSaveStatus(text,isError){var s=$("saveStatus");s.textContent=text;s.style.color=isError?"var(--err)":"var(--muted)"}
+/* ---- online sync ---- */
+var FS_URL="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+function cloudModules(){return Promise.all([import("./firebase-config.js"),import(FS_URL)])}
+function stable(o){if(Array.isArray(o))return "["+o.map(stable).join(",")+"]";
+ if(o&&typeof o==="object")return "{"+Object.keys(o).sort().map(function(k){return JSON.stringify(k)+":"+stable(o[k])}).join(",")+"}";
+ return JSON.stringify(o)||"null"}
+function dataKey(p){return stable({rows:p.rows||defRows(1).map(defState),mp:String(p.mp||0),inc:p.inc||{},touched:p.touched||{},years:p.years||{}})}
+function getSync(){try{return JSON.parse(localStorage.getItem("duzoo_sync")||"null")||{}}catch(e){return {}}}
+function setSync(uid,rev,key){try{localStorage.setItem("duzoo_sync",JSON.stringify({uid:uid,rev:rev,data:key}))}catch(e){}}
 function savePlanner(){save();setSaveStatus("Saved locally.",false);
- return Promise.all([import("./firebase-config.js"),import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js")]).then(function(modules){
-  var auth=modules[0].auth,db=modules[0].db,firestore=modules[1],user=auth.currentUser;
-  if(!user){setSaveStatus("Saved locally. Sign in to save online.",false);return false}
-  var p=payload();p.savedAt=firestore.serverTimestamp();
-  return firestore.setDoc(firestore.doc(db,"users",user.uid,"duzoology","planner"),p).then(function(){setSaveStatus("Saved locally and online.",false);return true});
+ return cloudModules().then(function(modules){
+  var auth=modules[0].auth,db=modules[0].db,firestore=modules[1];
+  return auth.authStateReady().then(function(){var user=auth.currentUser;
+   if(!user){setSaveStatus("Saved locally. Sign in to save online.",false);return false}
+   var p=payload(),key=dataKey(p);p.rev=Date.now();p.savedAt=firestore.serverTimestamp();
+   return firestore.setDoc(firestore.doc(db,"users",user.uid,"duzoology","planner"),p).then(function(){setSync(user.uid,p.rev,key);setSaveStatus("Saved locally and online.",false);return true})});
  }).catch(function(error){console.error("DU Zoology planner online save failed:",error);setSaveStatus("Saved locally. Online save failed.",true);return false})}
+function applyCloud(d){
+ st[1]=okRows(d.rows)?d.rows:null;
+ [2,3,4].forEach(function(y){st[y]=d.years&&okRows(d.years[y])?d.years[y]:null});
+ inc=d.inc||{};touched=d.touched||{};$("mp").value=d.mp||0;
+ renderYear(active);refreshInactive();$("incChk").checked=included(active);updateMarksLock();calc();save()}
+function loadCloud(hadLocal,bootKey){
+ cloudModules().then(function(modules){
+  var auth=modules[0].auth,db=modules[0].db,firestore=modules[1],lastUid=null;
+  auth.onAuthStateChanged(function(user){
+   if(!user){lastUid=null;return}
+   if(user.uid===lastUid)return;lastUid=user.uid;
+   setSaveStatus("Loading online data...",false);
+   firestore.getDoc(firestore.doc(db,"users",user.uid,"duzoology","planner")).then(function(snapshot){
+    if(auth.currentUser!==user)return;
+    if(!snapshot.exists()){setSaveStatus("No online data yet. Press Save.",false);return}
+    var d=snapshot.data(),cloud=dataKey(d),local=dataKey(payload()),sync=getSync();
+    if(cloud!==local){
+     var safe=(!hadLocal&&local===bootKey)||sync.data===local;
+     if(!safe){
+      if(sync.uid===user.uid&&sync.rev===d.rev){setSaveStatus("You have changes not saved online. Press Save.",false);return}
+      if(!confirm("Online data is different from this device.\n\nOK: load online data\nCancel: keep this device's data")){setSaveStatus("Kept this device's data.",false);return}}
+     applyCloud(d)}
+    setSync(user.uid,d.rev,cloud);setSaveStatus("Online data loaded.",false);
+   }).catch(function(error){lastUid=null;console.error("DU Zoology planner online load failed:",error);setSaveStatus("Online load failed.",true)})});
+ }).catch(function(error){console.error("DU Zoology planner online load failed:",error)})}
 
 /* ===== ui: tabs, summary ring, badges, charts, tooltip, sticky bar, theme ===== */
 var root=$("main"),RC=2*Math.PI*52;
@@ -988,8 +1023,10 @@ document.addEventListener("keydown",function(e){if(e.key!=="Enter"||e.target.tag
  var i=[].indexOf.call(tr.children,td),n=tr.nextElementSibling;if(n){var t=n.children[i].querySelector("input");if(t){t.focus();t.select();e.preventDefault()}}});
 
 /* boot */
+var hadLocal=false;try{hadLocal=!!localStorage.getItem("duzoo1")}catch(e){}
 fillStatic();buildTabs();applyTheme();loadSaved();renderYear(active);refreshInactive();
 $("incChk").checked=included(active);$("ynote").hidden=active!==3;updateMarksLock();calc();
+loadCloud(hadLocal,dataKey(payload()));
 
 })();
 </script>
