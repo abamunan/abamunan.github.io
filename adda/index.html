@@ -291,6 +291,7 @@ header{z-index:5}#sbar{position:relative;z-index:4}#send,#bar{position:relative;
 #list button[data-ic]::after,.st::after,.row u [data-ic]::after{left:auto;right:calc(100% + 6px);top:50%;translate:0 -50%}
 .row u [data-ic=pin]::after{content:"Pinned"}.row u [data-ic=belloff]::after{content:"Muted"}
 .media{display:block}.media .dl{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px}
+#home{min-width:min(280px,90vw);max-height:85dvh;overflow:auto}#home button,#home a{display:block;width:100%;height:auto;min-height:44px;margin:6px 0;font-size:1rem;text-align:center}#home a{line-height:44px;color:inherit}.installed #home .install{display:none}#home #signout,#menu button.danger{background:#b83232;color:#fff;margin-top:18px}#menubtn::after{left:auto;right:0;translate:none}
 </style>
 </head>
 <body>
@@ -298,20 +299,21 @@ header{z-index:5}#sbar{position:relative;z-index:4}#send,#bar{position:relative;
 <section id="login"><h1>Adda</h1><p>One-to-one private chat</p><button id="signin">Sign in with Google</button><button type="button" class="install" data-ic="down">Install app</button><p><a href="terms.html" target="_blank" rel="noopener">Terms &amp; Privacy</a></p></section>
 <div id="app" hidden>
 <aside>
-<header><div id="myname"></div><button type="button" id="grp" data-ic="group" aria-label="New group"></button><button id="bell" aria-label="Notifications" data-ic="bell"></button><button id="themebtn" aria-label="Theme" data-ic="palette"></button><span class="sep" aria-hidden="true"></span><button id="signout" aria-label="Sign out" data-ic="logout"></button></header>
+<header><div id="myname"></div><button type="button" id="menubtn" aria-label="Menu" data-ic="more"></button></header>
 <input id="find" type="search" aria-label="Search chats and people" placeholder="Search chats and people">
 <form id="add"><input id="email" type="email" aria-label="Friend’s Gmail" autocomplete="off" placeholder="Friend's Gmail" required><button>Add</button></form>
 <div id="list"></div>
-<button type="button" class="install" data-ic="down">Install app</button>
+
 </aside>
 <main>
-<header><button id="back" aria-label="Back" data-ic="back"></button><div><b id="peer">Select a chat</b><small id="status" aria-live="polite"></small></div><button id="block" aria-label="Block or unblock" data-ic="ban"></button><span class="sep" aria-hidden="true"></span><button id="safety" aria-label="Safety code" data-ic="shield"></button><button id="search" aria-label="Search messages" data-ic="search"></button><button id="more" aria-label="More options" data-ic="more"></button></header>
+<header><button id="back" aria-label="Back" data-ic="back"></button><div><b id="peer">Select a chat</b><small id="status" aria-live="polite"></small></div><span hidden><button id="block" aria-label="Block or unblock" data-ic="ban"></button><button id="safety" aria-label="Safety code" data-ic="shield"></button><button id="search" aria-label="Search messages" data-ic="search"></button></span><button id="more" aria-label="More options" data-ic="more"></button></header>
 <div id="msgs"></div>
 <div id="bar" hidden><span></span><button id="cancel" aria-label="Cancel" data-ic="x"></button></div>
 <form id="send" hidden><button type="button" id="cam" aria-label="Send photo" data-ic="camera"></button><input type="file" id="file" accept="image/*" hidden><input id="text" aria-label="Message" autocomplete="off" maxlength="2000" placeholder="Message" enterkeyhint="send"><button type="button" id="mic" aria-label="Voice message" data-ic="mic"></button><button data-ic="send" aria-label="Send"></button></form>
 </main>
 </div>
 <dialog id="sheet"></dialog>
+<dialog id="home" aria-label="Menu"><button type="button" id="grp" data-ic="group">New group</button><button id="bell" data-ic="bell">Notifications</button><button id="themebtn" data-ic="palette">Theme</button><button type="button" id="passbtn" data-ic="shield">Change password</button><button type="button" class="install" data-ic="down">Install app</button><a href="terms.html" target="_blank" rel="noopener">Terms &amp; Privacy</a><button id="signout" data-ic="logout">Sign out</button><button type="button">Close</button></dialog>
 <dialog id="theme"><div id="tfor"></div><div>Mode <button data-mode="light">Light</button><button data-mode="dark">Dark</button></div>
 <div>Header <input type="color" data-var="--top"> My bubble <input type="color" data-var="--me"> Wallpaper <input type="color" data-var="--wall"> Button <input type="color" data-var="--acc"></div>
 <div>Live theme <button data-live-set="">Off</button><button data-live-set="aurora">Aurora</button><button data-live-set="stars">Stars</button><button data-live-set="bubbles">Bubbles</button><button data-live-set="snow">Snow</button><button data-live-set="hearts">Hearts</button></div>
