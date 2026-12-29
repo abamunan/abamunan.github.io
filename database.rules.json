@@ -1,0 +1,292 @@
+{
+  "rules": {
+    "allowed": {
+      "$k": {
+        ".read": "auth != null && auth.token.email.toLowerCase().replace('.', ',') === $k"
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+        ".validate": "newData.hasChild('pub') || !data.hasChild('pub') || root.child('resets').child($uid).val() <= now - 86400000",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "$other": {
+          ".validate": false
+        },
+        "pub": {
+          ".validate": "newData.isString() && newData.val().length <= 200 && (!data.exists() || data.val() === newData.val() || root.child('resets').child($uid).val() <= now - 86400000)"
+        },
+        "since": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        }
+      }
+    },
+    "emails": {
+      "$k": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.token.email.toLowerCase().replace('.', ',') === $k && newData.val() === auth.uid"
+      }
+    },
+    "presence": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (auth.uid === $uid || (root.child('contacts').child($uid).child(auth.uid).exists() && !root.child('blocks').child($uid).child(auth.uid).exists()))",
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['online','last'])",
+        "online": {
+          ".validate": "newData.isBoolean()"
+        },
+        "last": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "requests": {
+      "$to": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && ((auth.uid === $from && newData.exists() && !root.child('blocks').child($to).child($from).exists() && !root.child('contacts').child($to).child($from).exists()) || (auth.uid === $to && !newData.exists()))",
+          ".validate": "newData.hasChildren(['email','name','time'])",
+          "email": {
+            ".validate": "newData.val() === auth.token.email"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "time": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "contacts": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+        "$peer": {
+          ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && ((auth.uid === $uid && (!newData.exists() || root.child('requests').child($uid).child($peer).exists())) || (auth.uid === $peer && newData.exists() && root.child('requests').child($peer).child($uid).exists()))",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "chats": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+        "$other": {
+          ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (auth.uid === $uid || (auth.uid === $other && root.child('contacts').child($uid).child($other).exists() && !root.child('blocks').child($uid).child($other).exists()) || ((root.child('groups').child($other).child('m').child(auth.uid).isString() && root.child('groups').child($other).child('s').child(root.child('groups').child($other).child('m').child(auth.uid).val()).val() === auth.uid) && (root.child('groups').child($other).child('m').child($uid).isString() && root.child('groups').child($other).child('s').child(root.child('groups').child($other).child('m').child($uid).val()).val() === $uid)))",
+          "last": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "time": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "unread": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "$x": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "messages": {
+      "$cid": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) || (root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid))",
+        "$m": {
+          ".write": "(auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) || (root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid)) && ((root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid) || (root.child('contacts').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists() && !root.child('blocks').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists())) && (!data.exists() || data.child('from').val() === auth.uid)) || (auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid) || (root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid)) && !newData.exists() && data.child('time').val() < now - 7776000000)",
+          ".validate": "newData.hasChildren(['from','text','time'])",
+          "from": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length <= 9000"
+          },
+          "time": {
+            ".validate": "newData.val() === now"
+          },
+          "replyTo": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "a": {
+            ".validate": "newData.isBoolean()"
+          },
+          "sec": {
+            ".validate": "newData.isNumber() && newData.val() <= 31"
+          },
+          "edited": {
+            ".validate": "newData.isBoolean()"
+          },
+          "del": {
+            ".validate": "newData.isBoolean()"
+          },
+          "r": {
+            "$uid": {
+              ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) || (root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid)) && ((root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid) || (root.child('contacts').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists() && !root.child('blocks').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists())) && auth.uid === $uid",
+              ".validate": "$uid === auth.uid && newData.isString() && newData.val().length <= 100"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && root.child('groups').child($cid).child('by').val() === auth.uid && !newData.exists()",
+        ".indexOn": [
+          "time"
+        ]
+      }
+    },
+    "typing": {
+      "$cid": {
+        "$uid": {
+          ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) || (root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid)) && !root.child('blocks').child($uid).child(auth.uid).exists()",
+          ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) || (root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid)) && ((root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid) || (root.child('contacts').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists() && !root.child('blocks').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists())) && auth.uid === $uid",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "seen": {
+      "$cid": {
+        "$uid": {
+          ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) && !root.child('blocks').child($uid).child(auth.uid).exists()",
+          ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) && root.child('contacts').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists() && !root.child('blocks').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists() && auth.uid === $uid",
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        }
+      }
+    },
+    "blocks": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+        "$p": {
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "audio": {
+      "$cid": {
+        "$id": {
+          ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) || (root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid))",
+          ".write": "(auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) || (root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid)) && ((root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid) || (root.child('contacts').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists() && !root.child('blocks').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists())) && (!data.exists() || root.child('messages').child($cid).child($id).child('from').val() === auth.uid)) || (auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid) || (root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid)) && !newData.exists() && root.child('messages').child($cid).child($id).child('time').val() < now - 3888000000)",
+          ".validate": "newData.isString() && newData.val().length <= 700000"
+        },
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && root.child('groups').child($cid).child('by').val() === auth.uid && !newData.exists()"
+      }
+    },
+    "directory": {
+      ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+      "$uid": {
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name','email'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "email": {
+          ".validate": "newData.val() === auth.token.email"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "hidden": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+        "$m": {
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "vault": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid && (!data.exists() || root.child('resets').child($uid).val() <= now - 86400000)",
+        ".validate": "newData.hasChildren(['pub','salt','iv','box'])",
+        "pub": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "salt": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "iv": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "box": {
+          ".validate": "newData.isString() && newData.val().length <= 400"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "resets": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid && (!newData.exists() || (!data.exists() && newData.val() === now))"
+      }
+    },
+    "mutes": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+        "$peer": {
+          ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (auth.uid === $peer || (root.child('groups').child($peer).child('m').child(auth.uid).isString() && root.child('groups').child($peer).child('s').child(root.child('groups').child($peer).child('m').child(auth.uid).val()).val() === auth.uid))",
+          ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "themes": {
+      "$cid": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) || (root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid))",
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) || (root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid)) && ((root.child('groups').child($cid).child('m').child(auth.uid).isString() && root.child('groups').child($cid).child('s').child(root.child('groups').child($cid).child('m').child(auth.uid).val()).val() === auth.uid) || (root.child('contacts').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists() && !root.child('blocks').child($cid.replace(auth.uid, '').replace('_', '')).child(auth.uid).exists()))",
+        "$key": {
+          ".validate": "$key.matches(/^(live|photo|top|me|wall|acc)$/) && newData.isString() && newData.val().length <= 200"
+        }
+      }
+    },
+    "push": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && (auth.uid === $uid || (root.child('contacts').child($uid).child(auth.uid).exists() && !root.child('blocks').child($uid).child(auth.uid).exists()))",
+        "$d": {
+          ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length <= 600 && newData.val().beginsWith('https://')"
+        }
+      }
+    },
+    "groups": {
+      "$g": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && data.child('m').child(auth.uid).isString() && data.child('s').child(data.child('m').child(auth.uid).val()).val() === auth.uid",
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && ((!data.exists() && newData.child('by').val() === auth.uid && newData.child('s').child('0').val() === auth.uid) || data.child('by').val() === auth.uid)",
+        ".validate": "$g.beginsWith('g_') && newData.hasChildren(['name','by','m','s','k']) && (!data.exists() || newData.child('by').val() === data.child('by').val())",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+        },
+        "m": {
+          "$u": {
+            ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $u && data.exists() && !newData.exists()",
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9]$/) && newData.parent().parent().child('s').child(newData.val()).val() === $u && ($u === auth.uid || root.child('contacts').child($u).child(auth.uid).exists())"
+          }
+        },
+        "s": {
+          "$slot": {
+            ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && data.val() === auth.uid && !newData.exists()",
+            ".validate": "$slot.matches(/^[0-9]$/) && newData.isString()"
+          }
+        },
+        "k": {
+          "$u": {
+            ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $u && data.exists() && !newData.exists()",
+            ".validate": "newData.isString() && newData.val().length < 500"
+          }
+        }
+      }
+    }
+  }
+}
