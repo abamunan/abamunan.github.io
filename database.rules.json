@@ -207,7 +207,7 @@
     "vault": {
       "$uid": {
         ".read": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid",
-        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid && (!data.exists() || root.child('resets').child($uid).val() <= now - 86400000)",
+        ".write": "auth != null && auth.token.email_verified === true && root.child('allowed').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && auth.uid === $uid && (!data.exists() || newData.child('pub').val() === data.child('pub').val() || root.child('resets').child($uid).val() <= now - 86400000)",
         ".validate": "newData.hasChildren(['pub','salt','iv','box'])",
         "pub": {
           ".validate": "newData.isString() && newData.val().length <= 200"

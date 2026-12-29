@@ -10,15 +10,23 @@ const idb=(mode,fn)=>new Promise((res,rej)=>{
 });
 export const loadKeys=uid=>idb('readonly',s=>s.get(uid));
 export const saveKeys=(uid,rec)=>idb('readwrite',s=>s.put(rec,uid));
+export const dropKeys=uid=>idb('readwrite',s=>s.delete(uid));
 // the same locked key as text, so it can be kept in the database for other devices
 export const pack=r=>({pub:r.pub,salt:b64(r.salt),iv:b64(r.iv),box:b64(r.box)});
 export const unpack=v=>({pub:v.pub,salt:un(v.salt),iv:un(v.iv),box:un(v.box)});
-// The private key is stored only encrypted with the Adda password; the password is never saved or sent.
+// The private key is stored encrypted with the Adda password; the password is never saved or sent.
+// With app lock off, this device also keeps a non-exportable copy of the unlocked key (IndexedDB 'open_{uid}').
 const lockKey=async(pass,salt)=>S.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},
   await S.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 export async function unlock(rec,pass){ // throws on a wrong password
   const raw=await S.decrypt({name:'AES-GCM',iv:rec.iv},await lockKey(pass,rec.salt),rec.box);
   return {pub:rec.pub,priv:await S.importKey('pkcs8',raw,EC,false,['deriveBits'])};
+}
+// re-locks the same private key with a new password; throws on a wrong old one
+export async function relock(rec,old,pass){
+  const raw=await S.decrypt({name:'AES-GCM',iv:rec.iv},await lockKey(old,rec.salt),rec.box);
+  const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  return {pub:rec.pub,salt,iv,box:await S.encrypt({name:'AES-GCM',iv},await lockKey(pass,salt),raw)};
 }
 export async function newKeys(uid,pass){
   const p=await S.generateKey(EC,true,['deriveBits']);

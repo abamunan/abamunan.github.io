@@ -3,7 +3,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} f
 import {getDatabase,ref,get,set,update,push,remove,onValue,onDisconnect,query,limitToLast,orderByChild,orderByKey,endBefore,endAt,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import firebaseConfig from "./firebase-config.js";
 import PUSH from "./push-config.js";
-import {loadKeys,saveKeys,pack,unpack,newKeys,unlock,chatKey,enc,dec,safetyCode} from "./e2ee.js";
+import {dropKeys,relock,loadKeys,saveKeys,pack,unpack,newKeys,unlock,chatKey,enc,dec,safetyCode} from "./e2ee.js";
 import {openEmoji} from "./emoji.js";
 
 // named app: its own login session, so signing out here does not sign out other apps on the site
@@ -59,6 +59,8 @@ $('signin').onclick=()=>{
 };
 $('signout').onclick=async e=>{
   if(e.isTrusted&&!confirm('Sign out of Adda?'))return;
+  // signing out always turns the lock back on for this device
+  await dropKeys('open_'+me.uid).catch(()=>{}); store('open_'+me.uid,false);
   if(e.isTrusted)disk().then(()=>caches.delete('media-v1')).catch(()=>{});
   closeChat(); rootSubs.forEach(f=>f()); rootSubs=[]; watched.forEach(f=>f()); watched.clear();
   set(R('presence/'+me.uid),{online:false,last:serverTimestamp()}).catch(()=>{});
@@ -266,7 +268,7 @@ async function openKeys(rec){
 }
 // lock again after 10 minutes without any touch, click, key or scroll (on screen or in the background)
 let activeAt=Date.now();
-const idle=()=>{if(myKey&&Date.now()-activeAt>600000){location.reload();return true}return false};
+const idle=()=>{if(myKey&&me&&!store('open_'+me.uid)&&Date.now()-activeAt>600000){location.reload();return true}return false};
 for(const t of ['pointerdown','keydown','input','wheel','touchmove'])addEventListener(t,()=>{if(!idle())activeAt=Date.now()},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)idle()});
 setInterval(idle,30000);
@@ -277,6 +279,11 @@ async function setupKeys(){
   try{[vault,pub]=(await Promise.all([get(R('vault/'+u)),get(R(`users/${u}/pub`))])).map(x=>x.val())}
   catch{offline=true}
   if(offline&&!local){alert('Could not set up encryption. Check your internet, invite and database rules.');return false}
+  // app lock off: open with the key kept on this device, unless the password was reset elsewhere
+  const open=await loadKeys('open_'+u).catch(()=>null);
+  if(open&&(offline||(vault?.pub||pub)===open.pub)){myKey=open;store('open_'+u,true);return true}
+  if(open)await dropKeys('open_'+u);
+  store('open_'+u,false);
   // a key made by the old version exists only on its first device, until that device uploads it
   const rec=vault?unpack(vault):local&&(offline||!pub||pub===local.pub)?local:null;
   let reset=false;
@@ -608,7 +615,8 @@ function toggle(key,p){
 $('more').onclick=()=>{
   const p=peer; if(!p)return; const o=prefs();
   const item=(t,fn,ic)=>{const x=el('button','',t);x.dataset.ic=ic||'x';x.onclick=()=>{menu.close();fn?.()};return x};
-  menu.replaceChildren(item(o.pin[p]?'Unpin chat':'Pin chat',()=>toggle('pin',p),'pin'),item(o.mute[p]?'Unmute':'Mute notifications',()=>toggle('mute',p),o.mute[p]?'bell':'belloff'),item('Export chat',exportMenu,'down'),item('Chat theme',()=>openTheme(cid),'palette'),...(isG(p)?[item('Group info',()=>groupInfo(p),'group')]:[]),item('Close'));
+  const d=item('Block',()=>$('block').click(),'ban'); d.className='danger'; if(blocked[p])d.textContent='Unblock';
+  menu.replaceChildren(item('Search messages',()=>$('search').click(),'search'),item(o.pin[p]?'Unpin chat':'Pin chat',()=>toggle('pin',p),'pin'),item(o.mute[p]?'Unmute':'Mute notifications',()=>toggle('mute',p),o.mute[p]?'bell':'belloff'),item('Export chat',exportMenu,'down'),item('Chat theme',()=>openTheme(cid),'palette'),...(isG(p)?[item('Group info',()=>groupInfo(p),'group')]:[item('Safety code',()=>$('safety').click(),'shield'),d]),item('Close'));
   menu.showModal();
 };
 // placeholders while Firebase is still sending data
@@ -763,6 +771,53 @@ $('papply').onclick=async()=>{
 };
 $('pclear').onclick=()=>{setTheme('photo','');$('pmsg').textContent=''};
 $('themebtn').onclick=()=>openTheme(null);
+$('menubtn').onclick=()=>$('home').showModal();
+$('home').addEventListener('click',e=>{if(e.target.closest('button,a'))$('home').close()});
+// same key, new password: nothing is lost
+$('passbtn').onclick=()=>{
+  const inp=(t,ac)=>{const i=el('input');i.type='password';i.placeholder=t;i.autocomplete=ac;i.setAttribute('aria-label',t);return i};
+  const old=inp('Current password','current-password'), a=inp('New password (8+ characters)','new-password'), b=inp('New password again','new-password');
+  const note=el('p'), go=el('button','','Change password'), no=el('button','','Cancel'); note.setAttribute('role','alert');
+  no.onclick=()=>menu.close();
+  go.onclick=async()=>{
+    if(!online)return note.textContent='Connect to the internet first.';
+    if(a.value.length<8)return note.textContent='Use at least 8 characters.';
+    if(a.value!==b.value)return note.textContent='The new passwords do not match.';
+    go.disabled=true; note.textContent='Changing…';
+    let rec;
+    try{rec=await relock(unpack((await get(R('vault/'+me.uid))).val()),old.value,a.value)}
+    catch{go.disabled=false;return note.textContent='Current password is wrong, or the connection failed.'}
+    try{await set(R('vault/'+me.uid),pack(rec));await saveKeys(me.uid,rec);menu.close();alert('Password changed.')}
+    catch{go.disabled=false;note.textContent='Not saved. Publish the new database.rules.json, then try again.'}
+  };
+  menu.replaceChildren(old,a,b,note,go,no); menu.showModal();
+};
+// app lock on or off, for this account on this device; both directions need the password
+const lockLabel=()=>{const off=store('open_'+me.uid);$('lockbtn').textContent='App lock: '+(off?'Off':'On');$('lockbtn').dataset.ic=off?'unlock':'lock'};
+$('menubtn').addEventListener('click',lockLabel);
+$('lockbtn').onclick=()=>{
+  const u=me.uid, off=store('open_'+u), pass=el('input'), note=el('p'), go=el('button','',off?'Turn lock on':'Turn lock off'), no=el('button','','Cancel');
+  pass.type='password'; pass.placeholder='Adda password'; pass.autocomplete='current-password'; pass.setAttribute('aria-label',pass.placeholder); note.setAttribute('role','alert');
+  pass.onkeydown=e=>{if(e.key==='Enter')go.click()};
+  no.onclick=()=>menu.close();
+  go.onclick=async()=>{
+    if(go.disabled)return;
+    go.disabled=true; note.textContent='Checking…';
+    let rec,key;
+    try{
+      const v=online?(await get(R('vault/'+u))).val():null;
+      rec=v?unpack(v):await loadKeys(u); key=await unlock(rec,pass.value);
+    }catch{go.disabled=false;return note.textContent='Wrong password, or the connection failed.'}
+    try{
+      await saveKeys(u,rec);
+      if(off)await dropKeys('open_'+u); else await saveKeys('open_'+u,key);
+      store('open_'+u,!off); menu.close();
+      alert(off?'Lock on. The password is needed next time.':'Lock off. Adda now opens without the password here.');
+    }catch{go.disabled=false;note.textContent='This browser could not save the setting.'}
+  };
+  const info=el('p','',off?'Adda will ask for your password every time it opens.':'Adda will open on this device without a password. Anyone who has your unlocked phone can read your chats.');
+  menu.replaceChildren(info,pass,note,go,no); menu.showModal(); pass.focus();
+};
 $('done').onclick=()=>$('theme').close();
 $('reset').onclick=()=>{if(editing)return set(R('themes/'+editing),null).catch(()=>{});store('theme',{});applyTheme()};
 applyTheme();

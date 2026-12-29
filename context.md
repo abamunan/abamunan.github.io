@@ -31,6 +31,8 @@
 
 ---
 
+- 2026-12-29: App lock is optional (menu, App lock; password needed to switch; per account per device; off keeps a non-exportable key in IndexedDB `open_{uid}`; sign out turns lock on). Added `guide.html` (user guide, linked from menu and sign-in). Terms section 2 updated. UI UX Pro Max skill used. Cache adda-v36. No rules changed.
+
 # Adda: one-to-one chat web app
 
 ## Goal
@@ -53,6 +55,7 @@ Smooth WhatsApp/Messenger-like private chat, more private than those apps, hoste
 | tips.js | Icon name on press and hold (touch, pen); a hold does not press the button |
 | e2ee.js | ECDH P-256 + HKDF + AES-GCM; private key stored password-locked in IndexedDB and `vault/{uid}` |
 | database.rules.json | Realtime Database security rules (paste in Firebase console) |
+| guide.html | Short user guide |
 | sw.js | Offline app shell, notification click |
 | manifest.json, icon-192.png, icon-512.png | Install to Home Screen |
 
@@ -123,3 +126,5 @@ Group chat, forward/star/pin, audio or video calls, disappearing messages, PIN l
 - 2026-12-29: Icon names: mouse over and keyboard focus (CSS), press and hold (new `tips.js`). Layout: New group moved to the chat list header (also stops Add writing its text on the group button), search above Add, chat header order Block | Safety, Search, More, mic on the right and swaps with Send while typing, Sign out and Block tinted red. No existing .js file changed. `tips.js` is not in the sw.js precache list (cached on the next load). Upload it with `index.html`. UI UX Pro Max skill used. Headless Chromium tests with mock Firebase and emulated touch passed; not tested on a real phone or live Firebase.
 - 2026-12-29: Data saving: newest 30 messages load, "Load more" fetches 30 older (own live listener per page); photos and voice download only on tap and are kept encrypted on the device (Cache `media-v1`, cleared on sign out). Search covers loaded messages only. UI UX Pro Max skill used. Cache adda-v32. No rules changed. Syntax checked only.
 - 2026-12-29: Favicon (`icon-192.png`) on `index.html` and `terms.html`. Terms page restyled (app colours, Hind Siliguri, section cards, auto dark mode, Back to Adda link); one line added about downloaded photos/voice kept on the device. UI UX Pro Max skill used. Cache adda-v33. Not browser tested.
+- 2026-12-29: Terms page back link uses a home icon instead of an arrow. UI UX Pro Max skill used. Cache adda-v34. Not browser tested.
+- 2026-12-29: Change password (same key re-locked; `vault` rule now also allows a write that keeps the same `pub`, MUST be published). Home header has only a three-dot menu (new group, notifications, theme, password, install, terms, sign out); chat header actions (search, pin, mute, export, theme, safety code, block, group info) are all in its three-dot menu. UI UX Pro Max skill used. Cache adda-v35. Syntax checked only.

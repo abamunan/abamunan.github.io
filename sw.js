@@ -1,5 +1,5 @@
-const C='adda-v33', G='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
-const FILES=['./','index.html','manifest.json','install.js','terms.html','firebase-config.js','push-config.js','e2ee.js','app.js','emoji.js','emoji-data.js','icon-192.png',G+'app.js',G+'auth.js',G+'database.js'];
+const C='adda-v36', G='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const FILES=['./','index.html','manifest.json','install.js','terms.html','guide.html','firebase-config.js','push-config.js','e2ee.js','app.js','emoji.js','emoji-data.js','icon-192.png',G+'app.js',G+'auth.js',G+'database.js'];
 self.oninstall=e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>skipWaiting()));
 self.onactivate=e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('adda-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim()));
 self.onfetch=e=>{

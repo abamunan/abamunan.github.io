@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#222b59">
+<title>Adda: Guide</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#eef0f7;--panel:#fff;--ink:#181c2e;--mute:#565c75;--line:#e5e7f0;--top:#222b59;--acc:#2f3a93;--tile:#e6e9ff;--gold:#f0a93a;--warn:#a32626}
+@media (prefers-color-scheme:dark){:root{--bg:#0d101d;--panel:#1a1f36;--ink:#eceefa;--mute:#a9afc8;--line:#2c3352;--acc:#b7c0ff;--tile:#2a3160;--warn:#ffb4b4}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+body{background:var(--bg);color:var(--ink);font:1rem/1.6 'Hind Siliguri',system-ui,sans-serif}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--top);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 24px}
+.w{max-width:44rem;margin:auto}
+header a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#fff;font-weight:600}
+h1{font-size:2.25rem;line-height:1.2;margin:8px 0 4px}
+header p{color:#d5d9f5}
+nav{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:3px solid var(--gold);padding:env(safe-area-inset-top,0px) 12px 0}
+nav div{display:flex;gap:4px;overflow-x:auto;padding:8px 0}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;color:var(--acc);font-weight:600;text-decoration:none}
+nav a:hover,nav a:active{background:var(--tile)}
+main{padding:8px 16px calc(32px + env(safe-area-inset-bottom,0px))}
+h2{font-size:1.3rem;line-height:1.35;margin:24px 4px 8px}
+section ul{list-style:none;background:var(--panel);border-radius:16px;overflow:hidden}
+section li{display:flex;gap:14px;padding:14px 16px}
+section li+li{border-top:1px solid var(--line)}
+section li>span{flex:none;width:44px;height:44px;border-radius:14px;background:var(--tile);color:var(--acc);display:grid;place-items:center}
+h3{font-size:1.05rem;line-height:1.4}
+main a{color:var(--acc)}
+li p{color:var(--mute)}
+li p b{color:var(--ink)}
+strong{color:var(--warn)}
+.ticks{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;margin-top:12px;font-weight:600}
+.ticks li{display:flex;align-items:center;gap:6px}
+#keep ul{list-style:disc;padding:14px 16px 14px 36px}
+#keep li{display:list-item;padding:4px 0;border:0}
+[data-ic]::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;display:inline-block}
+[data-ic=back]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M15%2018l-6-6%206-6%27/%3E%3C/svg%3E")}
+[data-ic=ban]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27/%3E%3Cpath%20d%3D%27M4.9%204.9l14.2%2014.2%27/%3E%3C/svg%3E")}
+[data-ic=bell]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%208a6%206%200%200%201%2012%200c0%207%203%209%203%209H3s3-2%203-9M10%2021h4%27/%3E%3C/svg%3E")}
+[data-ic=belloff]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%208a6%206%200%200%201%2012%200c0%207%203%209%203%209H3s3-2%203-9M10%2021h4%27/%3E%3Cpath%20d%3D%27M3%203l18%2018%27/%3E%3C/svg%3E")}
+[data-ic=camera]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14.5%204h-5L7%207H4a2%202%200%200%200-2%202v9a2%202%200%200%200%202%202h16a2%202%200%200%200%202-2V9a2%202%200%200%200-2-2h-3z%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2713%27%20r%3D%273%27/%3E%3C/svg%3E")}
+[data-ic=check]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20%206L9%2017l-5-5%27/%3E%3C/svg%3E")}
+[data-ic=checks]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M17%207l-9%2010-5-5M22%207l-9%2010-1-1%27/%3E%3C/svg%3E")}
+[data-ic=clock]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27/%3E%3Cpath%20d%3D%27M12%207v5l3%202%27/%3E%3C/svg%3E")}
+[data-ic=down]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%205v14M5%2012l7%207%207-7%27/%3E%3C/svg%3E")}
+[data-ic=group]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2M9%2011a4%204%200%201%200%200-8%204%204%200%200%200%200%208M22%2021v-2a4%204%200%200%200-3-4M16%203a4%204%200%200%201%200%208%27/%3E%3C/svg%3E")}
+[data-ic=lock]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%274%27%20y%3D%2711%27%20width%3D%2716%27%20height%3D%2710%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M8%2011V7a4%204%200%200%201%208%200v4%27/%3E%3C/svg%3E")}
+[data-ic=logout]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%2021H3V3h6M16%2017l5-5-5-5M21%2012H9%27/%3E%3C/svg%3E")}
+[data-ic=mic]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%279%27%20y%3D%272%27%20width%3D%276%27%20height%3D%2712%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M19%2010v1a7%207%200%200%201-14%200v-1M12%2018v4%27/%3E%3C/svg%3E")}
+[data-ic=more]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%205h.01M12%2012h.01M12%2019h.01%27/%3E%3C/svg%3E")}
+[data-ic=palette]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27/%3E%3Cpath%20d%3D%27M8%2010h.01M12%207h.01M16%2010h.01M12%2022a3%203%200%200%201%200-6h4%27/%3E%3C/svg%3E")}
+[data-ic=pin]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2017v5M9%203h6l-1%207%203%203v2H7v-2l3-3z%27/%3E%3C/svg%3E")}
+[data-ic=search]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%2711%27%20r%3D%277%27/%3E%3Cpath%20d%3D%27M21%2021l-4.3-4.3%27/%3E%3C/svg%3E")}
+[data-ic=send]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M22%202L11%2013M22%202l-7%2020-4-9-9-4z%27/%3E%3C/svg%3E")}
+[data-ic=shield]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2022s8-4%208-10V5l-8-3-8%203v7c0%206%208%2010%208%2010zM9%2012l2%202%204-4%27/%3E%3C/svg%3E")}
+[data-ic=unlock]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%274%27%20y%3D%2711%27%20width%3D%2716%27%20height%3D%2710%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M8%2011V7a4%204%200%200%201%207.5-2%27/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="w"><a href="./"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5"/></svg>Back to Adda</a><h1>How to use Adda</h1><p>Private, invite-only chat. Everything you need, in two minutes.</p></div></header>
+<nav aria-label="Guide sections"><div class="w"><a href="#start">Start</a><a href="#lock-sec">Lock</a><a href="#msg">Messages</a><a href="#chat">Chat</a><a href="#menu">Menu</a><a href="#keep">Good to know</a></div></nav>
+<main class="w">
+<section id="start"><h2>Get started</h2><ul>
+<li><span data-ic="group" aria-hidden="true"></span><div><h3>Sign in</h3><p>Tap <b>Sign in with Google</b>. Only invited Gmail addresses can enter.</p></div></li>
+<li><span data-ic="shield" aria-hidden="true"></span><div><h3>Set your password</h3><p>First time only you create it: 8 or more characters. It is not your Google password. Write it down.</p></div></li>
+<li><span data-ic="down" aria-hidden="true"></span><div><h3>Install the app</h3><p>Tap <b>Install app</b>. On iPhone: Safari, Share, Add to Home Screen.</p></div></li>
+<li><span data-ic="check" aria-hidden="true"></span><div><h3>Add a friend</h3><p>Type their Gmail and tap <b>Add</b>, or pick them under People on Adda. Chat starts when they accept.</p></div></li>
+</ul></section>
+<section id="lock-sec"><h2>Lock and password</h2><ul>
+<li><span data-ic="lock" aria-hidden="true"></span><div><h3>Lock on</h3><p>The default. Adda asks for your password when it opens, and after 10 minutes of no activity.</p></div></li>
+<li><span data-ic="unlock" aria-hidden="true"></span><div><h3>Lock off</h3><p>Menu, <b>App lock</b>, enter password. Adda then opens directly on this device only. Signing out turns the lock on again.</p></div></li>
+<li><span data-ic="shield" aria-hidden="true"></span><div><h3>Change password</h3><p>Menu, <b>Change password</b>. Your messages stay.</p></div></li>
+<li><span data-ic="clock" aria-hidden="true"></span><div><h3>Forgot password</h3><p>On the lock screen tap <b>Forgot password</b>, wait 24 hours, tap it again. <strong>Old chats are lost.</strong> If lock is off, sign out first.</p></div></li>
+</ul></section>
+<section id="msg"><h2>Messages</h2><ul>
+<li><span data-ic="send" aria-hidden="true"></span><div><h3>Send text</h3><p>Type and press Send. Offline messages go when you reconnect; keep the app open.</p></div></li>
+<li><span data-ic="camera" aria-hidden="true"></span><div><h3>Photo</h3><p>Tap the camera and pick a picture.</p></div></li>
+<li><span data-ic="mic" aria-hidden="true"></span><div><h3>Voice</h3><p>Tap the mic to record, tap again to send. 30 seconds at most.</p></div></li>
+<li><span data-ic="back" aria-hidden="true"></span><div><h3>Reply</h3><p>Swipe a message right, or tap it and choose <b>Reply</b>.</p></div></li>
+<li><span data-ic="more" aria-hidden="true"></span><div><h3>React, copy, edit, delete</h3><p>Tap a message. Edit and <b>Delete for everyone</b> work only on your own.</p></div></li>
+<li><span data-ic="down" aria-hidden="true"></span><div><h3>See photos and voice</h3><p>They download when you tap them.</p></div></li>
+</ul></section>
+<ul class="ticks" aria-label="Message status marks"><li><span data-ic="clock" aria-hidden="true"></span>Sending</li><li><span data-ic="check" aria-hidden="true"></span>Sent</li><li><span data-ic="checks" aria-hidden="true"></span>Seen</li></ul>
+<section id="chat"><h2>Inside a chat (three-dot menu)</h2><ul>
+<li><span data-ic="search" aria-hidden="true"></span><div><h3>Search</h3><p>Finds words in the messages already loaded. Tap <b>Load more</b> for older ones.</p></div></li>
+<li><span data-ic="pin" aria-hidden="true"></span><div><h3>Pin</h3><p>Keeps the chat at the top.</p></div></li>
+<li><span data-ic="belloff" aria-hidden="true"></span><div><h3>Mute</h3><p>Stops notifications from this chat.</p></div></li>
+<li><span data-ic="palette" aria-hidden="true"></span><div><h3>Chat theme</h3><p>Everyone in the chat sees it.</p></div></li>
+<li><span data-ic="down" aria-hidden="true"></span><div><h3>Export chat</h3><p>Saves a copy. The file is <strong>not encrypted</strong>.</p></div></li>
+<li><span data-ic="shield" aria-hidden="true"></span><div><h3>Safety code</h3><p>Compare it face to face with your friend. Same code means a safe chat.</p></div></li>
+<li><span data-ic="ban" aria-hidden="true"></span><div><h3>Block</h3><p>Stops that person from messaging you.</p></div></li>
+</ul></section>
+<section id="menu"><h2>Main menu</h2><ul>
+<li><span data-ic="group" aria-hidden="true"></span><div><h3>New group</h3><p>Up to 10 people. The creator manages members from <b>Group info</b>.</p></div></li>
+<li><span data-ic="bell" aria-hidden="true"></span><div><h3>Notifications</h3><p>Turn on and allow. They never show your message text when the app is closed.</p></div></li>
+<li><span data-ic="palette" aria-hidden="true"></span><div><h3>Theme</h3><p>Light or dark, colors, live effects. Only you see this default.</p></div></li>
+<li><span data-ic="logout" aria-hidden="true"></span><div><h3>Sign out</h3><p>Use it on a shared phone or computer.</p></div></li>
+</ul></section>
+<section id="keep"><h2>Good to know</h2><ul>
+<li>Photos and voice are deleted after <b>45 days</b>, all messages after <b>90 days</b>.</li>
+<li>Messages, photos and voice are end-to-end encrypted. Names, emails, times and group names are not.</li>
+<li>Full details are in <a href="terms.html">Terms and Privacy</a>.</li>
+</ul></section>
+</main>
+</body>
+</html>
