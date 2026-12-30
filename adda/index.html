@@ -34,7 +34,8 @@ aside{width:340px;border-right:1px solid var(--line);display:flex;flex-direction
 main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
 header,form{display:flex;gap:8px;align-items:center;padding:12px 12px}
 .row.dp[data-i]::before{content:"";background:var(--dp) center/cover}
-#peer.dp::before{content:"";display:inline-block;width:32px;height:32px;margin-right:8px;border-radius:50%;vertical-align:middle;background:var(--dp) center/cover}
+#peer.dp{cursor:pointer}
+#peer.dp::before{content:"";display:inline-block;width:40px;height:40px;margin-right:8px;border-radius:50%;vertical-align:middle;background:var(--dp) center/cover}
 header{color:var(--ontop,#fff);min-height:64px;padding-top:max(12px,env(safe-area-inset-top))}
 header div{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
 header button{background:none;padding:0;color:var(--ontop,#fff)}
@@ -95,6 +96,7 @@ header div{letter-spacing:.01em;font-size:16px}
 #signout{border:1px solid #ffffff38}
 aside{border-color:var(--hair);background:var(--panel)}
 .row{margin-block:2px;min-height:64px}
+.row[data-i]::before{width:56px;height:56px}
 .row:hover{background-color:color-mix(in srgb,var(--acc) 10%,transparent);transform:none}
 .head{font-weight:600}
 #msgs{gap:4px;background:var(--wall)}
@@ -233,12 +235,10 @@ dialog[open]::backdrop{opacity:0}}
 .tg.four{grid-template-columns:repeat(4,1fr)}
 .tg.four label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;text-align:center}
 .tg.four input{width:100%;padding:4px}
-.tg.photo{grid-template-columns:1fr auto}
-.tg.photo input{min-width:0}
+.tg.photo{grid-template-columns:1fr}
 #theme a{text-align:center;line-height:44px}
 .tfoot{position:sticky;bottom:0;background:var(--panel);padding:8px 0 max(16px,env(safe-area-inset-bottom))}
 #done{background:var(--acc);color:var(--onacc,#fff)}
-#pname{flex:1;min-width:120px}
 #pmsg:empty{display:none}
 #theme [aria-pressed=true]{outline:2px solid var(--acc)}
 main{position:relative;isolation:isolate}
@@ -453,7 +453,7 @@ main{background:var(--wall)}
 <b>Mode</b><div class="tg two"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div>
 <b>Colours</b><div class="tg four"><label>Header<input type="color" data-var="--top"></label><label>My bubble<input type="color" data-var="--me"></label><label>Wallpaper<input type="color" data-var="--wall"></label><label>Button<input type="color" data-var="--acc"></label></div>
 <b>Live background</b><div class="tg three"><button data-live-set="">Off</button><button data-live-set="aurora">Aurora</button><button data-live-set="stars">Stars</button><button data-live-set="bubbles">Bubbles</button><button data-live-set="snow">Snow</button><button data-live-set="hearts">Hearts</button></div>
-<b>Photo background</b><div class="tg photo"><input id="pname" maxlength="60" placeholder="Photo name" aria-label="Photo name"><button id="papply">Set</button></div><button id="pclear">Remove photo</button>
+<b>Photo background</b><div class="tg photo"><input id="pfile" type="file" accept="image/*" hidden><button id="papply">Choose photo</button></div><button id="pclear">Remove photo</button>
 <div id="pmsg" role="status"></div><a href="terms.html" target="_blank" rel="noopener">Terms &amp; Privacy</a>
 <div class="tg two tfoot"><button id="reset">Reset</button><button id="done">Done</button></div></dialog>
 <script src="tips.js"></script>
