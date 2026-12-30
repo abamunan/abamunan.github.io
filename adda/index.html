@@ -435,6 +435,14 @@ main{background:var(--wall)}
 #send .field{height:auto;min-height:52px;align-items:flex-end;padding-block:4px}
 #send textarea{flex:1;min-width:0;display:block;height:24px;max-height:72px;margin:10px 0;padding:0 10px;border:0;outline:0;background:none;resize:none;overflow-y:auto;font:inherit;line-height:24px;color:inherit}
 .m{white-space:pre-wrap}
+@media(pointer:coarse){ /* phone and tablet only: photo left, text in the middle, emoji right */
+#send .field{gap:0;border-radius:26px}
+#send #cam,#send #emo{width:38px;min-width:38px}
+#send #cam::before,#send #emo::before{width:18px;height:18px}
+#send #emo{order:1}
+#send #emo::after{left:auto;right:0}
+#send textarea{padding:0 4px;max-height:96px}
+}
 </style>
 </head>
 <body>
