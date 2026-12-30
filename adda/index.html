@@ -355,7 +355,6 @@ header #block{color:#ffb4b4}
 @media(max-width:700px){main header{gap:2px}}
 /* message box: mic while empty, send while typing, same spot */
 #send:has(#text:placeholder-shown) button:last-child,#send:has(#text:not(:placeholder-shown)) #mic[data-ic=mic]{display:none}
-#send:has(#text:placeholder-shown) #emo,#send:has(#mic[data-ic=stop]) #emo{display:none}
 [data-ic=plus]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%205v14M5%2012h14%27/%3E%3C/svg%3E")}
 [data-ic=edit]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020h4L19%209l-4-4L4%2016zM13%207l4%204%27/%3E%3C/svg%3E")}
 [data-ic=smile]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 14c2 3 6 3 8 0M9 9h.01M15 9h.01'/%3E%3C/svg%3E")}
@@ -432,6 +431,10 @@ main{background:var(--wall)}
 #send #mic,#send>button:last-child{width:52px;height:52px;background-color:var(--acc);color:var(--onacc,#fff)}
 #send #mic[data-ic=stop]{background-color:#d13838;color:#fff}
 @media(max-width:700px){header,#login,.lock,#splash{border-radius:20px 20px 0 0}}
+#send{align-items:flex-end}
+#send .field{height:auto;min-height:52px;align-items:flex-end;padding-block:4px}
+#send textarea{flex:1;min-width:0;display:block;height:24px;max-height:72px;margin:10px 0;padding:0 10px;border:0;outline:0;background:none;resize:none;overflow-y:auto;font:inherit;line-height:24px;color:inherit}
+.m{white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -448,7 +451,7 @@ main{background:var(--wall)}
 <header><button id="back" aria-label="Back" data-ic="back"></button><div><b id="peer">Select a chat</b><small id="status" aria-live="polite"></small></div><span hidden><button id="block" aria-label="Block or unblock" data-ic="ban"></button><button id="safety" aria-label="Safety code" data-ic="shield"></button><button id="search" aria-label="Search messages" data-ic="search"></button></span><button id="more" aria-label="More options" data-ic="more"></button></header>
 <div id="msgs"></div>
 <div id="bar" hidden><span></span><button id="cancel" aria-label="Cancel" data-ic="x"></button></div>
-<form id="send" hidden><input type="file" id="file" accept="image/*" hidden><div class="field"><button type="button" id="cam" aria-label="Send photo" data-ic="camera"></button><button type="button" id="emo" aria-label="Emoji, GIF and stickers" data-ic="smile"></button><input id="text" aria-label="Message" autocomplete="off" maxlength="2000" placeholder="Message" enterkeyhint="send"></div><button type="button" id="mic" aria-label="Voice message" data-ic="mic"></button><button data-ic="send" aria-label="Send"></button></form>
+<form id="send" hidden><input type="file" id="file" accept="image/*" hidden><div class="field"><button type="button" id="cam" aria-label="Send photo" data-ic="camera"></button><button type="button" id="emo" aria-label="Emoji, GIF and stickers" data-ic="smile"></button><textarea id="text" rows="1" aria-label="Message" autocomplete="off" maxlength="2000" placeholder="Message" enterkeyhint="enter"></textarea></div><button type="button" id="mic" aria-label="Voice message" data-ic="mic"></button><button data-ic="send" aria-label="Send"></button></form>
 </main>
 </div>
 <dialog id="sheet"></dialog>
