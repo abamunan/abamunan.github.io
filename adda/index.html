@@ -20,7 +20,7 @@
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{font:19px/1.5 "AddaTimes",Tinos,"Hind Siliguri",system-ui,sans-serif;background:var(--wall);color:var(--ink);height:100dvh;overflow:hidden}
+body{font:18px/1.5 "AddaTimes",Tinos,"Hind Siliguri",system-ui,sans-serif;background:var(--wall);color:var(--ink);height:100dvh;overflow:hidden}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;padding:8px 16px;background:var(--acc);color:var(--onacc,#fff);font-weight:600}
 button:hover{filter:brightness(1.12)}
@@ -46,29 +46,29 @@ header{color:var(--ontop,#fff);min-height:64px;padding-top:max(12px,env(safe-are
 header div{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
 header button{background:none;padding:0;color:var(--ontop,#fff)}
 header button:hover{background:#ffffff1f}
-#signout{padding:0 12px;font-size:13px}
-small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+#signout{padding:0 12px;font-size:12px}
+small{display:block;color:var(--mute);font-size:11px;font-weight:400}
 header small{color:color-mix(in srgb,var(--ontop,#fff) 72%,transparent)}
 #list{overflow-y:auto;flex:1;padding:4px 8px;color:var(--mute)}
 .row{display:flex;align-items:center;gap:12px;width:100%;background:none;color:var(--ink);text-align:left;padding:12px;font-weight:400;border-radius:14px}
 .row:hover{background:var(--bg);filter:none}
-.row[data-i]::before{content:attr(data-i);flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--onacc,#fff);font-weight:700;font-size:18px}
+.row[data-i]::before{content:attr(data-i);flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--onacc,#fff);font-weight:700;font-size:17px}
 .row span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .row b{display:block;color:var(--ink)}
-.row em{font-style:normal;background:var(--gold);color:#201500;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700}
-.head{padding:12px 12px 4px;font-size:13px}
-.older{align-self:center;background:var(--panel);color:var(--mute);font-size:13px;flex:none}
+.row em{font-style:normal;background:var(--gold);color:#201500;border-radius:10px;padding:0 8px;font-size:11px;font-weight:700}
+.head{padding:12px 12px 4px;font-size:12px}
+.older{align-self:center;background:var(--panel);color:var(--mute);font-size:12px;flex:none}
 audio{display:block;width:230px;max-width:100%}
 #msgs{flex:1;overflow-y:auto;padding:16px clamp(12px,4vw,56px);display:flex;flex-direction:column}
-#msgs:empty::after{content:"End-to-end encrypted. Photos and voice are deleted after 45 days, messages after 90.";margin:auto;color:var(--onwall,var(--mute));font-size:13px}
+#msgs:empty::after{content:"End-to-end encrypted. Photos and voice are deleted after 45 days, messages after 90.";margin:auto;color:var(--onwall,var(--mute));font-size:12px}
 .m{position:relative;max-width:min(78%,560px);align-self:flex-start;background:var(--panel);border-radius:8px 20px 20px 20px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:pan-y}
 .m.me{align-self:flex-end;color:var(--meink);border-radius:20px 8px 20px 20px}
 .m.gap{margin-bottom:12px}
-.m i{white-space:nowrap;font-style:normal;font-size:12px;opacity:.8;margin-left:8px}
+.m i{white-space:nowrap;font-style:normal;font-size:11px;opacity:.8;margin-left:8px}
 .tick{color:var(--tick)}
-.day{align-self:center;background:var(--panel);color:var(--mute);margin:8px;font-size:12px}
-.q{display:block;border-left:3px solid var(--acc);background:#7f86b026;border-radius:8px;min-height:44px;max-height:64px;padding:12px 8px;line-height:20px;font-size:13px;overflow:hidden}
-.rx{position:absolute;bottom:-13px;right:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 8px;font-size:13px}
+.day{align-self:center;background:var(--panel);color:var(--mute);margin:8px;font-size:11px}
+.q{display:block;border-left:3px solid var(--acc);background:#7f86b026;border-radius:8px;min-height:44px;max-height:64px;padding:12px 8px;line-height:20px;font-size:12px;overflow:hidden}
+.rx{position:absolute;bottom:-13px;right:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 8px;font-size:12px}
 #bar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
 #bar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 dialog{margin:auto auto 0;width:min(100%,440px);border-radius:20px 20px 0 0;background:var(--panel);color:var(--ink)}
@@ -98,7 +98,7 @@ input{border-color:var(--hair);border-radius:var(--r);min-height:44px}
 input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 28%,transparent)}
 header{background:var(--top);position:relative}
 header button{min-width:44px;height:44px;border-radius:22px}
-header div{letter-spacing:.01em;font-size:16px}
+header div{letter-spacing:.01em;font-size:15px}
 #signout{border:1px solid #ffffff38}
 aside{border-color:var(--hair);background:var(--panel)}
 .row{margin-block:2px;min-height:64px}
@@ -114,31 +114,31 @@ aside{border-color:var(--hair);background:var(--panel)}
 dialog{box-shadow:0 30px 80px #0008;padding:20px;border:1px solid var(--hair)}
 #login{background:var(--top)}
 #login a{display:inline-block;min-height:44px;line-height:44px;padding:0 8px;color:var(--ontop,#fff)}
-#login h1{font-size:clamp(4.5rem,18vw,7rem)}
-#login p{color:color-mix(in srgb,var(--ontop,#fff) 78%,transparent);font-size:18px}
+#login h1{font-size:clamp(calc(4.5rem - 1px),calc(18vw - 1px),calc(7rem - 1px))}
+#login p{color:color-mix(in srgb,var(--ontop,#fff) 78%,transparent);font-size:17px}
 #login button{min-height:52px;border-radius:99px;box-shadow:0 14px 36px -12px #000a}
-.lock b{font-size:22px}
+.lock b{font-size:21px}
 @media(min-width:900px){#app{box-shadow:0 30px 80px -20px #0b0e2466,0 0 0 1px var(--hair)}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 /* PC + mobile layout */
 .row.on{background-color:color-mix(in srgb,var(--acc) 16%,transparent)}
 main:has(#send[hidden]) header button:not(#back){display:none}
-main:has(#send[hidden]) #msgs::after{content:"Pick a chat to start talking";margin:auto;color:var(--mute);font-size:16px;text-align:center}
+main:has(#send[hidden]) #msgs::after{content:"Pick a chat to start talking";margin:auto;color:var(--mute);font-size:15px;text-align:center}
 #list{overscroll-behavior:contain;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 #msgs{overscroll-behavior:contain;min-height:0}
 @media(min-width:701px){aside{flex:none}}
 @media(min-width:900px){#app{max-width:1440px;width:calc(100% - 40px)}
 #msgs{padding-inline:max(24px,calc((100% - 860px)/2))}
 #send,#bar{padding-inline:max(12px,calc((100% - 884px)/2))}
-.m{max-width:min(68%,600px);font-size:19px}}
+.m{max-width:min(68%,600px);font-size:18px}}
 @media(hover:none){button:hover{filter:none}
 .row:active{background-color:color-mix(in srgb,var(--acc) 14%,transparent)}}
 @media(max-width:700px){body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 header{padding-inline:8px;gap:4px}
-#signout{padding:0 8px;font-size:12px;min-width:0}
+#signout{padding:0 8px;font-size:11px;min-width:0}
 #back{min-width:44px;font-size:2rem;line-height:1}
 .row{min-height:70px;padding-block:12px}
-.m{max-width:86%;font-size:19px}
+.m{max-width:86%;font-size:18px}
 #msgs{padding:12px 12px}
 dialog{max-width:100%;max-height:85dvh;padding-bottom:max(20px,env(safe-area-inset-bottom))}
 dialog button{min-height:46px}
@@ -150,7 +150,7 @@ dialog button{min-height:46px}
 #down{position:absolute;right:14px;bottom:10px;width:44px;height:44px;padding:0;border-radius:50%;box-shadow:var(--lift)}
 main:has(#send[hidden]) #down{display:none}
 #typer{position:absolute;left:clamp(12px,4vw,56px);bottom:8px;pointer-events:none}
-#typer>span{display:block;padding:8px 12px;background:var(--panel);color:var(--mute);border:1px solid var(--hair);border-radius:6px 18px 18px 18px;box-shadow:var(--lift);font-size:16px;animation:pop .2s var(--ease);transform-origin:bottom left}
+#typer>span{display:block;padding:8px 12px;background:var(--panel);color:var(--mute);border:1px solid var(--hair);border-radius:6px 18px 18px 18px;box-shadow:var(--lift);font-size:15px;animation:pop .2s var(--ease);transform-origin:bottom left}
 #typer i{font-style:normal;animation:pulse .6s ease-in-out infinite alternate}
 #typer i:nth-child(2){animation-delay:.2s}
 #typer i:nth-child(3){animation-delay:.4s}
@@ -193,7 +193,7 @@ button:disabled{opacity:.6;cursor:wait}
 #sheet .ep-note{display:block;text-align:center;min-height:1.4em;margin:4px 0;grid-column:1/-1}
 #sheet .ep-foot{display:block;flex:none;border-top:1px solid var(--hair);padding:8px 12px max(12px,env(safe-area-inset-bottom))}
 #sheet .ep-actions{margin-bottom:8px}
-#sheet .ep-close{display:block;width:100%;min-height:50px;font-size:16px}
+#sheet .ep-close{display:block;width:100%;min-height:50px;font-size:15px}
 @media(min-width:900px){#sheet{max-height:80vh}}
 /* motion: transform/opacity only, exits faster than entries */
 :root{--r:14px;--hair:color-mix(in srgb,var(--ink) 9%,transparent);--lift:0 1px 2px #0b0e241a,0 6px 18px -8px #0b0e2440;--ease:cubic-bezier(.2,.8,.2,1)}
@@ -230,16 +230,16 @@ dialog[open]::backdrop{opacity:0}}
 #viewer{margin:auto;width:auto;max-width:96vw;max-height:90dvh;padding:8px;border-radius:16px}
 #viewer img{display:block;max-width:100%;max-height:calc(90dvh - 14px)}
 #menu button{display:block;width:100%;margin:8px 0}
-.row u{text-decoration:none;font-size:12px;margin-left:auto}
+.row u{text-decoration:none;font-size:11px;margin-left:auto}
 #theme{max-height:90dvh;overflow:auto}
 #theme[open]{display:flex;flex-direction:column;gap:8px;padding-bottom:0}
 #theme>*{flex:none}
-#theme>b{margin-top:8px;font-size:14px;color:var(--mute)}
+#theme>b{margin-top:8px;font-size:13px;color:var(--mute)}
 .tg{display:grid;gap:8px}
 .tg.two{grid-template-columns:1fr 1fr}
 .tg.three{grid-template-columns:repeat(3,1fr)}
 .tg.four{grid-template-columns:repeat(4,1fr)}
-.tg.four label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;text-align:center}
+.tg.four label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;text-align:center}
 .tg.four input{width:100%;padding:4px}
 .tg.photo{grid-template-columns:1fr}
 #papply{min-height:44px;background:var(--acc);color:var(--onacc,#fff)}
@@ -319,7 +319,7 @@ dialog [tabindex="-1"]:focus{outline:0}
 #menu img.shared{display:block;max-width:100%;max-height:160px;margin:8px auto;border-radius:12px}
 #menu label{display:flex;align-items:center;gap:12px;min-height:44px}
 #menu input:not([type=checkbox]){width:100%}
-.m .who{display:block;width:100%;font-size:12px;color:color-mix(in srgb,var(--acc) 55%,currentColor)}
+.m .who{display:block;width:100%;font-size:11px;color:color-mix(in srgb,var(--acc) 55%,currentColor)}
 .mem{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
 #menu .mem button{width:auto;margin:0}
 .install{margin:12px;min-height:44px;padding:0 16px;border-radius:22px;flex:none}
@@ -374,7 +374,7 @@ header{z-index:5}
 #sbar{position:relative;z-index:4}
 #send,#bar{position:relative;z-index:3}
 :is(button[data-ic][aria-label]:empty,.ep-tabs:not(.ep-tones) button){position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-:is(button[data-ic][aria-label]:empty,.ep-tabs:not(.ep-tones) button)::after,.st::after,.row u [data-ic]::after{content:attr(aria-label);position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;z-index:20;width:max-content;white-space:nowrap;padding:4px 12px;border-radius:8px;background:var(--ink);color:var(--panel);font:600 .8rem/1.4 "AddaTimes",Tinos,"Hind Siliguri",system-ui,sans-serif;box-shadow:0 6px 18px #0005;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
+:is(button[data-ic][aria-label]:empty,.ep-tabs:not(.ep-tones) button)::after,.st::after,.row u [data-ic]::after{content:attr(aria-label);position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;z-index:20;width:max-content;white-space:nowrap;padding:4px 12px;border-radius:8px;background:var(--ink);color:var(--panel);font:600 calc(.8rem - 1px)/1.4 "AddaTimes",Tinos,"Hind Siliguri",system-ui,sans-serif;box-shadow:0 6px 18px #0005;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
 @media(hover:hover){:is(button[data-ic][aria-label]:empty,.ep-tabs:not(.ep-tones) button):hover::after,.st:hover::after,.row u [data-ic]:hover::after{opacity:1;visibility:visible;transition-delay:.35s}}
 :is(button[data-ic][aria-label]:empty,.ep-tabs:not(.ep-tones) button):focus-visible::after{opacity:1;visibility:visible}
 :is(button[data-ic][aria-label]:empty,.ep-tabs:not(.ep-tones) button).tip::after{opacity:1;visibility:visible}
@@ -392,7 +392,7 @@ header{z-index:5}
 .media{display:block}
 .media .dl{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px}
 #home{min-width:min(280px,90vw);max-height:85dvh;overflow:auto}
-#home button,#home a{display:block;width:100%;height:auto;min-height:44px;margin:8px 0;font-size:16px;text-align:center}
+#home button,#home a{display:block;width:100%;height:auto;min-height:44px;margin:8px 0;font-size:15px;text-align:center}
 #theme a{color:var(--ink)}
 #home a{line-height:48px;color:inherit;text-decoration:none}
 dialog .group,#sheet .ep-actions{display:flex;flex-direction:column;align-items:stretch;gap:0;background:var(--bg);border-radius:14px;overflow:hidden}
@@ -449,8 +449,8 @@ main{background:var(--wall)}
 #bar{gap:10px;margin:0;padding-block:6px 2px;border:0;background:none}
 #bar>span{display:block;min-width:0;padding:6px 14px;background:var(--panel);border-left:4px solid var(--acc);border-radius:12px;box-shadow:0 2px 10px #0b0e2426;line-height:1.35}
 #bar>span b,#bar>span small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#bar>span b{font-size:13px;color:var(--ink)}
-#bar>span small{font-size:14px}
+#bar>span b{font-size:12px;color:var(--ink)}
+#bar>span small{font-size:13px}
 #bar #cancel{flex:none;width:36px;height:36px;padding:0;border-radius:50%;background:var(--panel);color:var(--mute);box-shadow:0 2px 10px #0b0e2426}
 /* my own photo in the list header; tap to change it */
 #myname{display:flex;align-items:center;gap:10px;cursor:pointer}
@@ -472,12 +472,12 @@ main{background:var(--wall)}
 #msgs>.m:first-child{margin-top:auto}
 /* time in the chat list */
 .row b{display:flex;align-items:baseline;gap:8px}
-.row b time{margin-left:auto;flex:none;font-size:12px;font-weight:400;color:var(--mute)}
+.row b time{margin-left:auto;flex:none;font-size:11px;font-weight:400;color:var(--mute)}
 /* name colours */
 .row[data-i]::before,#myname::before{background:var(--av,var(--acc));color:#fff}
 .row.dp[data-i]::before,#myname.dp::before{background:var(--dp) center/cover}
 /* new messages while reading older ones */
-#down.has:not([hidden]){left:50%;right:auto;translate:-50% 0;display:flex;align-items:center;gap:8px;width:auto;padding:0 16px;border-radius:99px;font-size:15px;font-weight:700;white-space:nowrap}
+#down.has:not([hidden]){left:50%;right:auto;translate:-50% 0;display:flex;align-items:center;gap:8px;width:auto;padding:0 16px;border-radius:99px;font-size:14px;font-weight:700;white-space:nowrap}
 #down.has::after{display:none}
 /* make room for the typing bubble */
 #dock:has(#typer>span:not([hidden])) #down.has{bottom:58px}
@@ -487,16 +487,16 @@ main{background:var(--wall)}
 #list .row.unread b{color:var(--ink)}
 #list .row.unread em{background:#067647;color:#fff}
 /* reply quotes: two lines at most */
-.q{min-height:0;max-height:none;padding:6px 8px;margin-bottom:4px;font-size:14px}
+.q{min-height:0;max-height:none;padding:6px 8px;margin-bottom:4px;font-size:13px}
 .q>span,#bar>span small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 #bar>span small{white-space:normal}
 /* chat theme: each person's box and text colour */
 #pair:not([hidden]){display:block;width:100%;padding:0}
-#pair>b{display:block;text-align:left;font-size:14px;color:var(--mute);margin-bottom:8px}
-#pair label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;text-align:center}
+#pair>b{display:block;text-align:left;font-size:13px;color:var(--mute);margin-bottom:8px}
+#pair label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;text-align:center}
 /* compact colour pickers: header, wallpaper, button and the four boxes */
 #theme .tg.four,#theme #pair .tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#theme .tg.four label,#theme #pair label{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;margin:0;padding:0;font-size:12px;line-height:1.3}
+#theme .tg.four label,#theme #pair label{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;margin:0;padding:0;font-size:11px;line-height:1.3}
 #theme .tg.four label[hidden]{display:none}
 #theme #pair label span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #theme input[type=color]{width:100%;height:34px;min-height:0;padding:2px}
@@ -504,10 +504,10 @@ main{background:var(--wall)}
 :root[data-mine] #msgs .m.me{color:var(--meink)}
 :root[data-them] #msgs .m:not(.me) i,:root[data-mine] #msgs .m.me i{color:inherit;opacity:.8}
 #custom:not([hidden]){display:block;width:100%;text-align:left}
-#custom>b{display:block;margin:12px 0 6px;font-size:14px;color:var(--mute);text-align:left}
+#custom>b{display:block;margin:12px 0 6px;font-size:13px;color:var(--mute);text-align:left}
 #custom .tg{width:100%}
 #custom #pclear{width:100%;margin-block:6px}
-#custom small{font-size:12px;color:var(--mute)}
+#custom small{font-size:11px;color:var(--mute)}
 /* more live backgrounds */
 [data-live=rain] #bg span{top:-40px;width:2px;height:calc(var(--s)*1.6);border-radius:2px;background:linear-gradient(transparent,#4f8fe8);animation-name:down;animation-duration:1.3s!important}
 [data-live=rain] #bg span:nth-child(3n){animation-duration:1s!important;opacity:.35}
@@ -526,6 +526,48 @@ main{background:var(--wall)}
 @keyframes flake2{25%{translate:-20px 27vh}50%{translate:4px 54vh}75%{translate:-26px 81vh}to{translate:-10px 108vh}}
 /* links in messages */
 .m a.url{color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere}
+/* chat list: preview is smaller and lighter than the name */
+.row b{font-size:18px}
+.row>span{font-size:15px;color:var(--mute)}
+/* chat screen 1px smaller */
+main{font-size:17px}
+main .m{font-size:17px;padding:3px 9px}
+main .m:has(img){padding:2px}
+main header{min-height:63px}
+main header div{font-size:14px}
+main header div:has(>#peer.dp){min-height:42px;padding-left:51px}
+main #peer.dp::before{width:39px;height:39px}
+main header button{min-width:42px;min-height:42px;height:42px}
+main #back{min-width:42px;font-size:31px}
+main small,main .m i,main .m .who,main .day{font-size:10px}
+main .q{font-size:12px;line-height:19px}
+main .rx,main .older,main #msgs:empty::after{font-size:11px}
+main:has(#send[hidden]) #msgs::after{font-size:14px}
+main #typer>span{font-size:14px}
+main #bar>span b{font-size:11px}
+main #bar>span small{font-size:12px}
+main #bar #cancel{width:35px;height:35px;min-height:42px}
+main #down{width:42px;height:42px;min-height:42px}
+main #down.has{width:auto;font-size:13px}
+main #sbar button,main #sbar input{min-width:42px;min-height:42px}
+main #sbar input{min-width:0}
+main [data-ic]::before{width:19px;height:19px}
+main .st::before{width:13px;height:13px}
+main .ph{width:199px}
+main .m:has(img.ph){width:209px}
+main .m img.gif{width:199px;height:199px}
+main .m .playreel{width:219px;min-height:42px}
+main audio{width:229px}
+main #send .field{min-height:48px;border-radius:24px;padding-block:3px}
+main #send textarea{margin-block:9.5px;height:23px;line-height:23px;max-height:69px}
+main #send button{width:42px;height:42px;min-width:42px;min-height:42px}
+main #send #mic,main #send>button:last-child{width:48px;height:48px}
+main #peer{font-size:18px}
+aside header #myname{font-size:18px}
+@media(min-width:701px){main #status{font-size:13px}}
+@media(pointer:coarse){main #send textarea{max-height:92px}
+main #send #cam,main #send #emo{width:37px;min-width:37px}
+main #send #cam::before,main #send #emo::before{width:17px;height:17px}}
 </style>
 </head>
 <body>
