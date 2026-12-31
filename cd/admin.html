@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com https://*.firebaseio.com https://*.firebasedatabase.app; connect-src 'self' https://api.klipy.com https://*.workers.dev https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com wss://*.firebasedatabase.app; frame-src https://www.instagram.com https://www.facebook.com https://www.youtube-nocookie.com https://www.tiktok.com https://*.firebaseapp.com https://*.firebaseio.com https://*.firebasedatabase.app; upgrade-insecure-requests; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://static.klipy.com; media-src data:; manifest-src 'self'; worker-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Adda admin</title>
+<style>
+:root{color-scheme:light;--bg:#f3f4f8;--panel:#fff;--ink:#171a2b;--mute:#50566f;--line:#d5d9e6;--acc:#3545b5;--bad:#a81f14}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e101c;--panel:#181c30;--ink:#eceefa;--mute:#b0b6cf;--line:#333a5e;--acc:#a3adff;--bad:#ffa69d}}
+*{box-sizing:border-box}body{margin:0;padding:16px;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:auto}h1{font-size:24px}h2{font-size:18px;margin:32px 0 8px}
+button,input,textarea{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px}
+button{cursor:pointer;color:var(--acc);font-weight:600;touch-action:manipulation;margin:8px 8px 0 0}button.off{color:var(--bad);border-color:var(--bad)}button:active{opacity:.7}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}form input{flex:1;min-width:200px}form button{margin:0}
+#find,#notice{width:100%;margin-bottom:4px}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:16px}
+#stats div,article,details,#flags{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;overflow-wrap:anywhere}
+#stats div{margin:0}#stats b{display:block;font-size:28px;font-variant-numeric:tabular-nums}#stats span,summary small,dt,small{color:var(--mute)}small{display:block}
+#flags label{display:flex;gap:12px;align-items:center;min-height:44px}#flags input{width:22px;height:22px;min-height:0}
+summary{cursor:pointer;min-height:44px;align-content:center}dt{margin-top:8px;font-size:13px}dd{margin:0}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Adda admin</h1>
+<p id="note" role="status"></p>
+<button id="signin">Sign in with Google</button>
+<section id="panel" hidden>
+<div id="stats"></div>
+<h2>Announcement</h2>
+<textarea id="notice" rows="2" maxlength="300" aria-label="Announcement text"></textarea>
+<button id="post">Publish (empty removes)</button>
+<h2>Controls</h2>
+<div id="flags"></div>
+<h2>Reports</h2>
+<p><small>Report text comes from the reporter’s device and cannot be verified. Ask both people before acting.</small></p>
+<div id="reports"></div>
+<h2>Users</h2>
+<form id="invite"><input id="mail" type="email" required placeholder="Gmail to invite" aria-label="Gmail to invite"><button>Invite</button></form>
+<input id="find" type="search" placeholder="Search name or email" aria-label="Search name or email">
+<div id="list"></div>
+<h2>Groups</h2>
+<div id="groups"></div>
+<h2>Admin log</h2>
+<div id="log"></div>
+<button id="signout">Sign out</button>
+</section>
+</main><script type="module" src="admin.js"></script></body></html>
