@@ -568,6 +568,12 @@ aside header #myname{font-size:18px}
 @media(pointer:coarse){main #send textarea{max-height:92px}
 main #send #cam,main #send #emo{width:37px;min-width:37px}
 main #send #cam::before,main #send #emo::before{width:17px;height:17px}}
+/* jump button: the arrow sits in the exact centre (the count span made it count as "not empty") */
+#down:not(.has)::before{margin:0;vertical-align:middle}
+#down:not(.has)>span{display:none}
+/* PC chat list: a smaller, fainter preview under the name */
+@media(pointer:fine){#list .row:not(.unread,.typing)>span{font-size:13px;font-weight:400;color:color-mix(in srgb,var(--mute) 85%,transparent)}
+#list .row.unread>span{font-size:13px}}
 </style>
 </head>
 <body>
@@ -595,7 +601,7 @@ main #send #cam::before,main #send #emo::before{width:17px;height:17px}}
 <div id="custom" hidden>
 <b>Colours</b><div class="tg four"><label>Header<input type="color" data-var="--top"></label><label>My bubble<input type="color" data-var="--me"></label><label>Wallpaper<input type="color" data-var="--wall"></label><label>Button<input type="color" data-var="--acc"></label></div>
 <div id="pair" hidden><b>Message boxes</b><div class="tg two"><label><span>My box</span><input type="color" data-pair="--me" data-else="--panel" data-who="me" data-kind="c"></label><label><span>My text</span><input type="color" data-pair="--meink" data-else="--ink" data-who="me" data-kind="t"></label><label><span id="theirbox">Friend’s box</span><input type="color" data-pair="--them" data-else="--panel" data-who="them" data-kind="c"></label><label><span id="theirink">Friend’s text</span><input type="color" data-pair="--themink" data-else="--ink" data-who="them" data-kind="t"></label></div></div>
-<b>Photo background</b><div class="tg photo"><input id="pfile" type="file" accept="image/*" hidden><button id="papply">Choose photo</button></div><button id="pclear">Remove photo</button><small>A photo replaces the wallpaper colour and live background.</small>
+<b>Photo background</b><div class="tg photo"><input id="pfile" type="file" accept="image/*" hidden><button id="papply">Choose photo</button></div><button id="pclear">Remove photo</button><small>A photo covers the wallpaper colour. Choosing a live background removes the photo.</small>
 </div><div id="pmsg" role="status"></div><a href="terms.html" target="_blank" rel="noopener">Terms &amp; Privacy</a>
 <div class="tg two tfoot"><button id="reset">Reset</button><button id="done">Done</button></div></dialog>
 <script src="tips.js"></script>
