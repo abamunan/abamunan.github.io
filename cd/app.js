@@ -77,6 +77,8 @@ function ready(){
   if(!me)document.title='Adda';
   const splash=$('splash'); if(splash&&!splash.classList.contains('done')){splash.classList.add('done'); setTimeout(()=>splash.remove(),300)}
 }
+// maintenance switch from the admin page; readable without sign-in, so it also covers the login screen
+onValue(R('config/maintenance'),s=>{if(s.val()===true)location.replace('404.html')},()=>{});
 onAuthStateChanged(auth,async user=>{
   me=user;
   if(!user)return ready();

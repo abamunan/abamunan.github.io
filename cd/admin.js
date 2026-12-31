@@ -64,7 +64,7 @@ function draw(){
   filter();
 }
 const log=a=>set(push(R('adminlog')),{t:Date.now(),by:mine,a});
-const FLAGS={readonly:'Read-only (no new messages)',nomedia:'Block photo and voice',noexport:'Block chat export'};
+const FLAGS={maintenance:'Maintenance mode (app shows the 404 page)',readonly:'Read-only (no new messages)',nomedia:'Block photo and voice',noexport:'Block chat export'};
 function drawExtra(){
   const ks=Object.keys(data.allowed), ids=ks.map(uidOf), week=Date.now()-6048e5;
   $('stats').replaceChildren(...[['Invited',ks.length],['Never signed in',ids.filter(u=>!u).length],['Online',ids.filter(u=>data.presence[u]?.online).length],['Away 7+ days',ids.filter(u=>u&&!data.presence[u]?.online&&data.presence[u]?.last<week).length]].map(([t,n])=>{const c=el('div');c.append(el('b',String(n)),el('span',t));return c}));
