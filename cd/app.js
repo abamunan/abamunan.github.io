@@ -21,7 +21,7 @@ const fail=e=>alert(e.message);
 const pushOn=!!(PUSH.url&&PUSH.publicKey);
 const deviceId=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).slice(0,16),b=>b.toString(16).padStart(2,'0')).join('');
 async function enablePush(){
-  if(!pushOn||!me||!navigator.serviceWorker||window.Notification?.permission!=='granted')return;
+  if(!pushOn||!me||store('notifyoff')||!navigator.serviceWorker||window.Notification?.permission!=='granted')return;
   let step='subscribe';
   try{
     const sw=await navigator.serviceWorker.ready;
@@ -104,12 +104,9 @@ onAuthStateChanged(auth,async user=>{
   enablePush();
   saveDevice().catch(()=>{});
   // owner controls: announcement and remote sign-out
-  rootSubs.push(onValue(R('config/notice'),s=>{
-    $('notice')?.remove(); const t=s.val(); if(!t)return;
-    const b=document.createElement('button'); b.id='notice'; b.textContent=t+'  ✕'; b.setAttribute('aria-label','Announcement: '+t+'. Dismiss');
-    b.style.cssText='position:fixed;z-index:50;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));padding:12px;border-radius:12px;border:1px solid;background:Canvas;color:CanvasText;font:inherit';
-    b.onclick=()=>b.remove(); document.body.append(b);
-  },()=>{}));
+  privacy=store('privacy_'+me.uid)||{};
+  rootSubs.push(onValue(R('privacy/'+me.uid),v=>{privacy=v.val()||{};store('privacy_'+me.uid,privacy)},()=>{}));
+  rootSubs.push(onValue(R('config/notes'),v=>{notes=v.val()||{};banner()},()=>{}));
   rootSubs.push(onValue(R('signout/'+me.uid),s=>{if(s.val()>Date.parse(user.metadata.lastSignInTime))$('signout').click()},()=>{}));
   // warn this unlocked device if someone asks for a reset elsewhere
   rootSubs.push(onValue(R('resets/'+me.uid),s=>{if(s.val()&&confirm('A password reset was requested for your account. Cancel it?'))remove(R('resets/'+me.uid)).catch(fail)},()=>{}));
@@ -124,9 +121,7 @@ onAuthStateChanged(auth,async user=>{
   rootSubs.push(onValue(R('mutes/'+me.uid),s=>{const o=prefs();o.mute=s.val()||{};store('prefs_'+me.uid,o);drawList()},()=>{}));
   rootSubs.push(onValue(R('.info/connected'),s=>{
     online=!!s.val(); if(!online)return;
-    const p=R('presence/'+me.uid);
-    onDisconnect(p).set({online:false,last:serverTimestamp()})
-      .then(()=>set(p,{online:!document.hidden,last:serverTimestamp()}));
+    presence(!document.hidden);
     flush();
   }));
   rootSubs.push(onValue(R('chats/'+me.uid),s=>loadChats(online?s.val()||{}:{...rawChats,...s.val()},true)));
@@ -148,11 +143,13 @@ const unbox=id=>{const o=box();delete o[id];store('out_'+me.uid,o)};
 async function deliver(id,o,retype){
   const {c,p,msg,voice,last}=o, g=isG(o.p)?Object.keys((await group(o.p))?.m||{}):null, now=serverTimestamp(), mine=`chats/${me.uid}/${p}`, theirs=`chats/${p}/${me.uid}`;
   sent.add(id);
+  let t=(store('th_'+c)||{}).timer; try{t=(await get(R(`themes/${c}/timer`))).val()}catch{}
+  const x=t==null?{}:{x:+t};
   try{
     await update(ref(db),{
-      [`messages/${c}/${id}`]:{...msg,time:now},
+      [`messages/${c}/${id}`]:{...msg,...x,time:now},
       ...(voice&&{[`audio/${c}/${id}`]:voice}),
-      ...Object.fromEntries((g?g.map(u=>`chats/${u}/${p}`):[mine,theirs]).flatMap(x=>[[x+'/last',last],[x+'/time',now],
+      ...Object.fromEntries((g?g.map(u=>`chats/${u}/${p}`):[mine,theirs]).flatMap(x=>[[x+'/last',t==null?last:null],[x+'/time',now],
         ...((g?x!==`chats/${me.uid}/${p}`:x===theirs)?[[x+'/unread',increment(1)]]:[])]))
     });
     unbox(id); draw(); g?g.forEach(u=>u!==me.uid&&ping(u,p)):ping(p);
@@ -381,6 +378,7 @@ function since(u){
 async function lastText(u,m){
   if(!m)return '';
   if(m.del)return 'Message deleted';
+  if(faded(m))return '';
   const t=m.text?await dec(await keyFor(u),m.text,`${chatId(u)}|${m.from}|${m.id}`,''):'';
   return label(t).slice(0,60)||(m.a?m.sec===-1?'Photo':'Voice message':'');
 }
@@ -496,7 +494,7 @@ async function trim(){
 async function exportChat(from,to,label){
   const c=cid, p=peer, title=$('peer').textContent, dp=$('peer').dataset.full, k=await keyFor(p), cut=Math.max(await since(me.uid),await since(p)), skip=[...(store('hidden')||[]),...Object.keys((await get(R('hidden/'+me.uid))).val()||{})];
   const all=new Map(), cl=await clearedAt(c); (await get(cl?query(R('messages/'+c),orderByChild('time'),startAt(cl+1)):R('messages/'+c))).forEach(x=>{const m={...x.val(),id:x.key}; if(m.time>=cut&&!skip.includes(m.id))all.set(m.id,m)});
-  const list=[...all.values()].filter(m=>m.time>=from&&m.time<=to).sort((x,y)=>x.time-y.time);
+  const list=[...all.values()].filter(m=>m.time>=from&&m.time<=to&&m.x===undefined).sort((x,y)=>x.time-y.time);
   if(!list.length)return false;
   await exportSlot();
   const inside=new Set(list.map(m=>m.id)), ids=[...new Set(list.flatMap(m=>[m.from,...Object.keys(m.r||{}),all.get(m.replyTo)?.from]).filter(Boolean))];
@@ -564,7 +562,7 @@ async function show(quick){
     for(const [u,x] of Object.entries(m.r||{}))r[u]=await dec(k,x,`${c}|${u}|${m.id}|r`,'');
     return {...m,text:await decOnce(k,m.text,a),r};
   }));
-  if(n===seq&&c===cid){chatReady=heard;msgs=out;draw()}
+  if(n===seq&&c===cid){chatReady=heard;msgs=out.filter(m=>!faded(m));draw()}
 }
 const fresh=new Set(); // names fetched since this page opened
 // send a photo or link received from the phone's share menu
@@ -662,7 +660,7 @@ async function notify(u,c){
   if(prefs().mute[u])return;
   if(pushOn&&store('push'))return; // the service worker shows it
   if(window.Notification?.permission!=='granted'||!reg)return;
-  reg.showNotification(await getName(u),{body:'New message',icon:'icon-192.png',tag:u,renotify:true,data:u});
+  if(!store('notifyoff'))reg.showNotification(await getName(u),{body:'New message',icon:'icon-192.png',tag:u,renotify:true,data:u});
 }
 let listSeq=0;
 function filterList(){
@@ -813,7 +811,7 @@ function closeChat(){
   const s=document.getElementById('sbar'); if(s){s.hidden=true;s.firstChild.value=''}
   if(rec)rec.stop(), rec.cancelled=true;
   if(cid)remove(R(`typing/${cid}/${me.uid}`));
-  flushSave(); stopSel(); cancel(); term=''; flash=seek=null; listening=false; clearTimeout(typingTimer); typingAt=0; players.forEach(a=>a.pause()); players.clear(); photos.clear(); viewer.close(); menu.close(); reel.close(); subs.forEach(f=>f()); subs=[]; peer=cid=null; chatTheme={}; got_=0; if(editing){editing=null;$('theme').close()} applyTheme(); msgs=[]; raw=[]; seen=0; got_=0;
+  purge(true); flushSave(); stopSel(); cancel(); term=''; flash=seek=null; listening=false; clearTimeout(typingTimer); typingAt=0; players.forEach(a=>a.pause()); players.clear(); photos.clear(); viewer.close(); menu.close(); reel.close(); subs.forEach(f=>f()); subs=[]; peer=cid=null; chatTheme={}; got_=0; if(editing){editing=null;$('theme').close()} applyTheme(); msgs=[]; raw=[]; seen=0; got_=0;
   shown.clear(); from=null; $('msgs').replaceChildren(); $('send').hidden=true; $('text').value='';
   $('peer').textContent='Select a chat'; face($('peer')); $('status').textContent='';
   $('app').classList.remove('open');
@@ -825,7 +823,7 @@ addEventListener('popstate',()=>{newChat=!!history.state?.people; if(peer&&!hist
 function openChat(uid,name){
   closeChat(); peer=uid; cid=chatId(uid);
   const key='th_'+cid; chatTheme=store(key)||{}; applyTheme();
-  subs.push(onValue(R('themes/'+cid),s=>{chatTheme=s.val()||{};store(key,chatTheme);applyTheme()},()=>{})); atStart=loading=false; $('text').value=drafts.get(cid)||'';
+  subs.push(onValue(R('themes/'+cid),s=>{chatTheme=s.val()||{};store(key,chatTheme);applyTheme();paintPin();markRead()},()=>{})); atStart=loading=false; $('text').value=drafts.get(cid)||'';
   history[history.state?.chat?'replaceState':'pushState']({...history.state,chat:1},'');
   $('app').classList.add('open'); $('send').hidden=false; $('peer').textContent=name; face($('peer'),uid); $('safety').hidden=$('block').hidden=isG(uid); if(isG(uid))group(uid).then(()=>peer===uid&&status0());
   onDisconnect(R(`typing/${cid}/${me.uid}`)).remove();
@@ -833,7 +831,7 @@ function openChat(uid,name){
   const status=()=>{showTyping(typing);$('status').classList.toggle('typing',typing);$('status').textContent=isG(uid)?Object.keys(meta[uid]?.m||{}).map(u=>users[u]?.name||'').join(', '):typing?'typing…':pres.online?'online':pres.last?'last seen '+when(pres.last):''};
   raw=[]; stash=[]; msgs=[]; heard=chatReady=false; draw(); shared.delete(uid); cuts.delete(uid);
   subs=[...subs,
-    onValue(R('presence/'+uid),s=>{pres=s.val()||{};status()}),
+    onValue(R('presence/'+uid),s=>{pres=s.val()||{};status()},()=>{pres={};status()}),
     onValue(R(`typing/${cid}/${uid}`),s=>{typing=!!s.val();status()}),
     onValue(R(`seen/${cid}/${uid}`),s=>{seen=s.val()||0;ticks()}),
     onValue(R(`delivered/${cid}/${uid}`),s=>{got_=s.val()||0;ticks()},()=>{}),
@@ -1043,7 +1041,7 @@ $('more').onclick=()=>{
   const p=peer; if(!p)return; const o=prefs();
   const item=(t,fn,ic)=>{const x=el('button','',t);x.dataset.ic=ic||'x';x.onclick=()=>{menu.close();fn?.()};return x};
   const d=item('Block',()=>$('block').click(),'ban'); d.className='danger'; if(blocked[p])d.textContent='Unblock';
-  const group=el('div','group'); group.append(item('Select messages',()=>startSel(),'check'),item('Search messages',()=>$('search').click(),'search'),item(o.pin[p]?'Unpin chat':'Pin chat',()=>toggle('pin',p),'pin'),item(o.mute[p]?'Unmute':'Mute notifications',()=>toggle('mute',p),o.mute[p]?'bell':'belloff'),item('Export chat',exportMenu,'down'),item('Chat theme',()=>openTheme(cid),'palette'),isG(p)?item('Group info',()=>groupInfo(p),'group'):item('Safety code',()=>$('safety').click(),'shield'));
+  const group=el('div','group'); group.append(item('Select messages',()=>startSel(),'check'),item('Search messages',()=>$('search').click(),'search'),item(o.mute[p]?'Unmute':'Mute notifications',()=>toggle('mute',p),o.mute[p]?'bell':'belloff'),item('Privacy',privacyMenu,'shield'),item('Disappearing messages',timerMenu,'clock'),item('Export chat',exportMenu,'down'),item('Report chat',reportMenu,'ban'),item('Chat theme',()=>openTheme(cid),'palette'),isG(p)?item('Group info',()=>groupInfo(p),'group'):item('Safety code',()=>$('safety').click(),'shield'));
   menu.replaceChildren(title('Chat options'),group,...(isG(p)?[]:[d]),item('Close'));
   menu.showModal();
 };
@@ -1059,6 +1057,7 @@ function ticks(){
   for(const m of msgs){const x=m.from===me.uid&&shown.get(m.id); if(x)tick(x.node,m,out)}
 }
 function draw(){
+  paintPin();
   if(animFor!==cid){born.clear();animFor=cid;newest=0}
   const now=Date.now();
   const box=$('msgs'), atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80, top=box.scrollTop, out=store('out_'+me?.uid)||{};
@@ -1177,6 +1176,10 @@ function actions(m){
     if(mine&&!m.a&&!gifUrl(m.text))list.push(['Edit',()=>{cancel();edit=m;$('text').value=m.text;showBar('Editing message',label(m.text))}]);
     if(!mine)list.push(['Report',()=>confirm('Send this message to the app owner? The owner will be able to read it.')&&set(push(R('reports')),{by:me.uid,uid:m.from,text:m.a?'[photo or voice, not attached]':String(m.text).slice(0,2000),t:serverTimestamp()}).then(()=>alert('Reported')).catch(fail)]);
     if(mine)list.push(['Delete for everyone',()=>{if(!confirm('Delete this message for everyone?'))return;update(ref(db),{[path+'/text']:'',[path+'/del']:true,[path+'/replyTo']:null,[path+'/r']:null,[`audio/${cid}/${m.id}`]:null}).catch(fail);preview(m,'Message deleted')}]);
+  }
+  if(!m.del&&m.x===undefined){
+    const on=chatTheme.pin===m.id;
+    list.push(['Forward',()=>forward(m)],[on?'Unpin':'Pin',()=>update(R('themes/'+cid),{pin:on?null:m.id}).catch(fail)]);
   }
   list.push(['Select',()=>startSel(m.id)]);
   list.push(['Delete for me',()=>{store('hidden',[...(store('hidden')||[]),m.id]);set(R(`hidden/${me.uid}/${m.id}`),true).catch(()=>{});draw()}]);
@@ -1421,17 +1424,17 @@ $('lockbtn').onclick=()=>{
   menu.replaceChildren(info,pass,note,go,no); menu.showModal(); pass.focus();
 };
 $('done').onclick=()=>$('theme').close();
-$('reset').onclick=()=>{if(editing)return update(ref(db),{['themes/'+editing]:null,['themepic/'+editing]:null}).catch(()=>{});store('theme',{});applyTheme()};
+$('reset').onclick=()=>{if(editing)return update(ref(db),{...Object.fromEntries(['live','photo','top','me','wall','acc',...COLOURS].map(k=>[`themes/${editing}/${k}`,null])),['themepic/'+editing]:null}).catch(()=>{});store('theme',{});applyTheme()};
 applyTheme();
 
 function markRead(){
   const last=msgs.at(-1);
   if(!peer||document.hidden||!last||last.from===me.uid)return;
-  if(!blocked[peer]&&!isG(peer))set(R(`seen/${cid}/${me.uid}`),serverTimestamp());
+  if(seenOn()&&!blocked[peer]&&!isG(peer))set(R(`seen/${cid}/${me.uid}`),serverTimestamp());
   update(R(`chats/${me.uid}/${peer}`),{unread:0});
 }
 document.addEventListener('visibilitychange',markRead);
-document.addEventListener('visibilitychange',()=>{if(me&&online)set(R('presence/'+me.uid),{online:!document.hidden,last:serverTimestamp()}).catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(me&&online)presence(!document.hidden)});
 
 let typingAt=0;
 // the message box grows up to three lines, then scrolls. Computer: Enter sends, Shift+Enter is a new line. Phone: Enter is a new line
@@ -1447,7 +1450,7 @@ box3.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&(e.ctrlK
 $('text').oninput=()=>{
   if(!cid||blocked[peer])return;
   const t=R(`typing/${cid}/${me.uid}`);
-  if(Date.now()-typingAt>1000){typingAt=Date.now();set(t,true).catch(()=>{})}
+  if(!priv().typing&&Date.now()-typingAt>1000){typingAt=Date.now();set(t,true).catch(()=>{})}
   clearTimeout(typingTimer);
   typingTimer=setTimeout(()=>{typingAt=0;remove(t).catch(()=>{})},1500);
 };
@@ -1508,12 +1511,77 @@ $('block').onclick=()=>{
   const on=!blocked[peer];
   if(confirm(on?'Block this person?':'Unblock this person?'))set(R(`blocks/${me.uid}/${peer}`),on||null).catch(fail);
 };
-$('bell').onclick=async()=>{
-  if(!window.Notification)return alert('On iPhone, add the app to Home Screen first.');
-  const ok=await Notification.requestPermission()==='granted';
-  alert(ok?'Notifications on':'Notifications are blocked in browser settings');
-  if(ok)await enablePush();
-};
+// notification and privacy panel; these choices are saved on this device
+let notes={};
+let privacy={}; // what is hidden from each chat
+const priv=(u=peer)=>privacy[u]||{};
+// disappearing chats always send seen ticks, whatever the saved privacy choice says
+const seenOn=()=>chatTheme.timer!=null||!priv().seen;
+function privacyMenu(){
+  const p=peer,c=cid; if(!p)return;
+  const g=el('div','group');
+  for(const [k,t] of [['last','Show my last seen and online'],['seen','Send seen ticks'],['typing','Show when I am typing']].slice(isG(p)?2:0)){
+    const on=!priv(p)[k], b=el('button','',t+': '+(on?'On':'Off')); b.dataset.ic='shield'; b.setAttribute('aria-pressed',on);
+    b.onclick=()=>{
+      set(R(`privacy/${me.uid}/${p}/${k}`),on||null).catch(()=>alert('Not saved. Publish the new database rules.'));
+      if(k==='typing'&&on)remove(R(`typing/${c}/${me.uid}`)).catch(()=>{});
+      privacyMenu();
+    };
+    if(k==='seen'&&chatTheme.timer!=null){b.textContent=t+': On (disappearing is on)'; b.disabled=true; b.setAttribute('aria-pressed',true)}
+    g.append(b);
+  }
+  const close=el('button','','Close'); close.dataset.ic='x'; close.onclick=()=>menu.close();
+  menu.replaceChildren(title('Privacy in this chat'),g,close);
+  if(!menu.open)menu.showModal();
+}
+const noteList=()=>Object.entries(notes).sort((a,b)=>b[1].t-a[1].t);
+function presence(on){
+  const p=R('presence/'+me.uid);
+  return onDisconnect(p).set({online:false,last:serverTimestamp()}).then(()=>set(p,{online:on,last:serverTimestamp()})).catch(()=>{});
+}
+function banner(){
+  $('notice')?.remove(); const [id,n]=noteList()[0]||[]; if(!n)return;
+  const tag=id+':'+(n.edited||n.t); if(store('note_'+me.uid)===tag)return;
+  const b=el('button','',n.text+'  ✕'); b.id='notice';
+  b.style.cssText='position:fixed;z-index:50;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));max-height:40dvh;overflow:auto;white-space:pre-wrap;padding:12px;border-radius:12px;border:1px solid;background:Canvas;color:CanvasText;font:inherit';
+  b.onclick=()=>{store('note_'+me.uid,tag);b.remove()}; document.body.append(b);
+}
+function panel(){
+  const item=(t,on,fn,ic)=>{const b=el('button','',t+': '+(on?'On':'Off'));b.dataset.ic=ic;b.setAttribute('aria-pressed',on);b.onclick=async()=>{await fn();panel()};return b};
+  const alerts=!store('notifyoff')&&window.Notification?.permission==='granted';
+  const g=el('div','group'); g.append(item('All notifications',alerts,async()=>{
+    if(alerts){store('notifyoff',true);return disablePush()}
+    if(!window.Notification)return alert('On iPhone, add the app to Home Screen first.');
+    if(await Notification.requestPermission()!=='granted')return alert('Notifications are blocked in browser settings');
+    store('notifyoff',false); await enablePush();
+  },'bell'));
+  const list=noteList().map(([,n])=>{const e=el('p','',n.text+'\n'+new Date(n.t).toLocaleString()+(n.edited?' (edited)':''));e.style.whiteSpace='pre-wrap';return e});
+  const close=el('button','','Close'); close.dataset.ic='x'; close.onclick=()=>menu.close();
+  menu.replaceChildren(title('Notifications'),g,title('Announcements'),...(list.length?list:[el('p','','None yet')]),close);
+  if(!menu.open)menu.showModal();
+}
+$('bell').onclick=panel;
+// sends readable copies of the chosen messages to the owner
+function reportMenu(){
+  const c=cid,p=peer;
+  const b=(t,fn)=>{const x=el('button','',t);x.dataset.ic='ban';x.onclick=fn;return x};
+  const show=(head,buttons)=>{const g=el('div','group');g.append(...buttons);const no=b('Cancel',()=>menu.close());menu.replaceChildren(title(head),g,no);if(!menu.open)menu.showModal()};
+  show('Why are you reporting?',['Spam','Harassment or threat','Inappropriate content','Other'].map(why=>b(why,()=>
+    show('What should the owner see?',[[5,'Last 5 messages'],[50,'Last 50 messages'],[0,'Whole conversation']].map(([n,t])=>b(t,()=>{
+      menu.close();
+      const more=prompt('Add a note (optional)'); if(more===null)return;
+      if(confirm('The owner will be able to read: '+t.toLowerCase()+'. Send report?'))sendReport(c,p,n,why,more.slice(0,500)).then(()=>alert('Report sent')).catch(()=>alert('Report not sent. Check your internet and try again.'));
+    }))))));
+}
+async function sendReport(c,p,n,why,more){
+  const k=await keyFor(p), q=[orderByChild('time'),startAt((await clearedAt(c))+1),...(n?[limitToLast(n)]:[])];
+  const skip=new Set([...(store('hidden')||[]),...Object.keys((await get(R('hidden/'+me.uid))).val()||{})]); // deleted for me is never sent
+  const list=[]; (await get(query(R('messages/'+c),...q))).forEach(x=>{if(!skip.has(x.key))list.push({...x.val(),id:x.key})});
+  if(!list.length)throw 0;
+  const names={}; for(const m of list)names[m.from]??=m.from===me.uid?'Reporter':await getName(m.from);
+  const lines=await Promise.all(list.map(async m=>`[${new Date(m.time).toLocaleString()}] ${names[m.from]}: ${m.del?'(deleted)':m.a?'(photo or voice, not attached)':await dec(k,m.text,`${c}|${m.from}|${m.id}`)}`));
+  await set(push(R('reports')),{by:me.uid,uid:p,reason:why,note:more,n:list.length,text:lines.join('\n').slice(-200000),t:serverTimestamp()});
+}
 if(navigator.serviceWorker){
   navigator.serviceWorker.addEventListener('message',async e=>{const u=e.data?.chat;if(u&&me&&contacts[u])openChat(u,await getName(u))});
   navigator.serviceWorker.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})}),()=>{});
@@ -1645,21 +1713,29 @@ $('msgs').addEventListener('contextmenu',e=>{if(touch||sel){e.preventDefault();e
 
 // chat list: select many chats and clear their history for me; friends and groups stay
 let csel=null, cdrag=null, chold=0, cskip=false;
-const cbar=el('div'), ccount=el('b'), call=el('button','','Select all'), cdel=el('button','danger','Delete'), cx=el('button');
+const cbar=el('div'), ccount=el('b'), call=el('button','','Select all'), cpin=el('button','','Pin'), cdel=el('button','danger','Delete'), cx=el('button');
 cbar.id='cbar'; cbar.className='selbar'; cbar.hidden=true; cx.dataset.ic='x'; cx.setAttribute('aria-label','Cancel selection'); ccount.setAttribute('aria-live','polite');
-for(const b of [cx,call,cdel])b.type='button';
-cbar.append(cx,ccount,call,cdel); $('list').before(cbar);
+for(const b of [cx,call,cpin,cdel])b.type='button';
+cbar.append(cx,ccount,call,cpin,cdel); $('list').before(cbar);
 const crows=()=>[...$('list').querySelectorAll('.row[data-u]')].filter(r=>!r.hidden);
 function cpaint(){
   $('list').classList.toggle('picking',!!csel); cbar.hidden=!csel; if(!csel)return;
   const all=crows(); for(const r of all){const on=csel.has(r.dataset.u);r.classList.toggle('sel',on);r.setAttribute('aria-pressed',on)}
-  ccount.textContent=csel.size+' selected'; cdel.disabled=!csel.size;
+  ccount.textContent=csel.size+' selected'; cdel.disabled=cpin.disabled=!csel.size;
+  cpin.textContent=allPinned()?'Unpin':'Pin';
   call.textContent=all.length&&all.every(r=>csel.has(r.dataset.u))?'Clear all':'Select all';
 }
+const allPinned=()=>{const pin=prefs().pin;return csel.size>0&&[...csel].every(u=>pin[u])};
 function startC(){csel=csel||new Set();cpaint()}
 function stopC(){csel=null;crelease();cpaint();for(const r of $('list').querySelectorAll('.sel')){r.classList.remove('sel');r.removeAttribute('aria-pressed')}}
 function crelease(){clearTimeout(chold);cdrag=null}
 cx.onclick=stopC;
+// pin all selected chats, or unpin them when every one is already pinned
+cpin.onclick=()=>{
+  const o=prefs(), off=allPinned();
+  for(const u of csel)off?delete o.pin[u]:o.pin[u]=true;
+  store('prefs_'+me.uid,o); stopC(); drawList();
+};
 call.onclick=()=>{const all=crows(), every=all.every(r=>csel.has(r.dataset.u));csel=new Set(every?[]:all.map(r=>r.dataset.u));cpaint()};
 async function clearChats(ids){
   if(!online)return alert('You are offline. Try again when connected.');
@@ -1727,3 +1803,56 @@ $('text').addEventListener('input',()=>{
 });
 $('text').addEventListener('blur',stopTyping);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTyping()});
+
+// disappearing messages: no server, so members' apps remove them
+function faded(m){return m.x>0&&Date.now()>m.time+m.x*1000}
+function purge(leaving){
+  const c=cid; if(!c)return;
+  // x 0 = after seen: removed when a person who has seen it (or its sender) leaves the chat
+  const burned=m=>m.x===0&&(m.from===me.uid?m.time<=seen:seenOn());
+  const dead=merge([...stash,...raw]).filter(m=>faded(m)||(leaving&&burned(m))); if(!dead.length)return;
+  const ids=new Set(dead.map(m=>m.id)), keep=m=>!ids.has(m.id);
+  raw=raw.filter(keep); stash=stash.filter(keep); msgs=msgs.filter(keep); save(); if(!leaving)draw();
+  for(const m of dead)update(ref(db),{[`messages/${c}/${m.id}`]:null,...(m.a&&{[`audio/${c}/${m.id}`]:null})}).catch(()=>{});
+}
+setInterval(purge,15000);
+function timerMenu(){
+  const g=el('div','group'), no=el('button','','Close'); no.onclick=()=>menu.close();
+  for(const [t,v] of [['Off',null],['24 hours','86400'],['7 days','604800'],...(isG(peer)?[]:[['After seen','0']])]){
+    const b=el('button','',t+((chatTheme.timer??null)===v?' ✓':'')), c=cid;
+    b.onclick=()=>{menu.close();update(R('themes/'+c),{timer:v}).then(()=>alert('Disappearing messages: '+t)).catch(fail)}; g.append(b);
+  }
+  menu.replaceChildren(title('Disappearing messages'),g,no); menu.showModal();
+}
+// one pinned message per chat, shared by its members
+const pinbar=el('div'), pintext=el('button'), pinx=el('button');
+pinbar.id='pinbar'; pinbar.className='selbar'; pinbar.hidden=true; pinx.dataset.ic='x'; pinx.setAttribute('aria-label','Unpin message'); pinbar.append(pintext,pinx); $('msgs').before(pinbar);
+pintext.onclick=()=>jump(chatTheme.pin);
+pinx.onclick=()=>update(R('themes/'+cid),{pin:null}).catch(fail);
+function paintPin(){
+  const id=cid&&chatTheme.pin; pinbar.hidden=!id; if(!id)return;
+  const m=msgs.find(x=>x.id===id); pintext.textContent='Pinned: '+(!m?'message':m.del?'Message deleted':label(m.text));
+}
+async function forward(m){
+  const c=cid, p=peer; let data;
+  if(m.a)try{
+    const hit=await disk().then(d=>d.match(mkey(c,m.id))), x=hit?await hit.text():(await get(R(`audio/${c}/${m.id}`))).val();
+    data=await dec(await keyFor(p),x,`${c}|${m.from}|${m.id}|a`,''); if(!data)throw 0;
+  }catch{return alert('Could not load it. Try again online.')}
+  const ids=[...Object.keys(contacts),...Object.keys(chats).filter(isG)];
+  const list=await Promise.all(ids.map(async u=>{const l=el('label'),x=el('input');x.type='checkbox';x.value=u;l.append(x,await getName(u));return l}));
+  const go=el('button','','Send'), no=el('button','','Cancel'); no.onclick=()=>menu.close();
+  go.onclick=async()=>{
+    const to=list.map(l=>l.firstChild).filter(x=>x.checked).map(x=>x.value); if(!to.length)return alert('Choose at least one chat.');
+    menu.close();
+    try{for(const u of to)await post(m.text,data,m.sec,u); alert('Forwarded')}catch{alert('Message not sent.')}
+  };
+  menu.replaceChildren(title('Forward to'),...list,go,no); menu.showModal();
+}
+
+// browsers cannot detect screenshots; only a computer's PrintScreen key can sometimes be seen
+let shotAt=0;
+addEventListener('keyup',e=>{
+  if(e.key!=='PrintScreen'||!cid||Date.now()-shotAt<5000)return;
+  shotAt=Date.now(); set(push(R('exportlog/'+me.uid)),{t:serverTimestamp(),c:cid,k:'ss'}).catch(()=>{});
+});

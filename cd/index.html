@@ -406,6 +406,9 @@ dialog .group,#sheet .ep-actions{display:flex;flex-direction:column;align-items:
 #pbar[hidden],.selbar[hidden]{display:none}
 #pbar b,.selbar b{flex:1;font-variant-numeric:tabular-nums}
 #pbar button,.selbar button{min-width:44px;min-height:44px;cursor:pointer}
+#cbar{gap:6px;padding-inline:8px}#cbar button{padding-inline:8px;white-space:nowrap}#cbar b{min-width:0;line-height:1.2;font-size:15px}
+@media(max-width:359px){#cbar button{padding-inline:6px;font-size:14px}#cbar b{font-size:13px}}
+.group button:disabled{opacity:.55;cursor:default}#pinbar[hidden]{display:none}#pinbar button:first-child{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
 #pbar button.danger,.selbar button.danger{background:#c62828;color:#fff}
 #pbar button:disabled,.selbar button:disabled{opacity:.45;cursor:default}
 .picking #send,.picking #bar{display:none}
@@ -576,7 +579,7 @@ main #send #cam::before,main #send #emo::before{width:17px;height:17px}}
 @media(pointer:fine){#list .row:not(.unread,.typing)>span{font-size:13px;font-weight:400;color:color-mix(in srgb,var(--mute) 85%,transparent)}
 #list .row.unread>span{font-size:13px}}
 /* phone: message and typing text 1px bigger */
-@media(pointer:coarse){main .m,main #send textarea{font-size:19px}}
+@media(pointer:coarse){main .m{font-size:18.25px}main #send textarea{font-size:19px}}
 /* time beside the text, low in the bottom right corner; in my box the tick sits right next to it */
 main .m:not(:has(img.ph))>i.tm{margin-top:8px;margin-bottom:0}
 main .m:not(:has(img.ph))>.st{bottom:3px}

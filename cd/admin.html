@@ -18,28 +18,64 @@ form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}form input{flex:1;mi
 #stats div{margin:0}#stats b{display:block;font-size:28px;font-variant-numeric:tabular-nums}#stats span,summary small,dt,small{color:var(--mute)}small{display:block}
 #flags label{display:flex;gap:12px;align-items:center;min-height:44px}#flags input{width:22px;height:22px;min-height:0}
 summary{cursor:pointer;min-height:44px;align-content:center}dt{margin-top:8px;font-size:13px}dd{margin:0}[hidden]{display:none!important}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}#tabs button{margin:0;flex:1 0 30%}#tabs button[aria-current]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;vertical-align:middle;margin-right:10px;background:var(--line);font-weight:700}
+#dump{display:block;width:100%;margin-top:4px}h3{font-size:16px;margin:24px 0 8px}
+#byuser .av{float:left}#byuser b{float:right;font-variant-numeric:tabular-nums;margin-left:8px}#byuser meter{display:block;width:100%;height:10px;clear:both}
+#reports p,#notes p{white-space:pre-wrap}
 </style></head><body><main>
 <h1>Adda admin</h1>
 <p id="note" role="status"></p>
 <button id="signin">Sign in with Google</button>
 <section id="panel" hidden>
+<nav id="tabs" aria-label="Sections"><button type="button" data-go="home">Overview</button><button type="button" data-go="users">Users</button><button type="button" data-go="groups">Groups</button><button type="button" data-go="reports">Reports</button><button type="button" data-go="controls">Controls</button><button type="button" data-go="log">Log</button><button type="button" data-go="store">Storage</button></nav>
+<div data-tab="home">
 <div id="stats"></div>
+</div>
+<div data-tab="controls" hidden>
 <h2>Announcement</h2>
-<textarea id="notice" rows="2" maxlength="300" aria-label="Announcement text"></textarea>
-<button id="post">Publish (empty removes)</button>
+<textarea id="notice" rows="2" maxlength="1000" aria-label="Announcement text"></textarea>
+<button id="post">Send announcement</button>
+<div id="notes"></div>
 <h2>Controls</h2>
 <div id="flags"></div>
+<button id="outall" class="off">Sign out all users</button>
+</div>
+<div data-tab="reports" hidden>
 <h2>Reports</h2>
 <p><small>Report text comes from the reporter’s device and cannot be verified. Ask both people before acting.</small></p>
 <div id="reports"></div>
+</div>
+<div data-tab="users" hidden>
 <h2>Users</h2>
 <form id="invite"><input id="mail" type="email" required placeholder="Gmail to invite" aria-label="Gmail to invite"><button>Invite</button></form>
 <input id="find" type="search" placeholder="Search name or email" aria-label="Search name or email">
 <div id="list"></div>
+</div>
+<div data-tab="groups" hidden>
 <h2>Groups</h2>
 <div id="groups"></div>
+</div>
+<div data-tab="log" hidden>
+<h2>Exports and screenshot keys</h2>
+<p><small>Screenshots cannot be detected on phones. On computers only the PrintScreen key is sometimes caught, so an empty list does not mean no screenshot was taken.</small></p>
+<div id="shots"></div>
 <h2>Admin log</h2>
 <div id="log"></div>
+</div>
+<div data-tab="store" hidden>
+<h2>Storage</h2>
+<p><small>The admin cannot read messages, photos or voice. To count them, export JSON in the Firebase console (Realtime Database, Data, menu, Export JSON) and choose that file here. The file is read on this device only and is not uploaded. Sizes are estimates. Billed total: <a href="https://console.firebase.google.com/project/login-system-309fc/database/login-system-309fc-default-rtdb/usage" target="_blank" rel="noopener">Firebase usage page</a>.</small></p>
+<label for="dump">Firebase export file</label>
+<input id="dump" type="file" accept=".json,application/json">
+<h3>By user</h3>
+<p id="usrc" role="status"></p>
+<div id="byuser"></div>
+<h3>By database section (without export)</h3>
+<div id="usage"></div>
+<button id="backup">Download backup</button>
+<p><small>For a full backup with messages, use Export JSON in the Firebase console.</small></p>
+</div>
 <button id="signout">Sign out</button>
 </section>
 </main><script type="module" src="admin.js"></script></body></html>
