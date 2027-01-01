@@ -1,3 +1,7 @@
 node_modules/
 package-lock.json.bak
 test-output/
+AUDIT.md
+PUSH_SETUP.md
+context.md
+database.rules.json
