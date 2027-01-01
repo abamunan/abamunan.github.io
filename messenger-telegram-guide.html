@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>Messenger to Telegram guide (mautrix-meta)</title>
+
+<p class="lead">Forward a Facebook Messenger group to a Telegram group using mautrix-meta on free hosting. This setup is untested, may run out of memory on Render Free, and goes against Meta's terms, so use a demo account and tell the group.</p>
+
+<section class="card">
+<h2 id="architecture">Architecture &amp; Division of Responsibilities</h2>
+<p>Messenger → mautrix-meta → Synapse → forwarder → Telegram. One Render service, with databases on Supabase.</p>
+<div class="table-wrapper"><table><thead><tr><th>Task Phase</th><th>Description</th><th>Executed By</th></tr></thead><tbody><tr><td>Accounts &amp; Keys</td><td>Demo Facebook account, Telegram bot, Supabase databases.</td><td><span class="badge badge-human">Human Task</span></td></tr><tr><td>Bridge</td><td>mautrix-meta reads the Messenger group into a Matrix room on Synapse.</td><td><span class="badge badge-ai">AI Engine Code</span></td></tr><tr><td>Forwarder</td><td>forwarder.py sends new messages and files to Telegram.</td><td><span class="badge badge-ai">AI Engine Code</span></td></tr><tr><td>Deployment</td><td>GitHub, Render secret files, login and keep-alive ping.</td><td><span class="badge badge-human">Human Task</span></td></tr></tbody></table></div>
+</section>
+
+<section>
+<h2 id="phase-1">Phase 1: Accounts &amp; Credentials <span class="badge badge-human">Human Task</span></h2>
+<article class="card">
+<h3>1. Accounts</h3><ol><li>Create a demo Facebook account, turn on 2FA and add it to the Messenger group.</li><li>Sign up for GitHub, Render, Supabase and cron-job.org.</li></ol><h3>2. Telegram</h3><ol><li>Send <code>/newbot</code> to <code>@BotFather</code> and save the token.</li><li>Add the bot to your Telegram group and send <code>/start@yourbot</code>.</li><li>Open <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code> (write it as your own token) and copy the chat ID, including the minus sign.</li></ol><h3>3. Supabase</h3><ol><li>Create two projects, <code>synapse</code> and <code>bridge</code>, in Singapore. Use only letters and numbers in passwords.</li><li>Under Connect, copy the <strong>Session pooler</strong> host, port 5432 and user.</li><li><strong>Turn off the Data API in both projects</strong>, or the tables may be readable from outside.</li></ol>
+</article>
+</section>
+<section>
+<h2 id="phase-2">Phase 2: Codebase <span class="badge badge-ai">AI Engine Code</span></h2>
+<article class="card">
+<p>Put these three files in a <strong>private</strong> GitHub repository. Never commit tokens, passwords or config files.</p><h3>File 1: <code>Dockerfile</code></h3><div class="code-block"><pre><code>FROM dock.mau.dev/mautrix/meta:latest
+USER root
+RUN apk add --no-cache synapse py3-psycopg2 py3-requests
+COPY start.sh forwarder.py /app/
+ENTRYPOINT []
+CMD ["sh", "/app/start.sh"]</code></pre><button type="button" class="copy-btn">Copy</button></div><h3>File 2: <code>start.sh</code></h3><div class="code-block"><pre><code>#!/bin/sh
+set -e
+mkdir -p /data/media
+for f in homeserver.yaml config.yaml registration.yaml signing.key; do
+  cp "/etc/secrets/$f" "/data/$f"
+done
+
+python3 -m synapse.app.homeserver -c /data/homeserver.yaml &amp;
+HS=$!
+until wget -qO- http://localhost:8008/health &gt;/dev/null 2&gt;&amp;1; do
+  kill -0 $HS || exit 1
+  sleep 3
+done
+
+/usr/bin/mautrix-meta -c /data/config.yaml --no-update &amp;
+BR=$!
+python3 /app/forwarder.py &amp;
+FW=$!
+
+# কোনো একটা বন্ধ হলে container বন্ধ, Render আবার চালু করবে
+while kill -0 $HS &amp;&amp; kill -0 $BR &amp;&amp; kill -0 $FW; do sleep 10; done
+exit 1</code></pre><button type="button" class="copy-btn">Copy</button></div><h3>File 3: <code>forwarder.py</code></h3><div class="code-block"><pre><code>import json, os, time
+from urllib.parse import quote
+import requests
+
+HS = "http://localhost:8008"
+USER = os.environ.get("MX_USER", "")
+PASSWORD = os.environ.get("MX_PASSWORD", "")
+ROOM = os.environ.get("ROOM_ID", "")
+TG = "https://api.telegram.org/bot" + os.environ.get("TG_TOKEN", "")
+CHAT = os.environ.get("TG_CHAT_ID", "")
+MAX_FILE = 10 * 1024 * 1024  # RAM বাঁচাতে
+
+s = requests.Session()
+names = {}
+
+def mx(method, path, **kw):
+    r = s.request(method, HS + "/_matrix/client" + path, timeout=70, **kw)
+    r.raise_for_status()
+    return r.json()
+
+def telegram(method, **kw):
+    for _ in range(5):
+        r = requests.post(f"{TG}/{method}", timeout=60, **kw)
+        if r.status_code == 429:
+            time.sleep(r.json()["parameters"]["retry_after"] + 1)
+            continue
+        if not r.ok:
+            print("telegram error", r.status_code, r.text, flush=True)
+        return
+
+def name_of(sender):
+    if sender not in names:
+        try:
+            names[sender] = mx("GET", f"/v3/rooms/{quote(ROOM)}/state/m.room.member/{quote(sender)}")["displayname"]
+        except Exception:
+            return sender
+    return names[sender]
+
+def send(event):
+    c = event.get("content", {})
+    if not c.get("msgtype") or c.get("m.relates_to", {}).get("rel_type") == "m.replace":
+        return
+    who = name_of(event["sender"])
+    body = c.get("body", "")
+    url = c.get("url", "")
+    if url.startswith("mxc://") and c.get("info", {}).get("size", 0) &lt;= MAX_FILE:
+        r = s.get(HS + "/_matrix/client/v1/media/download/" + url[6:], timeout=60)
+        r.raise_for_status()
+        telegram("sendDocument", data={"chat_id": CHAT, "caption": f"{who}: {body}"[:1000]},
+                 files={"document": (c.get("filename") or body or "file", r.content)})
+    else:
+        telegram("sendMessage", data={"chat_id": CHAT, "text": f"{who}: {body}"[:4000]})
+
+def main():
+    login = mx("POST", "/v3/login", json={"type": "m.login.password",
+               "identifier": {"type": "m.id.user", "user": USER}, "password": PASSWORD})
+    s.headers["Authorization"] = "Bearer " + login["access_token"]
+    store = f"/v3/user/{quote(login['user_id'])}/account_data/bd.forwarder.since"
+    try:
+        since = mx("GET", store)["since"]
+    except requests.HTTPError:
+        since = None
+    flt = json.dumps({"room": {"rooms": [ROOM], "timeline": {"limit": 100}}})
+    while True:
+        params = {"filter": flt, "timeout": 30000}
+        if since:
+            params["since"] = since
+        data = mx("GET", "/v3/sync", params=params)
+        if since:  # প্রথমবার পুরোনো মেসেজ পাঠাবে না
+            room = data.get("rooms", {}).get("join", {}).get(ROOM, {})
+            for e in room.get("timeline", {}).get("events", []):
+                if e["type"] == "m.room.message" and e["sender"] != login["user_id"]:
+                    try:
+                        send(e)
+                    except Exception as err:
+                        print("send failed:", type(err).__name__, flush=True)
+        since = data["next_batch"]
+        mx("PUT", store, json={"since": since})
+
+while True:
+    if all([USER, PASSWORD, ROOM, CHAT]):
+        try:
+            main()
+        except Exception as err:
+            print("retrying:", type(err).__name__, flush=True)
+    time.sleep(30)</code></pre><button type="button" class="copy-btn">Copy</button></div>
+</article>
+</section>
+<section>
+<h2 id="phase-3">Phase 3: Configuration <span class="badge badge-human">Human Task</span></h2>
+<article class="card">
+<p><code>NAME</code> is your Render service name. Use it everywhere. Run these in GitHub Codespaces.</p><h3>1. Generate files</h3><div class="code-block"><pre><code>mkdir -p ~/s ~/b
+docker run --rm -v ~/s:/data -e SYNAPSE_SERVER_NAME=NAME.onrender.com \
+  -e SYNAPSE_REPORT_STATS=no matrixdotorg/synapse:latest generate
+docker run --rm -v ~/b:/data dock.mau.dev/mautrix/meta:latest
+sudo chown -R $USER ~/s ~/b
+cp ~/s/*.signing.key ~/s/signing.key</code></pre><button type="button" class="copy-btn">Copy</button></div><h3>2. Replace <code>~/s/homeserver.yaml</code></h3><p>Copy the three generated secrets from the old file first.</p><div class="code-block"><pre><code>server_name: "NAME.onrender.com"
+public_baseurl: "https://NAME.onrender.com/"
+pid_file: /data/hs.pid
+listeners:
+  - port: 8008
+    type: http
+    x_forwarded: true
+    bind_addresses: ["0.0.0.0"]
+    resources:
+      - names: [client]
+database:
+  name: psycopg2
+  allow_unsafe_locale: true
+  args:
+    host: SYNAPSE_POOLER_HOST
+    port: 5432
+    user: SYNAPSE_POOLER_USER
+    password: SYNAPSE_DB_PASSWORD
+    dbname: postgres
+    sslmode: require
+    cp_min: 1
+    cp_max: 5
+media_store_path: /data/media
+signing_key_path: /data/signing.key
+registration_shared_secret: "PASTE_GENERATED_VALUE"
+macaroon_secret_key: "PASTE_GENERATED_VALUE"
+form_secret: "PASTE_GENERATED_VALUE"
+app_service_config_files: ["/data/registration.yaml"]
+enable_registration: false
+report_stats: false
+trusted_key_servers: []
+federation_domain_whitelist: []
+caches:
+  global_factor: 0.1</code></pre><button type="button" class="copy-btn">Copy</button></div><h3>3. Edit <code>~/b/config.yaml</code></h3><p>Change only these lines and delete the example permission lines.</p><div class="code-block"><pre><code>homeserver:
+    address: http://localhost:8008
+    domain: NAME.onrender.com
+appservice:
+    address: http://localhost:29319
+    hostname: 127.0.0.1
+    port: 29319
+database:
+    type: postgres
+    uri: postgres://USER:PASSWORD@HOST:5432/postgres?sslmode=require   # bridge project
+    max_open_conns: 5
+bridge:
+    permissions:
+        "@admin:NAME.onrender.com": admin
+backfill:
+    enabled: false
+logging:
+    min_level: info
+    writers:
+        - type: stdout
+          format: pretty</code></pre><button type="button" class="copy-btn">Copy</button></div><h3>4. Generate registration</h3><div class="code-block"><pre><code>docker run --rm -v ~/b:/data dock.mau.dev/mautrix/meta:latest
+sudo chown -R $USER ~/b</code></pre><button type="button" class="copy-btn">Copy</button></div>
+</article>
+</section>
+<section>
+<h2 id="phase-4">Phase 4: Deployment &amp; Login <span class="badge badge-human">Human Task</span></h2>
+<article class="card">
+<h3>1. Render</h3><ol><li>New Web Service → your repo → Docker, Free, Singapore.</li><li>Add secret files <code>homeserver.yaml</code>, <code>config.yaml</code>, <code>registration.yaml</code>, <code>signing.key</code>.</li><li>Set <code>PORT=8008</code>, <code>TG_TOKEN</code>, <code>TG_CHAT_ID</code>, <code>MX_USER=admin</code>, a strong <code>MX_PASSWORD</code>, and leave <code>ROOM_ID</code> empty.</li><li>Set Health Check Path to <code>/health</code> and deploy.</li></ol><h3>2. Create the Matrix admin</h3><p>Use the same password as <code>MX_PASSWORD</code>.</p><div class="code-block"><pre><code>docker run --rm -it --entrypoint register_new_matrix_user matrixdotorg/synapse:latest \
+  -u admin -a -k "REGISTRATION_SHARED_SECRET" https://NAME.onrender.com</code></pre><button type="button" class="copy-btn">Copy</button></div><h3>3. Messenger login</h3><ol><li>At app.element.io, set the homeserver to <code>https://NAME.onrender.com</code> and sign in as <code>admin</code>.</li><li>Chat with <code>@facebookbot:NAME.onrender.com</code>, send <code>login</code> and follow its steps with the demo account. Never share cookies.</li><li>Accept the group room invite.</li><li>Copy the internal room ID (Room settings → Advanced) into <code>ROOM_ID</code>.</li></ol><h3>4. Keep awake &amp; test</h3><ol><li>In cron-job.org, ping <code>https://NAME.onrender.com/health</code> every 5 minutes.</li><li>Send a text and a photo, restart the service once, and watch the logs for 2–3 days.</li></ol>
+</article>
+</section>
+<section>
+<h2 id="troubleshooting">Troubleshooting &amp; Limits </h2>
+<article class="card">
+<ul><li><strong>Out of memory:</strong> 512 MB is not enough.</li><li><strong>Database errors:</strong> check the session pooler host and user.</li><li><strong>Bot is silent:</strong> check that registration, config and permissions match.</li><li><strong>Messages stop:</strong> Facebook may have blocked the login; run <code>login</code> again.</li><li>Reactions, edits, deletions and files over 10 MB are not forwarded.</li></ul>
+</article>
+</section>
+
+<p class="motto">Knowledge &amp; Creation Zone — Learn, Build, and Create with Purpose.</p>
