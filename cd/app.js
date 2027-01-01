@@ -425,13 +425,13 @@ function syncPreview(hidden){
   if(JSON.stringify(all[peer])===JSON.stringify(next))return;
   all[peer]=next; store('lp_'+me.uid,all); loadChats(rawChats);
 }
-const told={}; // newest message time already reported as delivered, per chat
+const toldAt={}; // newest message time already reported as delivered, per chat
 function markDelivered(data){
   for(const [u,c] of Object.entries(data)){
     const id=me.uid+'|'+u;
-    if(isG(u)||blocked[u]||!c.unread||!(c.time>(told[id]||0)))continue;
-    told[id]=c.time;
-    set(R(`delivered/${chatId(u)}/${me.uid}`),serverTimestamp()).catch(()=>{delete told[id]});
+    if(isG(u)||blocked[u]||!c.unread||!(c.time>(toldAt[id]||0)))continue;
+    toldAt[id]=c.time;
+    set(R(`delivered/${chatId(u)}/${me.uid}`),serverTimestamp()).catch(()=>{delete toldAt[id]});
   }
 }
 async function loadChats(data,alerting){
@@ -1278,7 +1278,7 @@ function openTheme(c){
   applyTheme(); $('theme').showModal();
 }
 const bg=el('div'); bg.id='bg'; document.querySelector('main').append(bg);
-function live(kind){
+function liveBg(kind){
   if((root.dataset.live||'')===kind)return;
   if(kind)root.dataset.live=kind; else delete root.dataset.live;
   const mark={bubbles:'',snow:'',hearts:'',rain:'',fireflies:'',leaves:''};
@@ -1329,7 +1329,7 @@ function applyTheme(){
   }
   document.querySelector('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--top').trim();
   if(hex.test(t['--wall']||''))root.dataset.wall='1'; else delete root.dataset.wall;
-  const kind=t.live==='off'?'':t.live||''; live(kind); // drawn over the wallpaper colour or photo
+  const kind=t.live==='off'?'':t.live||''; liveBg(kind); // drawn over the wallpaper colour or photo
   for(const b of document.querySelectorAll('[data-live-set]'))b.setAttribute('aria-pressed',b.dataset.liveSet===kind);
 }
 for(const i of document.querySelectorAll('[data-var]')){const save=()=>setTheme(i.dataset.var.slice(2),i.value); i.oninput=()=>{if(!editing)save()}; i.onchange=save}

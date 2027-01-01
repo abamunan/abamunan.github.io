@@ -1,4 +1,4 @@
-const C='adda-v2.2.6', ADMIN='addaadm-v1', LIB='addalib-10.12.2', FONT='addafont-v1', G='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const C='adda-v2.2.7', ADMIN='addaadm-v1', LIB='addalib-10.12.2', FONT='addafont-v1', G='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 const FILES=['./','index.html','manifest.json','install.js','terms.html','guide.html','firebase-config.js','push-config.js','gif-config.js','e2ee.js','app.js','tips.js','emoji.js','emoji-data.js'];
 const LIBS=[G+'app.js',G+'auth.js',G+'database.js'];
 // app files are fetched fresh once per version; the Firebase library is reused across versions
