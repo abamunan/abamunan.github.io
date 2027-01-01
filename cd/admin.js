@@ -21,6 +21,8 @@ onAuthStateChanged(auth,user=>{
   if(!user)return;
   mine=key(user.email);
   for(const n of NODES)subs.push(onValue(R(n),s=>{data[n]=s.val()||{};redraw()},fail));
+  // read apart from NODES, so the page still opens before the new rules are published
+  subs.push(onValue(R('usage'),s=>{data.usage=s.val()||{};redraw()},()=>{delete data.usage;redraw()}));
 });
 
 let timer;
@@ -119,7 +121,7 @@ function drawExtra(){
 const size=v=>new Blob([JSON.stringify(v)]).size;
 const kb=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
 // nodes keyed by uid: all of it counts for that user
-const OWN=['users','directory','presence','contacts','blocks','requests','resets','cleared','exportlog','exports','vault','push','chats','mutes','hidden','signout','devices','privacy'];
+const OWN=['users','directory','presence','contacts','blocks','requests','resets','cleared','exportlog','exports','vault','push','chats','mutes','hidden','signout','devices','privacy','usage'];
 // bytes per user: messages and photo/voice go to the sender; whatever has no single owner is "shared"
 function measure(src){
   const by={}, emails=src.emails||{}, bytes=(k,v)=>size(v)+size(k)+2;
@@ -132,16 +134,42 @@ function measure(src){
   for(const [id,x] of Object.entries(src.reports||{}))add(x.by,'other',bytes(id,x));
   return {by,total:size(src)};
 }
+// chat size from the daily counters: text is kept 90 days, photos and voice 45
+function estimate(){
+  const today=Math.floor(Date.now()/864e5), by={};
+  for(const [u,days] of Object.entries(data.usage||{})){
+    const x=by[u]={text:0,media:0};
+    for(const [d,v] of Object.entries(days)){if(today-d<=90)x.text+=v.t||0;if(today-d<=45)x.media+=v.m||0}
+  }
+  return by;
+}
+const FREE=1073741824; // Spark plan storage, 1 GB
+function drawQuota(by,total){
+  const all=Object.values(by), text=all.reduce((n,x)=>n+x.text,0), media=all.reduce((n,x)=>n+x.media,0);
+  const pct=total/FREE*100, m=el('meter'), dl=el('dl');
+  m.max=FREE; m.value=total; m.setAttribute('aria-label','Database storage used');
+  for(const [t,v,c] of [['Chat messages',text,'text'],['Photos and voice',media,'media'],['Other data',Math.max(0,total-text-media),'other']]){
+    const row=el('div','',c); row.append(el('dt',t),el('dd',kb(v))); dl.append(row);
+  }
+  $('quota').replaceChildren(el('b',kb(total)),el('span',(dump?'used':'used (estimate)')+', '+(pct<0.01?'under 0.01':pct.toFixed(2))+'% of the free 1 GB'),m,dl);
+}
 function drawByUser(){
-  const {by,total}=dump||measure(data), sum=x=>x?x.text+x.media+x.dp+x.other:0;
+  const live=!dump, src=dump||measure(data), by={};
+  for(const [u,x] of Object.entries(src.by))by[u]={...x};
+  let total=src.total;
+  if(live)for(const [u,x] of Object.entries(estimate())){
+    const y=by[u]||={text:0,media:0,dp:0,other:0}; y.text+=x.text; y.media+=x.media; total+=x.text+x.media;
+  }
+  drawQuota(by,total);
+  const sum=x=>x?x.text+x.media+x.dp+x.other:0;
   const rows=Object.entries(data.emails||{}).map(([k,u])=>[u,k.replaceAll(',','.'),sum(by[u])]).sort((a,b)=>b[2]-a[2]);
   const shared=Math.max(0,total-rows.reduce((n,r)=>n+r[2],0)), max=Math.max(1,...rows.map(r=>r[2]));
-  $('usrc').textContent=(dump?'From the export file saved '+when(dump.at):'Live, without messages and voice or chat photos')+'. Total: '+kb(total);
+  $('usrc').textContent=dump?'From the export file saved '+when(dump.at)+'.':data.usage?'Chat sizes are estimated from messages sent since version 2.2.1. Deleted messages are still counted.':'Chat estimate unavailable. Publish database.rules.json.';
   $('byuser').replaceChildren(...rows.map(([u,email,n])=>{
     const a=el('article'), x=by[u]||{text:0,media:0,dp:0,other:0}, m=el('meter');
     m.max=max; m.value=n; m.setAttribute('aria-label',nameOf(u)+' uses '+kb(n));
     a.append(avatar(u,nameOf(u)),el('b',kb(n)),el('span',nameOf(u)),el('small',email),m,
-      el('small',(dump?'Messages '+kb(x.text)+', photos and voice '+kb(x.media)+', ':'')+'profile photo '+kb(x.dp)+', other '+kb(x.other)));
+      el('small','Messages '+kb(x.text)+', photos and voice '+kb(x.media)+', '+'profile photo '+kb(x.dp)+', other '+kb(x.other)));
     return a;
   }),el('p','Shared (group info, themes, settings, deleted accounts): '+kb(shared)));
 }
@@ -171,7 +199,7 @@ const nulls=paths=>update(ref(db),Object.fromEntries([...new Set(paths)].map(p=>
 function deleteUser(k,u){
   const p=[`ban/${k}`,`allowed/${k}`,`emails/${k}`];
   if(u){
-    for(const n of ['users','directory','presence','contacts','blocks','requests','resets','cleared','exportlog','exports','vault','dp','push','chats','mutes','hidden','signout','devices','privacy'])p.push(`${n}/${u}`);
+    for(const n of ['users','directory','presence','contacts','blocks','requests','resets','cleared','exportlog','exports','vault','dp','push','chats','mutes','hidden','signout','devices','privacy','usage'])p.push(`${n}/${u}`);
     for(const v of new Set([...Object.values(data.emails),...Object.keys(data.users)])){
       if(v===u)continue;
       p.push(`contacts/${v}/${u}`,`blocks/${v}/${u}`,`requests/${v}/${u}`,`chats/${v}/${u}`);

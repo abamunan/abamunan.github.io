@@ -1,4 +1,4 @@
-const C='adda-v2.70', LIB='addalib-10.12.2', FONT='addafont-v1', G='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const C='adda-v2.2.2', ADMIN='addaadm-v1', LIB='addalib-10.12.2', FONT='addafont-v1', G='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 const FILES=['./','index.html','manifest.json','install.js','terms.html','guide.html','firebase-config.js','push-config.js','gif-config.js','e2ee.js','app.js','tips.js','emoji.js','emoji-data.js','icon-192.png'];
 const LIBS=[G+'app.js',G+'auth.js',G+'database.js'];
 // app files are fetched fresh once per version; the Firebase library is reused across versions
@@ -26,6 +26,15 @@ self.onfetch=e=>{
   if(e.request.method!=='GET')return;
   const lib=u.href.startsWith('https://www.gstatic.com/firebasejs/'), font=u.host==='fonts.googleapis.com'||u.host==='fonts.gstatic.com';
   if(!lib&&!font&&u.origin!==location.origin)return;
+  // admin page: its own cache, always the newest copy, the saved one only when offline
+  if(u.origin===location.origin&&/\/admin(\.html|\.js)?$/.test(u.pathname))return e.respondWith((async()=>{
+    const c=await caches.open(ADMIN);
+    try{
+      const r=await fetch(u.href,{cache:'no-cache'});
+      if(r.ok)e.waitUntil(c.put(u.pathname,r.clone()).catch(()=>{}));
+      return r;
+    }catch(err){const hit=await c.match(u.pathname); if(hit)return hit; throw err}
+  })());
   e.respondWith((async()=>{
     const c=await caches.open(lib?LIB:font?FONT:C);
     // ?chat=... still opens the saved page; font addresses differ only by their query

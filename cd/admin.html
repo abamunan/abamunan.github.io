@@ -1,30 +1,59 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com https://*.firebaseio.com https://*.firebasedatabase.app; connect-src 'self' https://api.klipy.com https://*.workers.dev https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com wss://*.firebasedatabase.app; frame-src https://www.instagram.com https://www.facebook.com https://www.youtube-nocookie.com https://www.tiktok.com https://*.firebaseapp.com https://*.firebaseio.com https://*.firebasedatabase.app; upgrade-insecure-requests; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://static.klipy.com; media-src data:; manifest-src 'self'; worker-src 'self'">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Adda admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Tinos:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light;--bg:#f3f4f8;--panel:#fff;--ink:#171a2b;--mute:#50566f;--line:#d5d9e6;--acc:#3545b5;--bad:#a81f14}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e101c;--panel:#181c30;--ink:#eceefa;--mute:#b0b6cf;--line:#333a5e;--acc:#a3adff;--bad:#ffa69d}}
-*{box-sizing:border-box}body{margin:0;padding:16px;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:760px;margin:auto}h1{font-size:24px}h2{font-size:18px;margin:32px 0 8px}
-button,input,textarea{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px}
-button{cursor:pointer;color:var(--acc);font-weight:600;touch-action:manipulation;margin:8px 8px 0 0}button.off{color:var(--bad);border-color:var(--bad)}button:active{opacity:.7}
+:root{color-scheme:light;--bg:#f0f1f6;--panel:#fff;--ink:#171a2b;--mute:#585e76;--line:#dfe2ee;--top:#222b59;--acc:#3a48ad;--on:#fff;--soft:#e8eaff;--gold:#f0a93a;--bad:#a81f14}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e101c;--panel:#181c30;--ink:#eceefa;--mute:#a7adc9;--line:#2c3354;--top:#1a1f36;--acc:#aab4ff;--on:#11142a;--soft:#262d52;--bad:#ffa69d}}
+@font-face{font-family:AddaTimes;src:local("Times New Roman"),local("TimesNewRomanPSMT")}
+@font-face{font-family:AddaTimes;font-weight:600 700;src:local("Times New Roman Bold"),local("TimesNewRomanPS-BoldMT")}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 AddaTimes,Tinos,'Hind Siliguri',serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+header{background:var(--top);color:#fff;border-bottom:3px solid var(--gold);padding:max(16px,env(safe-area-inset-top)) 16px 16px}
+header h1{max-width:760px;margin:auto;font-size:24px;line-height:1.2}
+main{max-width:792px;margin:auto;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+h2{font-size:20px;margin:24px 0 12px}h3{font-size:18px;margin:24px 0 8px}p{margin:8px 0}a{color:var(--acc)}
+#note{font-weight:600}#note:empty{display:none}
+button,input,textarea{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 16px}
+button{cursor:pointer;color:var(--acc);font-weight:700;touch-action:manipulation;margin:8px 8px 0 0;transition:background-color .15s}
+button:hover{background:var(--soft)}button:active{opacity:.7}
+button.off{color:var(--bad);border-color:var(--bad)}
+#signin,#post,#invite button{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#signin{display:block;margin:32px auto}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}form input{flex:1;min-width:200px}form button{margin:0}
-#find,#notice{width:100%;margin-bottom:4px}
-#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:16px}
-#stats div,article,details,#flags{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;overflow-wrap:anywhere}
-#stats div{margin:0}#stats b{display:block;font-size:28px;font-variant-numeric:tabular-nums}#stats span,summary small,dt,small{color:var(--mute)}small{display:block}
-#flags label{display:flex;gap:12px;align-items:center;min-height:44px}#flags input{width:22px;height:22px;min-height:0}
-summary{cursor:pointer;min-height:44px;align-content:center}dt{margin-top:8px;font-size:13px}dd{margin:0}[hidden]{display:none!important}
-#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}#tabs button{margin:0;flex:1 0 30%}#tabs button[aria-current]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
-.av{width:44px;height:44px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;vertical-align:middle;margin-right:10px;background:var(--line);font-weight:700}
-#dump{display:block;width:100%;margin-top:4px}h3{font-size:16px;margin:24px 0 8px}
-#byuser .av{float:left}#byuser b{float:right;font-variant-numeric:tabular-nums;margin-left:8px}#byuser meter{display:block;width:100%;height:10px;clear:both}
+#tabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg);padding:12px 0 8px;border-bottom:1px solid var(--line)}
+#tabs button{margin:0;padding:8px 2px;font-size:16px;min-width:0;border-color:transparent;background:none;color:var(--mute)}
+#tabs button[aria-current]{background:var(--acc);color:var(--on)}
+@media(min-width:701px){#tabs{grid-template-columns:repeat(7,1fr)}}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}form input{flex:1;min-width:200px}form button{margin:0}
+#find,#notice{display:block;width:100%}textarea{resize:vertical}
+#stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+@media(min-width:701px){#stats{grid-template-columns:repeat(4,1fr)}}
+#stats div,article,details,#flags,#quota,#usage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+#stats div{margin:0}#stats b{display:block;font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}
+#stats span,summary small,dt,small{color:var(--mute)}small{display:block;font-size:15px}
+#flags{padding-block:4px}#flags label{display:flex;gap:12px;align-items:center;min-height:52px;cursor:pointer}#flags label+label{border-top:1px solid var(--line)}
+#flags input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--acc)}
+summary{cursor:pointer;min-height:44px;align-content:center}summary small{margin-left:0}
+details[open]>summary{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:8px}
+dt{margin-top:12px;font-size:15px}dd{margin:0}[hidden]{display:none!important}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;vertical-align:middle;margin-right:12px;background:var(--soft);font-weight:700}
+#groups p{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}#groups p button{margin:0}
+meter{display:block;width:100%;height:12px;clear:both}
+#quota>b{display:block;font-size:36px;line-height:1.2;font-variant-numeric:tabular-nums}#quota>span{display:block;color:var(--mute);margin-bottom:8px}
+#quota dl{margin:12px 0 0}#quota dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+#quota dt{margin:0;font-size:inherit;color:var(--ink)}#quota dd{font-variant-numeric:tabular-nums;font-weight:700}
+#dump{display:block;width:100%;margin-top:4px}
+#byuser .av{float:left}#byuser b{float:right;font-variant-numeric:tabular-nums;margin-left:8px}#byuser meter{margin:8px 0 4px}
+#usage p{display:inline-block;width:100%;margin:2px 0}
 #reports p,#notes p{white-space:pre-wrap}
-</style></head><body><main>
-<h1>Adda admin</h1>
+#signout{display:block;margin:32px 0 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Adda admin</h1></header>
+<main>
 <p id="note" role="status"></p>
 <button id="signin">Sign in with Google</button>
 <section id="panel" hidden>
@@ -65,7 +94,8 @@ summary{cursor:pointer;min-height:44px;align-content:center}dt{margin-top:8px;fo
 </div>
 <div data-tab="store" hidden>
 <h2>Storage</h2>
-<p><small>The admin cannot read messages, photos or voice. To count them, export JSON in the Firebase console (Realtime Database, Data, menu, Export JSON) and choose that file here. The file is read on this device only and is not uploaded. Sizes are estimates. Billed total: <a href="https://console.firebase.google.com/project/login-system-309fc/database/login-system-309fc-default-rtdb/usage" target="_blank" rel="noopener">Firebase usage page</a>.</small></p>
+<div id="quota"></div>
+<p><small>The admin cannot read messages, photos or voice, so chat storage is an estimate. For an exact count, export JSON in the Firebase console (Realtime Database, Data, menu, Export JSON) and choose that file here. The file is read on this device only and is not uploaded. Sizes are estimates. Billed total: <a href="https://console.firebase.google.com/project/login-system-309fc/database/login-system-309fc-default-rtdb/usage" target="_blank" rel="noopener">Firebase usage page</a>.</small></p>
 <label for="dump">Firebase export file</label>
 <input id="dump" type="file" accept=".json,application/json">
 <h3>By user</h3>

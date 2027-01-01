@@ -58,11 +58,13 @@ $('signin').onclick=()=>{
   if(inApp)return alert('Google sign-in does not work inside this app. Open this page in Chrome or Safari.');
   signInWithPopup(auth,new GoogleAuthProvider()).catch(fail);
 };
+let forced=false; // set when the admin signs this account out
 $('signout').onclick=async e=>{
   if(e.isTrusted&&!confirm('Sign out of Adda?'))return;
   // signing out always turns the lock back on for this device
   await dropKeys('open_'+me.uid).catch(()=>{}); store('open_'+me.uid,false);
-  if(e.isTrusted)disk().then(()=>Promise.all([caches.delete('media-v1'),caches.delete('share-v1')])).catch(()=>{});
+  if(e.isTrusted||forced)await Promise.all([caches.delete('media-v1'),caches.delete('share-v1')]).catch(()=>{});
+  forced=false;
   closeChat(); rootSubs.forEach(f=>f()); rootSubs=[]; watched.forEach(f=>f()); watched.clear();
   set(R('presence/'+me.uid),{online:false,last:serverTimestamp()}).catch(()=>{});
   await disablePush();
@@ -107,7 +109,7 @@ onAuthStateChanged(auth,async user=>{
   privacy=store('privacy_'+me.uid)||{};
   rootSubs.push(onValue(R('privacy/'+me.uid),v=>{privacy=v.val()||{};store('privacy_'+me.uid,privacy)},()=>{}));
   rootSubs.push(onValue(R('config/notes'),v=>{notes=v.val()||{};banner()},()=>{}));
-  rootSubs.push(onValue(R('signout/'+me.uid),s=>{if(s.val()>Date.parse(user.metadata.lastSignInTime))$('signout').click()},()=>{}));
+  rootSubs.push(onValue(R('signout/'+me.uid),s=>{if(s.val()>Date.parse(user.metadata.lastSignInTime)){forced=true;$('signout').click()}},()=>{}));
   // warn this unlocked device if someone asks for a reset elsewhere
   rootSubs.push(onValue(R('resets/'+me.uid),s=>{if(s.val()&&confirm('A password reset was requested for your account. Cancel it?'))remove(R('resets/'+me.uid)).catch(fail)},()=>{}));
   chats={}; loadChats(store('chats_'+me.uid)||{}); prev=null; contacts=store('contacts_'+me.uid)||{}; reqs={}; listReady=false; drawList();
@@ -152,12 +154,18 @@ async function deliver(id,o,retype){
       ...Object.fromEntries((g?g.map(u=>`chats/${u}/${p}`):[mine,theirs]).flatMap(x=>[[x+'/last',t==null?last:null],[x+'/time',now],
         ...((g?x!==`chats/${me.uid}/${p}`:x===theirs)?[[x+'/unread',increment(1)]]:[])]))
     });
+    countUsage(id,msg,voice);
     unbox(id); draw(); g?g.forEach(u=>u!==me.uid&&ping(u,p)):ping(p);
   }catch{
     unbox(id);sent.delete(id);draw();
     if(retype&&cid===c&&!$('text').value)$('text').value=retype; // give the typed text back
     alert('Message not sent.');
   }
+}
+// sizes only, per day, for the admin storage estimate; the day that just left the 90-day window is removed
+function countUsage(id,msg,voice){
+  const day=Math.floor(Date.now()/864e5);
+  update(R('usage/'+me.uid),{[day+'/t']:increment(JSON.stringify(msg).length+id.length+40),[day+'/m']:increment(voice?voice.length:0),[day-91]:null}).catch(()=>{});
 }
 // after a restart, send what was still waiting
 async function flush(){
