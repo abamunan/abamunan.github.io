@@ -1294,7 +1294,8 @@ function lum(h){
 }
 function applyTheme(){
   const t=current();
-  root.removeAttribute('style'); root.dataset.mode=t.mode||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  const keep=[...root.style].filter(p=>p.startsWith('--s-')).map(p=>[p,root.style.getPropertyValue(p)]); // text sizes outlive a theme change
+  root.removeAttribute('style'); for(const [p,v] of keep)root.style.setProperty(p,v); root.dataset.mode=t.mode||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
   for(const i of document.querySelectorAll('[data-var]')){
     const v=i.dataset.var; if(t[v])root.style.setProperty(v,t[v]);
     i.value=t[v]||getComputedStyle(root).getPropertyValue(v).trim();
@@ -1637,27 +1638,30 @@ if(navigator.serviceWorker){
   // installed app: ask the browser not to throw the saved files away when storage is low
   if(matchMedia('(display-mode: standalone)').matches)navigator.storage?.persist?.()}
 
-// text sizes chosen on this device only (localStorage), in .25px steps
+// text sizes chosen on this device only (localStorage), in .5px steps
 {
   const root=document.documentElement.style, sz=(()=>{try{return JSON.parse(localStorage.adda_size)||{}}catch{return {}}})();
   const d=el('dialog'), rows={}, title=el('b','dtitle','Text size'); d.id='sizes'; d.setAttribute('aria-label','Text size');
   title.tabIndex=-1; title.autofocus=true; d.append(title,el('small','','Saved on this device only'));
   const size=(k,v,save=true)=>{
-    v=Math.min(6,Math.max(-4,Number(v)||0)); sz[k]=v; root.setProperty('--s-'+k,v+'px');
-    rows[k].range.value=v; rows[k].out.textContent=v?(v>0?'+':'')+v+'px':'Default'; $('text').style.height='';
+    v=Math.min(6,Math.max(-4,Math.round(v*2)/2||0)); sz[k]=v; root.setProperty('--s-'+k,v+'px');
+    rows[k].range.value=v; rows[k].out.textContent=`You: ${rows[k].base+v}px${v?'':' (default)'}`; $('text').style.height='';
     if(save)try{localStorage.adda_size=JSON.stringify(sz)}catch{}
   };
-  for(const [k,name,base] of [['msg','Messages',17],['head','Header',18],['box','Text box',17],['list','Chat list',18],['menu','Menu',15]]){
+  // ideal: WhatsApp values are from a replica, https://codepen.io/swaibu/pen/QxJjwN (WhatsApp publishes none);
+  // 16px is the base size in the UI UX Pro Max rules
+  const touch=matchMedia('(pointer:coarse)').matches;
+  for(const [k,name,base,ideal] of [['msg','Messages',touch?18.25:17,'15px (WhatsApp copy)'],['head','Header',18,'17px (WhatsApp copy)'],['box','Text box',touch?19:17,'16px (general rule)'],['list','Chat list',18,'16px (general rule)'],['menu','Menu',15,'16px (general rule)']]){
     const row=el('div','srow'), label=el('b','',name), out=el('output'), range=el('input');
     const step=(t,by,say)=>{const b=el('button','',t); b.type='button'; b.setAttribute('aria-label',`${name}: ${say}`); b.onclick=()=>size(k,sz[k]+by); return b};
     label.style.fontSize=`calc(${base}px + var(--s-${k},0px))`; // the name previews its own size
-    range.type='range'; range.min=-4; range.max=6; range.step=.25; range.setAttribute('aria-label',name+' size'); range.oninput=()=>size(k,range.value);
-    rows[k]={range,out}; row.append(label,out,step('−',-.25,'smaller'),range,step('+',.25,'bigger')); d.append(row); size(k,sz[k],false);
+    range.type='range'; range.min=-4; range.max=6; range.step=.5; range.setAttribute('aria-label',name+' size'); range.oninput=()=>size(k,range.value);
+    rows[k]={range,out,base}; row.append(label,out,step('−',-.5,'smaller'),range,step('+',.5,'bigger')); row.append(el('small','','Ideal: '+ideal)); d.append(row); size(k,sz[k],false);
   }
   const reset=el('button','','Reset'), done=el('button','','Done'), end=el('div'), btn=el('button','','Text size');
   reset.type=done.type=btn.type='button'; reset.onclick=()=>Object.keys(rows).forEach(k=>size(k,0)); done.onclick=()=>d.close();
   end.append(reset,done); d.append(end); document.body.append(d);
-  btn.className=$('themebtn').className; btn.dataset.ic='size'; btn.onclick=()=>d.showModal(); $('themebtn').after(btn);
+  btn.className=$('themebtn').className; btn.dataset.ic='size'; btn.onclick=()=>{$('home').close();d.showModal()}; $('themebtn').after(btn);
 }
 
 // UX: jump to latest, keyboard shortcuts, tap outside to close
