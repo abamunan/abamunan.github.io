@@ -1,9 +1,11 @@
-const C='adda-v2.2.2', ADMIN='addaadm-v1', LIB='addalib-10.12.2', FONT='addafont-v1', G='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
-const FILES=['./','index.html','manifest.json','install.js','terms.html','guide.html','firebase-config.js','push-config.js','gif-config.js','e2ee.js','app.js','tips.js','emoji.js','emoji-data.js','icon-192.png'];
+const C='adda-v2.2.6', ADMIN='addaadm-v1', LIB='addalib-10.12.2', FONT='addafont-v1', G='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const FILES=['./','index.html','manifest.json','install.js','terms.html','guide.html','firebase-config.js','push-config.js','gif-config.js','e2ee.js','app.js','tips.js','emoji.js','emoji-data.js'];
 const LIBS=[G+'app.js',G+'auth.js',G+'database.js'];
 // app files are fetched fresh once per version; the Firebase library is reused across versions
 self.oninstall=e=>e.waitUntil((async()=>{
-  await (await caches.open(C)).addAll(FILES.map(f=>new Request(f,{cache:'reload'})));
+  const c=await caches.open(C);
+  await c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})));
+  await c.add(new Request('icon-192.png',{cache:'reload'})).catch(()=>{}); // a missing picture must not stop the worker
   const lib=await caches.open(LIB);
   await Promise.all(LIBS.map(async u=>(await lib.match(u))||lib.add(u)));
   await skipWaiting();

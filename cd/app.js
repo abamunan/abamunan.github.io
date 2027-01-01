@@ -17,14 +17,36 @@ const time=t=>t?new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-dig
 let myKey, rawChats={}, raw=[], seq=0, cseq=0; const shared=new Map(), cuts=new Map();
 let shareSeen=false, users={}, sent=new Set(), dirErr=false, pendingOpen=new URLSearchParams(location.search).get('chat'), atStart=false, loading=false, listening=false, contacts={}, reqs={}, online=false, blocked={}, prev=null, reg, rec, me, peer, cid, chats={}, msgs=[], seen=0, got_=0, subs=[], rootSubs=[], typingTimer;
 const fail=e=>alert(e.message);
+// slow network (2G/3G or data saver; where the browser does not say, a chat that took over 5 s): load less
+let lagged=false, told=false, live=30;
+const tapped=new Set(); // GIFs asked for on a slow network
+function slow(){const n=navigator.connection; return lagged||!!n&&(n.saveData||/[23]g/.test(n.effectiveType))}
 // closed-app push: this device's address is saved in push/{uid}; the Worker sends to it
 const pushOn=!!(PUSH.url&&PUSH.publicKey);
 const deviceId=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).slice(0,16),b=>b.toString(16).padStart(2,'0')).join('');
+// A push address needs a worker that is running. The registration can still be installing, or have been
+// removed since `serviceWorker.ready` first answered, so ask again every time.
+async function liveWorker(wait=30000){
+  const r=await navigator.serviceWorker.register('sw.js'); // the existing one, or a new one if it was removed
+  const w=r.active?null:r.installing||r.waiting;
+  if(w)await new Promise((ok,no)=>{
+    const t=setTimeout(no,wait,Error('the app is still downloading, try again in a minute'));
+    const check=()=>{
+      if(w.state==='activating'||w.state==='activated')ok();
+      else if(w.state==='redundant')no(Error('the app files did not download, check your internet and reload'));
+      else return;
+      clearTimeout(t);
+    };
+    w.addEventListener('statechange',check); check();
+  });
+  return r;
+}
 async function enablePush(){
   if(!pushOn||!me||store('notifyoff')||!navigator.serviceWorker||window.Notification?.permission!=='granted')return;
-  let step='subscribe';
+  let step='service worker';
   try{
-    const sw=await navigator.serviceWorker.ready;
+    const sw=await liveWorker();
+    step='subscribe';
     const opt={userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(PUSH.publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
     let s;
     try{s=await sw.pushManager.subscribe(opt)}
@@ -70,6 +92,7 @@ $('signout').onclick=async e=>{
   await disablePush();
   for(const k of Object.keys(localStorage))if(/^adda_(m_|chats_|lp_|contacts_|names$|dp_|tp_)/.test(k))localStorage.removeItem(k);
   await cacheClear();
+  $('notice')?.remove();
   await signOut(auth);
 };
 
@@ -145,7 +168,9 @@ const unbox=id=>{const o=box();delete o[id];store('out_'+me.uid,o)};
 async function deliver(id,o,retype){
   const {c,p,msg,voice,last}=o, g=isG(o.p)?Object.keys((await group(o.p))?.m||{}):null, now=serverTimestamp(), mine=`chats/${me.uid}/${p}`, theirs=`chats/${p}/${me.uid}`;
   sent.add(id);
-  let t=(store('th_'+c)||{}).timer; try{t=(await get(R(`themes/${c}/timer`))).val()}catch{}
+  const last_=store('th_'+c); let t=(last_||{}).timer;
+  // do not hold the message back for the timer: after 1.5 s use the one last seen on this device
+  try{const ask=get(R(`themes/${c}/timer`)).then(s=>s.val()); t=await(last_?Promise.race([ask,new Promise(r=>setTimeout(r,1500,t))]):ask)}catch{}
   const x=t==null?{}:{x:+t};
   try{
     await update(ref(db),{
@@ -180,7 +205,8 @@ const isG=u=>!!u&&u.startsWith('g_'), chatId=u=>isG(u)?u:[me.uid,u].sort().join(
 const watched=new Map(), names=x=>Object.keys(x?.m||{}).map(u=>users[u]?.name||'').filter(Boolean).join(', ');
 function gone(g){
   watched.get(g)?.(); watched.delete(g); delete meta[g]; delete chats[g]; shared.delete(g); store('g_'+g,null);
-  if(peer===g)$('back').click();
+  // close at once: this can run more than once, and a second history.back() would leave the app
+  if(peer===g){const back=history.state?.chat; closeChat(); if(back)history.back()}
   drawList();
 }
 // keeps name and members current; losing access means removed or deleted
@@ -428,7 +454,7 @@ async function loadChats(data,alerting){
 const DAY=864e5, armed=()=>{let t=store('grace'); if(!t)store('grace',t=Date.now()+7*DAY); return Date.now()>t};
 const expired=m=>Date.now()-m.time>45*DAY&&armed();
 async function sweep(){
-  if(!armed()||Date.now()-(store('swept')||0)<DAY)return;
+  if(!armed()||slow()||Date.now()-(store('swept')||0)<DAY)return; // on a slow network it runs another time
   const now=Date.now(), spare=36e5;
   for(const u of [...Object.keys(contacts),...Object.keys(chats).filter(isG)]){
     const c=chatId(u);
@@ -818,7 +844,7 @@ function closeChat(){
   if(cid)edit?drafts.delete(cid):drafts.set(cid,$('text').value);
   const s=document.getElementById('sbar'); if(s){s.hidden=true;s.firstChild.value=''}
   if(rec)rec.stop(), rec.cancelled=true;
-  if(cid)remove(R(`typing/${cid}/${me.uid}`));
+  if(cid)remove(R(`typing/${cid}/${me.uid}`)).catch(()=>{}); // denied once a group is left or deleted
   purge(true); flushSave(); stopSel(); cancel(); term=''; flash=seek=null; listening=false; clearTimeout(typingTimer); typingAt=0; players.forEach(a=>a.pause()); players.clear(); photos.clear(); viewer.close(); menu.close(); reel.close(); subs.forEach(f=>f()); subs=[]; peer=cid=null; chatTheme={}; got_=0; if(editing){editing=null;$('theme').close()} applyTheme(); msgs=[]; raw=[]; seen=0; got_=0;
   shown.clear(); from=null; $('msgs').replaceChildren(); $('send').hidden=true; $('text').value='';
   $('peer').textContent='Select a chat'; face($('peer')); $('status').textContent='';
@@ -895,9 +921,12 @@ const PAGE=30, MORE=100, snap=s=>{const a=[];s.forEach(c=>{a.push({...c.val(),id
 const merge=a=>[...new Map(a.map(m=>[m.id,m])).values()].sort((x,y)=>x.id<y.id?-1:1);
 function listen(){
   unsubMsgs?.();
-  const cl=wiped()[cid]||0;
-  unsubMsgs=onValue(query(R('messages/'+cid),...(cl?[orderByChild('time'),startAt(cl+1)]:[]),limitToLast(PAGE)),s=>{
-    const got=merge(snap(s)), join=raw.some(m=>m.id===got[0]?.id), whole=got.length<PAGE;
+  const cl=wiped()[cid]||0, t0=Date.now(); let first=true;
+  live=slow()?10:PAGE;
+  if(slow()&&!told){told=true;alert('Slow network: loading fewer messages. Older ones can be loaded from the top.')}
+  unsubMsgs=onValue(query(R('messages/'+cid),...(cl?[orderByChild('time'),startAt(cl+1)]:[]),limitToLast(live)),s=>{
+    if(first){first=false;lagged=Date.now()-t0>5000}
+    const got=merge(snap(s)), join=raw.some(m=>m.id===got[0]?.id), whole=got.length<live;
     if(!listening||!join)atStart=whole;
     // no overlap with what we have: set it aside, so that there is no hole in the chat
     if(online&&whole)stash=[]; else if(online&&!join)stash=merge([...stash,...raw]);
@@ -907,7 +936,7 @@ function listen(){
   },fail);
 }
 // downloads only the page before the oldest loaded message; stays live until the chat closes
-function more(size=MORE){
+function more(size=slow()?20:MORE){
   const c=cid, before=raw[0]?.id, cl=wiped()[c]||0; if(!before||loading)return;
   loading=true; from=''; let first=true; const page=++pages;
   subs.push(onValue(query(R('messages/'+c),...(cl?[orderByChild('time'),startAt(cl+1),endBefore(raw[0].time,before)]:[orderByKey(),endBefore(before)]),limitToLast(size)),s=>{
@@ -1124,8 +1153,13 @@ function fillBubble(b,m,who,quote,lapsed){
   if(lapsed)b.append(el('i','',m.sec===-1?'Photo deleted after 45 days':'Voice deleted after 45 days'));
   else if(m.a&&!m.del)b.append(media(m));
   else if(!m.del&&gifUrl(m.text)){
-    let g=gif; if(g?.getAttribute('src')!==m.text){g=el('img','gif');g.alt='GIF';g.loading='lazy';g.src=m.text}
-    b.append(g);
+    const img=()=>{const g=el('img','gif');g.alt='GIF';g.loading='lazy';g.src=m.text;return g};
+    if(gif?.getAttribute('src')===m.text)b.append(gif);
+    else if(mine||!slow()||tapped.has(m.text))b.append(img());
+    else{ // slow network: someone else's GIF waits for a tap
+      const t=el('button','dl','Load GIF'); t.type='button'; t.dataset.ic='down';
+      t.onclick=e=>{e.stopPropagation();tapped.add(m.text);t.replaceWith(img())}; b.append(t);
+    }
   }
   else if(m.del)b.append('This message was deleted');
   else{
@@ -1176,7 +1210,7 @@ async function preview(m,plain){
 }
 function actions(m){
   if(sel)return pick(m.id);
-  if(online&&!followed.has(m.id)&&raw.findIndex(x=>x.id===m.id)<raw.length-PAGE){followed.add(m.id);follow(m.id)}
+  if(online&&!followed.has(m.id)&&raw.findIndex(x=>x.id===m.id)<raw.length-live){followed.add(m.id);follow(m.id)}
   const path=`messages/${cid}/${m.id}`, mine=m.from===me.uid, list=[];
   if(!m.del){
     list.push(['Reply',()=>startReply(m)]);
@@ -1449,7 +1483,7 @@ let typingAt=0;
 const box3=$('text'), own=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');
 const grow=()=>{
   const list=$('msgs'), low=list.scrollHeight-list.scrollTop-list.clientHeight<80;
-  box3.style.height='23px'; if(box3.scrollHeight>23)box3.style.height=Math.min(box3.scrollHeight,matchMedia('(pointer:coarse)').matches?92:69)+'px'; // 4 lines on a phone, 3 on a computer
+  const lh=parseFloat(getComputedStyle(box3).lineHeight)||23; box3.style.height=lh+'px'; if(box3.scrollHeight>Math.ceil(lh))box3.style.height=Math.min(box3.scrollHeight,lh*(matchMedia('(pointer:coarse)').matches?4:3))+'px'; // 4 lines on a phone, 3 on a computer
   if(low)list.scrollTop=list.scrollHeight;
 };
 Object.defineProperty(box3,'value',{get(){return own.get.call(this)},set(v){own.set.call(this,v); requestAnimationFrame(grow)}}); // drafts, edit and send too
@@ -1548,12 +1582,18 @@ function presence(on){
   return onDisconnect(p).set({online:false,last:serverTimestamp()}).then(()=>set(p,{online:on,last:serverTimestamp()})).catch(()=>{});
 }
 function banner(){
-  $('notice')?.remove(); const [id,n]=noteList()[0]||[]; if(!n)return;
-  const tag=id+':'+(n.edited||n.t); if(store('note_'+me.uid)===tag)return;
-  const b=el('button','',n.text+'  ✕'); b.id='notice';
-  b.style.cssText='position:fixed;z-index:50;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));max-height:40dvh;overflow:auto;white-space:pre-wrap;padding:12px;border-radius:12px;border:1px solid;background:Canvas;color:CanvasText;font:inherit';
-  b.onclick=()=>{store('note_'+me.uid,tag);b.remove()}; document.body.append(b);
+  const [id,n]=noteList()[0]||[], tag=n&&id+':'+(n.edited||n.t), old=$('notice');
+  if(old){if(old.dataset.tag===tag)return; old.remove()}
+  if(!n||document.hidden||store('note_'+me.uid)===tag)return;
+  store('note_'+me.uid,tag); // pops up once, however it gets closed
+  const d=el('dialog'), head=el('div','nhead'), ic=el('span'), h=el('b','','Announcement'), ok=el('button','','Got it');
+  d.id='notice'; d.dataset.tag=tag; ic.dataset.ic='bell'; h.id='ntitle'; d.setAttribute('aria-labelledby',h.id);
+  head.append(ic,h,el('small','',new Date(n.t).toLocaleString()));
+  ok.onclick=()=>d.close(); d.onclose=()=>d.remove();
+  d.append(head,el('p','',n.text),ok); document.body.append(d); d.showModal();
 }
+// an announcement that arrived while the app was in the background pops up on return
+document.addEventListener('visibilitychange',()=>{if(me&&!document.hidden)banner()});
 function panel(){
   const item=(t,on,fn,ic)=>{const b=el('button','',t+': '+(on?'On':'Off'));b.dataset.ic=ic;b.setAttribute('aria-pressed',on);b.onclick=async()=>{await fn();panel()};return b};
   const alerts=!store('notifyoff')&&window.Notification?.permission==='granted';
@@ -1596,6 +1636,29 @@ if(navigator.serviceWorker){
   navigator.serviceWorker.ready.then(r=>reg=r);
   // installed app: ask the browser not to throw the saved files away when storage is low
   if(matchMedia('(display-mode: standalone)').matches)navigator.storage?.persist?.()}
+
+// text sizes chosen on this device only (localStorage), in .25px steps
+{
+  const root=document.documentElement.style, sz=(()=>{try{return JSON.parse(localStorage.adda_size)||{}}catch{return {}}})();
+  const d=el('dialog'), rows={}, title=el('b','dtitle','Text size'); d.id='sizes'; d.setAttribute('aria-label','Text size');
+  title.tabIndex=-1; title.autofocus=true; d.append(title,el('small','','Saved on this device only'));
+  const size=(k,v,save=true)=>{
+    v=Math.min(6,Math.max(-4,Number(v)||0)); sz[k]=v; root.setProperty('--s-'+k,v+'px');
+    rows[k].range.value=v; rows[k].out.textContent=v?(v>0?'+':'')+v+'px':'Default'; $('text').style.height='';
+    if(save)try{localStorage.adda_size=JSON.stringify(sz)}catch{}
+  };
+  for(const [k,name,base] of [['msg','Messages',17],['head','Header',18],['box','Text box',17],['list','Chat list',18],['menu','Menu',15]]){
+    const row=el('div','srow'), label=el('b','',name), out=el('output'), range=el('input');
+    const step=(t,by,say)=>{const b=el('button','',t); b.type='button'; b.setAttribute('aria-label',`${name}: ${say}`); b.onclick=()=>size(k,sz[k]+by); return b};
+    label.style.fontSize=`calc(${base}px + var(--s-${k},0px))`; // the name previews its own size
+    range.type='range'; range.min=-4; range.max=6; range.step=.25; range.setAttribute('aria-label',name+' size'); range.oninput=()=>size(k,range.value);
+    rows[k]={range,out}; row.append(label,out,step('−',-.25,'smaller'),range,step('+',.25,'bigger')); d.append(row); size(k,sz[k],false);
+  }
+  const reset=el('button','','Reset'), done=el('button','','Done'), end=el('div'), btn=el('button','','Text size');
+  reset.type=done.type=btn.type='button'; reset.onclick=()=>Object.keys(rows).forEach(k=>size(k,0)); done.onclick=()=>d.close();
+  end.append(reset,done); d.append(end); document.body.append(d);
+  btn.className=$('themebtn').className; btn.dataset.ic='size'; btn.onclick=()=>d.showModal(); $('themebtn').after(btn);
+}
 
 // UX: jump to latest, keyboard shortcuts, tap outside to close
 const down=el('button'), dock=el('div'); down.dataset.ic='down'; dock.id='dock'; down.id='down'; down.type='button'; down.hidden=true;
